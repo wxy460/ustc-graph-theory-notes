@@ -1,0 +1,1424 @@
+% ============================================================================
+% Chapter 5: Matchings and Independent Sets (匹配与独立集)
+% Merged Bilingual Lecture Notes: Prof. Xinmin Hou (2022 CN + 2026 EN)
+% ============================================================================
+
+\chapter{匹配与独立集}\label{ch:matchings}
+
+\begin{chaptersummary}
+本章系统研究图论中最具代表性的两类对偶组合结构——\textbf{匹配}（边独立集）与\textbf{独立集}（点独立集），以及由此衍生出的经典组合优化算法：
+\begin{itemize}
+  \item \textbf{第~\ref{sec:5.1}~节（匹配）}：建立匹配、完美匹配与点覆盖的基本概念，完整证明二部图的 \textbf{Hall 定理}（含 Menger 定理证法与 Halmos--Vaughan 归纳证法）、一般图的 \textbf{Tutte 定理}（W.~Mader 证明）及 \textbf{Berge 公式}，推导 \textbf{Petersen 定理}、\textbf{König 定理}及其极值二部 Turán 推论，并展示匹配理论在少年班棋盘裁剪、群陪集公共代表元及 \textbf{Birkhoff--von Neumann 双随机矩阵分解}中的精彩应用。
+  \item \textbf{第~\ref{sec:5.2}~节（独立集）}：引入独立集与边覆盖，证明两个 \textbf{Gallai 恒等式}（$\alpha+\beta=n$ 与 $\nu+\rho=n$）及二部图的 König 对偶关系 $\alpha=\rho$，进而证明刻画独立数、连通度与 Hamilton 性联系的 \textbf{Bondy 定理}与 \textbf{Chvátal--Erdős 定理}。
+  \item \textbf{第~\ref{sec:5.3}~节（人员安排问题——完美匹配算法）}：引入交错路与增广路，证明 \textbf{Berge 增广路定理}与二部图交错树结构定理，推导二部图边集的 $\Delta(G)$-匹配分解（König 边着色定理），并给出基于 Hall 定理的\textbf{匈牙利算法}及其正确性与复杂度分析。
+  \item \textbf{第~\ref{sec:5.4}~节（最优安排问题——最大权匹配算法）}：本节在课堂讲义中列为自学内容，此处系统补充可行顶点标号、相等子图与 \textbf{Kuhn--Munkres（KM）算法}的核心理论。
+  \item \textbf{第~\ref{sec:5.5}~节（货郎担问题 / TSP）}：区分最优圈与最优链，通过度量完备化将一般加权图的货郎担问题归约至满足三角不等式的完全图最优圈问题，完整证明 \textbf{Christofides $\frac{3}{2}$-近似算法}的性能比，并综述近年来对 $3/2$ 界的历史性突破（Karlin--Klein--Oveis Gharan）及一般权重的不可近似性（Sahni--Gonzalez）。
+\end{itemize}
+\end{chaptersummary}
+
+% ============================================================================
+\section{匹配}\label{sec:5.1}
+% ============================================================================
+
+我们先从一个经典的组合情景出发：在一个舞会上，有 $x$ 位女生和 $y$ 位男生，假设每位女生都有至少 $k$ 位心仪的男舞伴（排名不分先后）。问：每位女生是否都能够找到一位心仪的舞伴？这一问题可以自然地抽象为图的匹配问题。
+
+\subsection{基本概念}
+
+\begin{definition}{匹配、饱和点、完美匹配与最大匹配}{matching-basics}
+设 $G$ 是无环非空图，$M$ 是 $E(G)$ 的非空子集（按惯例也允许空集作为平凡匹配）。
+\begin{enumerate}
+  \item 若 $M$ 中任何两条边在 $G$ 中均不相邻（即没有公共端点），则称 $M$ 为 $G$ 的一个\term{匹配}{matching}。
+  \item $G$ 中与 $M$ 中某条边关联的顶点称为\term{$M$-饱和点}{$M$-saturated vertex}；反之，称为\term{$M$-非饱和点}{$M$-unsaturated vertex}。
+  \item 设 $X \subseteq V(G)$。若 $X$ 中每个顶点都是 $M$-饱和点，则称 $M$ \term{饱和}{saturate} $X$。
+  \item 若 $M$ 饱和 $V(G)$，则称 $M$ 为 $G$ 的一个\term{完美匹配}{perfect matching}。从子图观点看，匹配是 $G$ 的 $1$-正则子图（\emph{1-regular subgraph}），而完美匹配是 $G$ 的支撑 $1$-正则子图（\emph{spanning 1-regular subgraph}），亦称为\term{$1$-因子}{1-factor}。
+  \item 若对 $G$ 的任意匹配 $M'$ 均有 $|M'| \le |M|$，则称 $M$ 为 $G$ 的一个\term{最大匹配}{maximum matching}。最大匹配中的边数称为 $G$ 的\term{匹配数}{matching number}，记作 $\nu(G)$。
+\end{enumerate}
+\end{definition}
+
+显然，每个完美匹配都是最大匹配，但反之不真（例如任何奇阶图都不可能存在完美匹配，但总存在最大匹配）。如图~\ref{fig:matching-vs-perfect} 所示，粗红边在图~(a) 中给出一个最大匹配（但不是完美匹配），在图~(b) 中给出一个完美匹配。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  % (a) Maximum matching (not perfect)
+  \begin{scope}[shift={(0,0)}]
+    \node[gnodefilled] (a1) at (90:1.2) {};
+    \node[gnodefilled] (a2) at (18:1.2) {};
+    \node[gnodefilled] (a3) at (-54:1.2) {};
+    \node[gnodefilled] (a4) at (-126:1.2) {};
+    \node[gnode]       (a5) at (162:1.2) {};
+    \draw[gedge] (a1) -- (a2) -- (a3) -- (a4) -- (a5) -- (a1);
+    \draw[gedge] (a1) -- (a3) (a2) -- (a4);
+    \draw[ghighlight, line width=2pt] (a1) -- (a2) (a3) -- (a4);
+    \node[above=2pt of a1, font=\footnotesize] {$v_1$};
+    \node[right=2pt of a2, font=\footnotesize] {$v_2$};
+    \node[below right=1pt of a3, font=\footnotesize] {$v_3$};
+    \node[below left=1pt of a4, font=\footnotesize] {$v_4$};
+    \node[left=2pt of a5, font=\footnotesize] {$v_5$};
+    \node[font=\small\sffamily] at (0,-1.75) {(a) 最大匹配（$v_5$ 为非饱和点）};
+  \end{scope}
+
+  % (b) Perfect matching
+  \begin{scope}[shift={(6.2,0)}]
+    \node[gnodefilled] (b1) at (90:1.2) {};
+    \node[gnodefilled] (b2) at (30:1.2) {};
+    \node[gnodefilled] (b3) at (-30:1.2) {};
+    \node[gnodefilled] (b4) at (-90:1.2) {};
+    \node[gnodefilled] (b5) at (-150:1.2) {};
+    \node[gnodefilled] (b6) at (150:1.2) {};
+    \draw[gedge] (b1) -- (b2) -- (b3) -- (b4) -- (b5) -- (b6) -- (b1);
+    \draw[gedge] (b1) -- (b4) (b2) -- (b5) (b3) -- (b6);
+    \draw[ghighlight, line width=2pt] (b1) -- (b2) (b3) -- (b4) (b5) -- (b6);
+    \node[above=2pt of b1, font=\footnotesize] {$u_1$};
+    \node[right=2pt of b2, font=\footnotesize] {$u_2$};
+    \node[right=2pt of b3, font=\footnotesize] {$u_3$};
+    \node[below=2pt of b4, font=\footnotesize] {$u_4$};
+    \node[left=2pt of b5, font=\footnotesize] {$u_5$};
+    \node[left=2pt of b6, font=\footnotesize] {$u_6$};
+    \node[font=\small\sffamily] at (0,-1.75) {(b) 完美匹配（所有顶点均饱和）};
+  \end{scope}
+\end{tikzpicture}
+\caption{最大匹配与完美匹配示例（粗红边为匹配 $M$，实心点为 $M$-饱和点，空心点为 $M$-非饱和点）}\label{fig:matching-vs-perfect}
+\end{figure}
+
+由于上述概念均与边的方向无关，本章只需讨论无向图 $G$ 中的匹配问题。本节关心的核心问题是：\textbf{图 $G$ 应满足什么条件才存在完美匹配？}
+
+% ----------------------------------------------------------------------------
+\subsection{二部图有完美匹配的条件——Hall 定理}
+% ----------------------------------------------------------------------------
+
+回到开篇的舞会问题：构造二部图 $G$，其顶点集划分为女生集合 $X$ 与男生集合 $Y$，在 $x \in X$ 与 $y \in Y$ 之间连边当且仅当男生 $y$ 是女生 $x$ 的心仪舞伴。于是，每位女生能否找到心仪舞伴就完全转化为判定二部图 $G$ 是否存在饱和 $X$ 的匹配。这一问题由英国数学家 Philip Hall 在 1935 年彻底解决，所得到的定理是组合数学与图论中最基本的定理之一。
+
+\begin{theorem}{Hall 定理（P.~Hall, 1935）}{hall}
+设 $G$ 是二部划分为 $\{X, Y\}$ 的二部图，则 $G$ 有饱和 $X$ 的匹配当且仅当
+\begin{equation}\label{eq:hall-cond}
+  |S| \le |N_G(S)|, \qquad \forall\, S \subseteq X \quad \text{（称为\term{Hall 条件}{Hall's condition}）}.
+\end{equation}
+\end{theorem}
+
+下面给出定理~\ref{thm:hall} 的两种经典证明：第一种借助第~4~章的 Menger 定理，揭示匹配与连通度/网络流之间的深刻对偶；第二种是 Halmos 与 Vaughan 给出的简洁直接归纳证法。
+
+\begin{proof}[证明一（利用 Menger 定理）]
+\textbf{必要性（$\Rightarrow$）：}设 $M$ 是 $G$ 中饱和 $X$ 的匹配，则 $M$ 自然诱导出一个从 $X$ 到 $Y$ 的单射，记每个 $x \in X$ 的配对点为 $M(x) \in Y$。对任意 $S \subseteq X$，均有 $M(S) \subseteq N_G(S)$，因此
+\[
+  |S| = |M(S)| \le |N_G(S)|.
+\]
+
+\textbf{充分性（$\Leftarrow$）：}设 $M$ 是 $G$ 的一个最大匹配，只需证明 $|M| \ge |X|$。令 $H$ 是将 $G$ 的每条边定向为从 $X$ 指向 $Y$ 所得的定向图，再添加新源点 $x$ 和新汇点 $y$ 构造有向图 $D$（见图~\ref{fig:hall-aux}）：
+\[
+  V(D) = V(H) \cup \{x, y\}, \qquad
+  E(D) = E(H) \cup \{(x, x') : x' \in X\} \cup \{(y', y) : y' \in Y\}.
+\]
+
+\emph{断言}：$D$ 中内部点不交的 $(x, y)$-路的最大条数 $\zeta_D(x, y)$ 等于 $|M|$。
+
+事实上，设 $\{P_1, \dots, P_\ell\}$ 是 $D$ 中内部点不交的最大 $(x, y)$-路族。每条路 $P_i$ 恰含一条从 $X$ 指向 $Y$ 的弧，记 $E_D(P_i) \cap E_D(X, Y) = \{e_i\}$。由于这些路内部点不交，边集 $\{e_1, \dots, e_\ell\}$ 构成 $G$ 的一个匹配，故 $\ell \le |M|$。反之，记 $M = \{e_1, \dots, e_m\}$（$m=|M|$），对每条 $e_i = x_i y_i \in M$ 构造 $(x, y)$-路 $x \to x_i \to y_i \to y$，这 $m$ 条路两两内部点不交，故 $|M| \le \ell$。断言得证。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % Source and sink
+  \node[gnodered] (x) at (-3.2, 0) {$x$};
+  \node[gnodered] (y) at ( 3.2, 0) {$y$};
+
+  % X and Y boxes
+  \draw[rounded corners=8pt, draw=ThmColor, fill=ThmBg!50, dashed] (-1.65, -1.75) rectangle (-0.55, 1.75);
+  \draw[rounded corners=8pt, draw=DefColor, fill=DefBg!60, dashed] ( 0.55, -1.75) rectangle ( 1.65, 1.75);
+  \node[font=\sffamily\bfseries\color{ThmColor}] at (-1.1, 2.05) {$X$};
+  \node[font=\sffamily\bfseries\color{DefColor}] at ( 1.1, 2.05) {$Y$};
+
+  % Vertices in X
+  \node[gnodeblue, minimum size=13pt] (x1) at (-1.1,  1.2) {};
+  \node[gnodeblue, minimum size=13pt] (x2) at (-1.1,  0.4) {};
+  \node[gnodeblue, minimum size=13pt] (x3) at (-1.1, -0.4) {};
+  \node[gnodeblue, minimum size=13pt] (x4) at (-1.1, -1.2) {};
+
+  % Vertices in Y
+  \node[gnodeteal, minimum size=13pt] (y1) at (1.1,  1.2) {};
+  \node[gnodeteal, minimum size=13pt] (y2) at (1.1,  0.4) {};
+  \node[gnodeteal, minimum size=13pt] (y3) at (1.1, -0.4) {};
+  \node[gnodeteal, minimum size=13pt] (y4) at (1.1, -1.2) {};
+
+  % Arcs from x to X and Y to y
+  \foreach \i in {1,2,3,4}{
+    \draw[gdir, draw=MutedGray] (x) -- (x\i);
+    \draw[gdir, draw=MutedGray] (y\i) -- (y);
+  }
+  % Bipartite arcs
+  \draw[gdir] (x1) -- (y1);
+  \draw[gdir] (x1) -- (y2);
+  \draw[gdir] (x2) -- (y2);
+  \draw[gdir] (x2) -- (y3);
+  \draw[gdir] (x3) -- (y1);
+  \draw[gdir] (x3) -- (y4);
+  \draw[gdir] (x4) -- (y3);
+  \draw[gdir] (x4) -- (y4);
+\end{tikzpicture}
+\caption{定理~\ref{thm:hall} 证明一中构造的辅助有向图 $D$}\label{fig:hall-aux}
+\end{figure}
+
+令 $T$ 为 $D$ 中最小 $(x, y)$-分离集。由 Menger 定理（第~4~章），有
+\[
+  |M| = \zeta_D(x, y) = \kappa_D(x, y) = |T|.
+\]
+令 $T_1 = T \cap X$，$T_2 = T \cap Y$。若存在 $u \in X \setminus T_1$ 与 $v \in N_D^+(u) \setminus T_2$，则 $x \to u \to v \to y$ 为 $D - T$ 中的一条 $(x, y)$-路，与 $T$ 是分离集矛盾。因此 $N_D^+(X \setminus T_1) \subseteq T_2$，从而
+\begin{align*}
+  |M| = |T| = |T_1| + |T_2|
+      &\ge |T_1| + |N_D^+(X \setminus T_1)| \\
+      &=   |T_1| + |N_G(X \setminus T_1)| \\
+      &\ge |T_1| + |X \setminus T_1| = |X|,
+\end{align*}
+其中最后一步用到了 Hall 条件~\eqref{eq:hall-cond}。故 $M$ 饱和 $X$。
+\end{proof}
+
+\begin{remark}[Hall 定理与 Menger 定理的等价性]
+上述证明从 Menger 定理导出了 Hall 定理；反之，也可以从 Hall 定理导出 Menger 定理（详见课后习题~5.1.11）。事实上，Menger 定理、Hall 定理、König 定理与最大流最小割定理构成了组合优化中相互等价的核心定理簇。
+\end{remark}
+
+\begin{proof}[证明二（P.~R.~Halmos \& H.~E.~Vaughan, 1950，直接归纳法）]
+必要性同证明一。以下对 $|X| \ge 1$ 用强归纳法证明充分性。当 $|X| = 1$ 时，Hall 条件保证该唯一顶点至少有一个邻点，结论显然成立。设 $|X| \ge 2$，并假设对一切部集大小小于 $|X|$ 且满足 Hall 条件的二部图结论成立。分两种情形讨论：
+
+\emph{情形 1}：对任意非空真子集 $\varnothing \neq S \subsetneq X$，均有 $|N_G(S)| \ge |S| + 1$。任取 $x \in X$ 及 $y \in N_G(x)$（由 $|N_G(\{x\})| \ge 1$ 保证存在），令 $G' = G - \{x, y\}$。对任意非空子集 $S' \subseteq X \setminus \{x\}$，因为 $S'$ 是 $X$ 的非空真子集，故有
+\[
+  |N_{G'}(S')| \ge |N_G(S')| - 1 \ge (|S'| + 1) - 1 = |S'|.
+\]
+因此 $G'$ 满足 Hall 条件。由归纳假设，$G'$ 含饱和 $X \setminus \{x\}$ 的匹配 $M'$，于是 $M = M' \cup \{xy\}$ 即为 $G$ 中饱和 $X$ 的匹配。
+
+\emph{情形 2}：存在非空真子集 $\varnothing \neq S \subsetneq X$，使得 $|N_G(S)| = |S|$。令
+\[
+  G_1 = G[S \cup N_G(S)], \qquad G_2 = G - (S \cup N_G(S)).
+\]
+显然 $G_1$ 与 $G_2$ 均为二部图，其 $X$-部大小满足 $1 \le |S| < |X|$ 及 $1 \le |X \setminus S| < |X|$，且 $G_1$ 直接继承 Hall 条件。对任意非空子集 $S' \subseteq X \setminus S$，注意到 $N_G(S \cup S') = N_G(S) \cup N_{G_2}(S')$，故
+\[
+  |N_{G_2}(S')| \ge |N_G(S \cup S')| - |N_G(S)| \ge |S \cup S'| - |S| = |S'|,
+\]
+从而 $G_2$ 也满足 Hall 条件。由归纳假设，$G_1$ 中存在饱和 $S$ 的匹配 $M_1$，$G_2$ 中存在饱和 $X \setminus S$ 的匹配 $M_2$。由于 $G_1$ 与 $G_2$ 点不交，$M = M_1 \cup M_2$ 即为 $G$ 中饱和 $X$ 的匹配。
+\end{proof}
+
+由 Hall 定理，立即得到判别二部图存在完美匹配的若干重要推论。
+
+\begin{corollary}{婚姻定理（G.~Frobenius, 1917）}{marriage}
+二部划分为 $\{X, Y\}$ 的二部图 $G$ 有完美匹配当且仅当 $|X| = |Y|$，并且对任意 $S \subseteq X$（或任意 $S \subseteq Y$）均有 $|N_G(S)| \ge |S|$。
+\end{corollary}
+
+\begin{corollary}{正则二部图完美匹配定理（D.~König, 1916）}{regular-bipartite}
+设 $G$ 是 $k$-正则（$k > 0$）二部图，则 $G$ 有完美匹配。
+\end{corollary}
+
+\begin{proof}
+设 $G$ 的二部划分为 $\{X, Y\}$。统计边数得 $k|X| = |E(G)| = k|Y|$；由于 $k > 0$，必有 $|X| = |Y|$。任取 $S \subseteq X$，设 $E_1, E_2$ 分别为 $G$ 中与 $S$ 和 $N_G(S)$ 中顶点关联的边集。因为 $S$ 中顶点的所有邻点均在 $N_G(S)$ 中，故 $E_1 \subseteq E_2$，进而
+\[
+  k|N_G(S)| = |E_2| \ge |E_1| = k|S|,
+\]
+即 $|N_G(S)| \ge |S|$ 对一切 $S \subseteq X$ 成立。由推论~\ref{cor:marriage} 知 $G$ 有完美匹配。
+\end{proof}
+
+\begin{remark}
+推论~\ref{cor:regular-bipartite} 中条件“$G$ 是二部图”不可或缺：对任意整数 $k \ge 2$，均存在不含完美匹配的 $k$-正则简单图（见习题~5.1.2(c)，图~\ref{fig:petersen-counterex} 给出了 $k=3$ 时的经典反例）。
+\end{remark}
+
+\begin{corollary}{二部图的 Dirac 型完美匹配条件}{bipartite-min-deg}
+设 $G$ 是二部划分为 $\{X, Y\}$ 的简单二部图，且 $|X| = |Y| = n$。若 $\delta(G) \ge \dfrac{n}{2}$，则 $G$ 有完美匹配。
+\end{corollary}
+
+\begin{proof}
+任取 $S \subseteq X$。假设 $|N_G(S)| < |S|$，则 $S \neq \varnothing$，于是
+\[
+  |S| > |N_G(S)| \ge \delta(G) \ge \frac{n}{2},
+\]
+且因 $|N_G(S)| < |S| \le n = |Y|$，必有 $Y \setminus N_G(S) \neq \varnothing$。任取 $u \in Y \setminus N_G(S)$，则 $N_G(u) \subseteq X \setminus S$，于是
+\[
+  \delta(G) \le d_G(u) = |N_G(u)| \le |X| - |S| < n - \frac{n}{2} = \frac{n}{2},
+\]
+与 $\delta(G) \ge n/2$ 矛盾。因此 $|N_G(S)| \ge |S|$ 对所有 $S \subseteq X$ 成立，结合 $|X| = |Y|$ 及推论~\ref{cor:marriage} 即知 $G$ 有完美匹配。
+\end{proof}
+
+\begin{remark}
+推论~\ref{cor:bipartite-min-deg} 中的条件“$\delta(G) \ge n/2$”不能弱化为“$\delta(G) \ge \lfloor n/2 \rfloor$”。例如，取不交并 $G = K_{2,3} + K_{3,2}$，它具有 $|X| = |Y| = 5$ 且 $\delta(G) = 2 = \lfloor 5/2 \rfloor$，但显然不含完美匹配。
+\end{remark}
+
+% ----------------------------------------------------------------------------
+\subsection{一般图有完美匹配的条件——Tutte 定理}
+% ----------------------------------------------------------------------------
+
+对于一般无向图，存在完美匹配的充要条件由 W.~T.~Tutte 于 1947 年获得。设 $\odd(H)$ 表示图 $H$ 的\term{奇阶连通分支}{odd component}（即顶点数为奇数的连通分支，简称奇分支）数目。下面给出 W.~Mader（1973）的精巧证明。
+
+\begin{theorem}{Tutte 定理（W.~T.~Tutte, 1947）}{tutte}
+无向图 $G$ 有完美匹配当且仅当
+\begin{equation}\label{eq:tutte-cond}
+  \odd(G - S) \le |S|, \qquad \forall\, S \subset V(G) \quad \text{（称为\term{Tutte 条件}{Tutte's condition}）}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}[证明（W.~Mader, 1973）]
+显然只需对简单图证明。
+
+\textbf{必要性（$\Rightarrow$）：}设 $M$ 是 $G$ 的完美匹配，$S \subset V(G)$，记 $G_1, G_2, \dots, G_t$ 为 $G - S$ 的全部奇分支（$t = \odd(G-S)$）。对每个 $i \in \{1, \dots, t\}$，由于 $|V(G_i)|$ 为奇数，$M$ 不可能仅用 $G_i$ 内部的边饱和 $V(G_i)$，故必存在 $u_i \in V(G_i)$ 和 $w_i \in S$ 使得 $u_i w_i \in M$。由于 $M$ 是匹配，$w_1, \dots, w_t$ 两两互异，从而
+\[
+  \odd(G - S) = t = |\{w_1, w_2, \dots, w_t\}| \le |S|.
+\]
+
+\textbf{充分性（$\Leftarrow$）：}在~\eqref{eq:tutte-cond} 中取 $S = \varnothing$，得 $\odd(G) \le 0$，故 $G$ 的每个连通分支均为偶阶，特别地 $n = |V(G)|$ 为偶数。不妨设 $G$ 连通，对偶数 $n \ge 2$ 施归纳法。当 $n = 2$ 时，连通性保证 $G = K_2$，结论显然成立。
+
+设 $n \ge 4$ 为偶数，假设定理对所有阶数小于 $n$ 的偶阶图均成立。注意任取单点 $v \in V(G)$，因为 $|V(G - v)| = n - 1$ 为奇数，$G - v$ 至少有一个奇分支，结合~\eqref{eq:tutte-cond} 有 $1 \le \odd(G - \{v\}) \le 1$，故使 Tutte 条件等号成立的非空子集必然存在。
+
+令 $U$ 是 $V(G)$ 中使等号 $\odd(G - U) = |U|$ 成立的\textbf{最大非空子集}。记 $|U| = m$，并令 $G_1, G_2, \dots, G_m$ 为 $G - U$ 的全部奇分支（见图~\ref{fig:tutte-proof}）。我们依次证明以下三条性质：
+
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{$G - U$ 没有偶分支。}
+  反设 $H$ 是 $G - U$ 的一个偶分支，任取 $u \in V(H)$。删去 $u$ 后，$H - u$ 为奇阶图，至少包含 $1$ 个奇分支，于是
+  \[
+    m + 1 \le \odd\bigl(G - (U \cup \{u\})\bigr) \le |U \cup \{u\}| = m + 1,
+  \]
+  即 $\odd(G - (U \cup \{u\})) = |U \cup \{u\}|$，与 $U$ 的最大性矛盾。
+
+  \item \emph{对每个 $i \in \{1, \dots, m\}$ 及任意 $x \in V(G_i)$，$G_i - x$ 均有完美匹配。}
+  若不然，因 $G_i - x$ 是阶数小于 $n$ 的偶阶图，由归纳假设存在 $S \subset V(G_i - x)$ 使得 $\odd((G_i - x) - S) > |S|$。注意到对任意偶阶图 $F$ 及 $S \subset V(F)$，$\odd(F - S)$ 与 $|S|$ 同奇偶（因为 $|V(F)| - |S|$ 与 $\odd(F - S)$ 同奇偶），故必有 $\odd((G_i - x) - S) \ge |S| + 2$。由此可得
+  \begin{align*}
+    |U| + 1 + |S| = |U \cup S \cup \{x\}|
+    &\ge \odd\bigl(G - (U \cup S \cup \{x\})\bigr) \\
+    &= \odd(G - U) - 1 + \odd\bigl((G_i - x) - S\bigr) \\
+    &\ge |U| - 1 + (|S| + 2) = |U| + 1 + |S|.
+  \end{align*}
+  于是 $\odd(G - (U \cup S \cup \{x\})) = |U \cup S \cup \{x\}|$，且 $|U \cup S \cup \{x\}| > |U|$，再次与 $U$ 的最大性矛盾。
+
+  \item \emph{$G$ 含匹配 $M_0 = \{s_i t_i : s_i \in U,\ t_i \in V(G_i),\ i = 1, \dots, m\}$。}
+  构造二部图 $H$，其二部划分为 $\{V_1, V_2\}$，其中 $V_1 = \{G_1, \dots, G_m\}$，$V_2 = U$；$G_i \in V_1$ 与 $s \in V_2$ 在 $H$ 中相邻当且仅当 $G$ 中存在从 $s$ 连向 $G_i$ 中某顶点的边。于是 (iii) 成立当且仅当 $H$ 有饱和 $V_1$ 的匹配。任取 $A \subseteq V_1$，记 $B = N_H(A) \subseteq U$。由 $H$ 的定义，所有 $G_i \in A$ 在 $G$ 中的邻点全部落入 $B$，因此每个 $G_i \in A$ 都是 $G - B$ 的奇分支。应用 Tutte 条件~\eqref{eq:tutte-cond} 得
+  \[
+    |A| \le \odd(G - B) \le |B| = |N_H(A)|.
+  \]
+  由 Hall 定理（定理~\ref{thm:hall}），$H$ 存在饱和 $V_1$ 的匹配，从而给出所需匹配 $M_0$。
+\end{enumerate}
+
+综合 (i)、(ii)、(iii)：先取 (iii) 中的匹配 $M_0 = \{s_i t_i\}_{i=1}^m$ 饱和 $U$ 及每个奇分支的指定点 $t_i$；再由 (ii) 对每个 $i$ 取 $G_i - t_i$ 的完美匹配 $M_i$。由 (i) 知 $G - U$ 别无其他分支，故 $M = M_0 \cup M_1 \cup \dots \cup M_m$ 即为 $G$ 的完美匹配。
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % Set U on top
+  \draw[rounded corners=10pt, draw=ThmColor, fill=ThmBg!55, thick] (-4.1, 1.35) rectangle (4.1, 2.25);
+  \node[font=\sffamily\bfseries\color{ThmColor}] at (-4.55, 1.8) {$U$};
+  \node[gnodeblue, minimum size=15pt] (s1) at (-3.1, 1.8) {$s_1$};
+  \node[gnodeblue, minimum size=15pt] (s2) at (-0.9, 1.8) {$s_2$};
+  \node[font=\large\color{ThmColor}] at (1.0, 1.8) {$\cdots$};
+  \node[gnodeblue, minimum size=15pt] (sm) at (3.0, 1.8) {$s_m$};
+
+  % Odd components G1, G2, Gm below
+  \foreach \xc/\name/\lbl in {-3.1/1/G_1, -0.9/2/G_2, 3.0/m/G_m}{
+    \draw[draw=DefColor, fill=DefBg!65, thick] (\xc, -0.65) ellipse (0.62 and 0.92);
+    \node[gnodefilled] (t\name) at (\xc, 0.05) {};
+    \node[right=1pt of t\name, font=\scriptsize] {$t_{\name}$};
+    % internal matching of Gi - ti
+    \node[gnode] (u\name) at (\xc-0.28, -0.55) {};
+    \node[gnode] (v\name) at (\xc+0.28, -0.55) {};
+    \node[gnode] (w\name) at (\xc-0.28, -1.10) {};
+    \node[gnode] (z\name) at (\xc+0.28, -1.10) {};
+    \draw[ghighlightblue, line width=1.4pt] (u\name) -- (v\name) (w\name) -- (z\name);
+    \draw[gedge, opacity=0.45] (t\name) -- (u\name) (t\name) -- (v\name) (u\name) -- (w\name) (v\name) -- (z\name);
+    \node[font=\footnotesize\sffamily\color{DefColor}] at (\xc, -1.9) {$\lbl$（奇分支）};
+  }
+  \node[font=\large\color{DefColor}] at (1.0, -0.65) {$\cdots$};
+
+  % Matching edges M0
+  \draw[ghighlight, line width=1.8pt] (s1) -- (t1);
+  \draw[ghighlight, line width=1.8pt] (s2) -- (t2);
+  \draw[ghighlight, line width=1.8pt] (sm) -- (tm);
+
+  % Extra non-matching edges
+  \draw[gedge, dashed, draw=MutedGray] (s1) -- (t2);
+  \draw[gedge, dashed, draw=MutedGray] (s2) -- (t1);
+\end{tikzpicture}
+\caption{Tutte 定理 Mader 证明的结构示意图：红边构成 $M_0$，蓝边为各 $G_i - t_i$ 的完美匹配 $M_i$}\label{fig:tutte-proof}
+\end{figure}
+
+Tutte 定理可以进一步推广为精确刻画一般图最大匹配数 $\nu(G)$ 的 Tutte--Berge 公式：
+
+\begin{theorem}{Berge 公式（C.~Berge, 1958）}{tutte-berge}
+设 $\nu(G)$ 为图 $G$ 的匹配数，则
+\begin{equation}\label{eq:tutte-berge}
+  \nu(G) = \frac{1}{2}\Bigl(|V(G)| - \max_{S \subset V(G)} \bigl\{\odd(G - S) - |S|\bigr\}\Bigr)
+         = \min_{S \subset V(G)} \frac{|V(G)| + |S| - \odd(G - S)}{2}.
+\end{equation}
+\end{theorem}
+
+\begin{remark}
+定理~\ref{thm:tutte-berge} 的完整证明作为课后习题~5.1.8（见附录~\ref{app:ch05}）。其核心思想是将图 $G$ 与一个 $r$ 阶完全图 $K_r$ 作联图 $G \vee K_r$，其中 $r = \max_{S \subset V(G)}\{\odd(G - S) - |S|\}$，验证 $G \vee K_r$ 满足 Tutte 条件从而存在完美匹配，再删去新增的 $r$ 个顶点即得大小为 $\frac{1}{2}(|V(G)| - r)$ 的最大匹配。类似地，二部图上的亏量公式 $|M| = |X| - \max_{S \subseteq X}\{|S| - |N_G(S)|\}$（O.~Ore, 1955）见习题~5.1.7。
+\end{remark}
+
+利用 Tutte 定理，我们可以得到正则图存在完美匹配的重要充分条件。
+
+\begin{corollary}{偶阶 $(k-1)$-边连通 $k$-正则图的完美匹配}{k-reg-pm}
+每个偶阶 $(k-1)$-边连通的 $k$-正则图（$k \ge 1$）都有完美匹配。
+\end{corollary}
+
+\begin{proof}
+当 $k = 1$ 时结论显然成立。下设 $k \ge 2$，我们验证 Tutte 条件~\eqref{eq:tutte-cond}。当 $S = \varnothing$ 时，因为 $n(G)$ 为偶数（且对 $k$-正则图，若 $S=\varnothing$ 只需看各分支；注意 $k \ge 2$ 且 $(k-1)$-边连通故 $G$ 连通，从而 $\odd(G) = 0 = |\varnothing|$）。
+
+设 $\varnothing \neq S \subset V(G)$，令 $G_1, G_2, \dots, G_t$ 是 $G - S$ 的全部奇分支，记 $m_i = |E_G(V(G_i), S)|$，$n_i = n(G_i)$（$i = 1, \dots, t$）。由于 $\lambda(G) \ge k - 1$，有 $m_i \ge k - 1$。若对某个 $i$ 恰有 $m_i = k - 1$，则对 $G_i$ 应用握手引理得
+\[
+  e(G_i) = \frac{1}{2}\bigl(k n_i - (k - 1)\bigr) = \frac{1}{2} k(n_i - 1) + \frac{1}{2}.
+\]
+因为 $n_i$ 是奇数，$n_i - 1$ 是偶数，故右端第一项为整数，从而整式右端不为整数，矛盾！于是对每个 $i = 1, \dots, t$ 均有 $m_i \ge k$。因此
+\[
+  \odd(G - S) = t \le \frac{1}{k}\sum_{i=1}^{t} m_i \le \frac{1}{k}\sum_{u \in S} d_G(u) = |S|.
+\]
+由 Tutte 定理（定理~\ref{thm:tutte}）知 $G$ 有完美匹配。
+\end{proof}
+
+\begin{corollary}{Petersen 定理（J.~Petersen, 1891）}{petersen}
+每个 $2$-边连通的 $3$-正则图（即无割边立方图）都有完美匹配。
+\end{corollary}
+
+\begin{proof}
+因为 $G$ 是 $3$-正则图，由握手引理的推论（推论~1.3.2）知 $G$ 必为偶阶。取 $k = 3$ 应用推论~\ref{cor:k-reg-pm} 即得证。
+\end{proof}
+
+\begin{remark}
+Petersen 定理（推论~\ref{cor:petersen}）中“$2$-边连通”（无割边）的条件不可或缺。图~\ref{fig:petersen-counterex} 给出了著名的反例：该 $16$ 阶 $3$-正则图含中心顶点 $x$ 及 $3$ 条割边，删去 $x$ 后产生 $3$ 个同构的 $5$ 阶奇分支，即 $\odd(G - \{x\}) = 3 > 1 = |\{x\}|$，由 Tutte 定理知其不含完美匹配。
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % Center vertex x
+  \node[gnodered, minimum size=14pt] (x) at (0,0) {$x$};
+
+  % Three 5-vertex odd components rotated by 90, 210, 330 degrees
+  \foreach \ang/\k in {90/1, 210/2, 330/3}{
+    \begin{scope}[rotate=\ang]
+      \node[gnodefilled] (u\k) at (1.15, 0) {};
+      \node[gnodefilled] (a\k) at (1.85,  0.58) {};
+      \node[gnodefilled] (b\k) at (1.85, -0.58) {};
+      \node[gnodefilled] (c\k) at (2.75,  0.42) {};
+      \node[gnodefilled] (d\k) at (2.75, -0.42) {};
+      \draw[ghighlight, line width=1.4pt] (x) -- (u\k);
+      \draw[gedge] (u\k) -- (a\k) (u\k) -- (b\k);
+      \draw[gedge] (a\k) -- (c\k) (a\k) -- (d\k);
+      \draw[gedge] (b\k) -- (c\k) (b\k) -- (d\k);
+      \draw[gedge] (c\k) -- (d\k);
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{不含完美匹配的 $3$-正则图：红边为 $3$ 条割边，且 $\odd(G - \{x\}) = 3 > 1$}\label{fig:petersen-counterex}
+\end{figure}
+
+由推论~\ref{cor:k-reg-pm} 知偶阶完全图 $K_{2n}$（$n \ge 1$）存在完美匹配。实际上，我们可以将其全部边集精确分解为 $2n - 1$ 个边不交的完美匹配（即 $K_{2n}$ 是 $1$-因子可分解的）。
+
+\begin{corollary}{完全图 \texorpdfstring{$K_{2n}$}{K2n} 的 \texorpdfstring{$1$}{1}-因子分解}{k2n-1factor}
+完全图 $K_{2n}$（$n \ge 1$）有 $2n - 1$ 个两两边不交的完美匹配。
+\end{corollary}
+
+\begin{proof}
+当 $n = 1$ 时结论显然成立。设 $n \ge 2$，令 $V(K_{2n}) = \{x_1, x_2, \dots, x_{2n}\}$。对每个 $i = 1, 2, \dots, 2n - 1$，定义边子集
+\[
+  M_i = \{x_i x_{2n}\} \cup \{x_{i-j} x_{i+j} : j = 1, 2, \dots, n - 1\},
+\]
+其中下标 $i - j$ 与 $i + j$ 均在 $\{1, 2, \dots, 2n - 1\}$ 中取模 $2n - 1$。
+
+上述构造具有极为直观的几何解释：在平面上将 $x_1, x_2, \dots, x_{2n-1}$ 置于正 $(2n - 1)$-边形的顶点，将 $x_{2n}$ 置于其中心，并用直线段连接每对顶点；那么 $M_i$ 恰由半径 $x_i x_{2n}$ 以及所有与 $x_i x_{2n}$ 垂直的弦构成（当 $n = 3$ 时的 $K_6$ 见图~\ref{fig:k6-1factor}）。显然每个 $M_i$ 都是 $K_{2n}$ 的完美匹配，且每条非中心弦恰垂直于一条半径，故 $M_1, \dots, M_{2n-1}$ 两两边不交，其并恰好为 $E(K_{2n})$。
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.68]
+  \foreach \k in {1,...,5}{
+    \begin{scope}[shift={(3.5*\k-3.5, 0)}]
+      % Pentagonal vertices x1..x5 (starting from top, clockwise) + center x6
+      \foreach \j in {1,...,5}{
+        \pgfmathsetmacro{\ang}{90 - 72*(\j-1)}
+        \node[gnodefilled, minimum size=4pt] (v\j) at (\ang:1.2) {};
+      }
+      \node[gnodefilled, minimum size=4pt] (v6) at (0,0) {};
+      % Light background edges of K6
+      \foreach \a in {1,...,5}{
+        \draw[draw=RuleGray, thin] (v\a) -- (v6);
+        \foreach \b in {\a,...,5}{
+          \ifnum\a<\b
+            \draw[draw=RuleGray, thin] (v\a) -- (v\b);
+          \fi
+        }
+      }
+      % Matching M_k: v_k--v6, v_{k-1}--v_{k+1}, v_{k-2}--v_{k+2} (mod 5)
+      \pgfmathtruncatemacro{\mOne}{mod(\k+3,5)+1}
+      \pgfmathtruncatemacro{\pOne}{mod(\k,5)+1}
+      \pgfmathtruncatemacro{\mTwo}{mod(\k+2,5)+1}
+      \pgfmathtruncatemacro{\pTwo}{mod(\k+1,5)+1}
+      \draw[ghighlight, line width=1.6pt] (v\k) -- (v6);
+      \draw[ghighlight, line width=1.6pt] (v\mOne) -- (v\pOne);
+      \draw[ghighlight, line width=1.6pt] (v\mTwo) -- (v\pTwo);
+      \node[font=\small\sffamily] at (0,-1.7) {$M_{\k}$};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{$K_6$ 的 $5$ 个两两边不交的完美匹配（正五边形加中心几何构造）}\label{fig:k6-1factor}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\subsection{König 定理}
+% ----------------------------------------------------------------------------
+
+在组合数学中，还有另一个与 Hall 定理等价的基石性结果——匈牙利数学家 D.~König 的极大-极小定理。为此先引入点覆盖的概念。
+
+\begin{definition}{点覆盖、极小/最小点覆盖与点覆盖数}{vertex-cover}
+设 $G$ 是无环非空图，$S$ 是 $V(G)$ 的非空子集。
+\begin{enumerate}
+  \item 若 $E(G)$ 中每条边都至少与 $S$ 中一个顶点关联，则称 $S$ 为 $G$ 的一个\term{点覆盖}{vertex covering / vertex cover}。
+  \item 若对 $G$ 的任意点覆盖 $S'$ 均有 $|S'| \ge |S|$，则称 $S$ 为\term{最小点覆盖}{minimum vertex covering}。最小点覆盖的顶点数称为 $G$ 的\term{点覆盖数}{vertex covering number}，记作 $\beta(G)$。
+  \item 若对任意 $x \in S$，$S \setminus \{x\}$ 都不是点覆盖，则称 $S$ 为\term{极小点覆盖}{minimal vertex covering}。
+\end{enumerate}
+\end{definition}
+
+显然，最小点覆盖必为极小点覆盖，但反之不真。图~\ref{fig:vertex-cover-ex} 展示了极小点覆盖与最小点覆盖的区别：三幅图中的实心点集均为极小点覆盖，其中~(b) 和~(c) 为最小点覆盖，而~(a) 不是最小点覆盖。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % (a) K_{1,3} minimal but not minimum cover (3 leaves)
+  \begin{scope}[shift={(0,0)}]
+    \node[gnode]       (c) at (0,0) {};
+    \node[gnodefilled] (l1) at (90:1.1) {};
+    \node[gnodefilled] (l2) at (210:1.1) {};
+    \node[gnodefilled] (l3) at (330:1.1) {};
+    \draw[gedge] (c) -- (l1) (c) -- (l2) (c) -- (l3);
+    \node[font=\small\sffamily] at (0,-1.55) {(a) 极小但非最小（$|S|=3$）};
+  \end{scope}
+
+  % (b) K_{1,3} minimum cover (center)
+  \begin{scope}[shift={(4.4,0)}]
+    \node[gnodefilled] (c) at (0,0) {};
+    \node[gnode]       (l1) at (90:1.1) {};
+    \node[gnode]       (l2) at (210:1.1) {};
+    \node[gnode]       (l3) at (330:1.1) {};
+    \draw[gedge] (c) -- (l1) (c) -- (l2) (c) -- (l3);
+    \node[font=\small\sffamily] at (0,-1.55) {(b) 最小点覆盖（$\beta=1$）};
+  \end{scope}
+
+  % (c) C_4 minimum cover (2 opposite vertices)
+  \begin{scope}[shift={(8.8,0)}]
+    \node[gnodefilled] (p1) at (-0.8,  0.8) {};
+    \node[gnode]       (p2) at ( 0.8,  0.8) {};
+    \node[gnodefilled] (p3) at ( 0.8, -0.8) {};
+    \node[gnode]       (p4) at (-0.8, -0.8) {};
+    \draw[gedge] (p1) -- (p2) -- (p3) -- (p4) -- (p1);
+    \node[font=\small\sffamily] at (0,-1.55) {(c) 最小点覆盖（$\beta=2$）};
+  \end{scope}
+\end{tikzpicture}
+\caption{极小点覆盖与最小点覆盖对比（实心点表示覆盖集 $S$）}\label{fig:vertex-cover-ex}
+\end{figure}
+
+对常见图族，易直接计算得
+\begin{gather*}
+  \beta(K_n) = n - 1,\quad \nu(K_n) = \floor{\frac{n}{2}};\qquad
+  \beta(C_n) = \ceil{\frac{n}{2}},\quad \nu(C_n) = \floor{\frac{n}{2}}; \\
+  \beta(K_{m,n}) = \min\{m, n\} = \nu(K_{m,n}).
+\end{gather*}
+对任意无环图 $G$、任意匹配 $M$ 和任意点覆盖 $S$，由于 $M$ 中每条边两两不交且至少有一个端点属于 $S$，立即可得弱对偶不等式：
+\begin{equation}\label{eq:nu-le-beta}
+  \nu(G) \le \beta(G).
+\end{equation}
+如奇圈 $C_{2k+1}$ 所示，一般图中~\eqref{eq:nu-le-beta} 的等号不必成立；然而对二部图，等号恒成立！
+
+\begin{theorem}{König 定理（D.~König, 1931）}{konig}
+对任意二部图 $G$，其匹配数等于点覆盖数，即
+\[
+  \nu(G) = \beta(G).
+\]
+\end{theorem}
+
+\begin{proof}
+利用 Menger 定理作类似于定理~\ref{thm:hall} 证明一的构造（见图~\ref{fig:hall-aux}），其中最大内部点不交 $(x,y)$-路族对应最大匹配（$\nu(G) = |M|$），而最小 $(x,y)$-分离集 $T$ 恰好是 $G$ 的最小点覆盖（$\beta(G) = |T|$），立即可得定理。
+
+下面再给出利用 Hall 定理的直接证明。由~\eqref{eq:nu-le-beta}，只需证明 $\beta(G) \le \nu(G)$。设 $G$ 的二部划分为 $\{X, Y\}$，$Z$ 是 $G$ 的最小点覆盖，记
+\[
+  S = Z \cap X,\qquad T = Z \cap Y,\qquad S' = X \setminus S,\qquad T' = Y \setminus T.
+\]
+由点覆盖的定义，$S'$ 与 $T'$ 之间没有任何边相连。考虑 $G$ 的二部导出子图 $H = G[S \cup T']$。对任意 $R \subseteq S$，必有 $|N_H(R)| \ge |R|$；否则 $(S \setminus R) \cup N_H(R) \cup T$ 将构成 $G$ 的一个更小的点覆盖（因为 $R$ 连向 $T'$ 的边已被 $N_H(R)$ 覆盖，其余边仍被 $(S\setminus R) \cup T$ 覆盖），与 $Z$ 的最小性矛盾。由 Hall 定理（定理~\ref{thm:hall}），$H$ 中存在饱和 $S$ 的匹配 $M_1$。
+
+完全对称地，在二部子图 $G[S' \cup T]$ 中存在饱和 $T$ 的匹配 $M_2$。因为 $M_1$ 与 $M_2$ 位于点不交的两个子图中，故 $M_1 \cup M_2$ 是 $G$ 的匹配且 $M_1 \cap M_2 = \varnothing$，从而
+\[
+  \beta(G) = |Z| = |S| + |T| = |M_1| + |M_2| \le \nu(G). \qedhere
+\]
+\end{proof}
+
+\begin{corollary}{二部图的匹配边数阈值}{konig-edge-bound}
+设 $G$ 是二部划分为 $\{X, Y\}$ 的简单二部图，$|X| = |Y| = n$，$k \ge 1$。若 $e(G) > (k - 1)n$，则 $\nu(G) \ge k$。
+\end{corollary}
+
+\begin{proof}
+因为 $G$ 是 $|X| = |Y| = n$ 的简单二部图，故 $\Delta(G) \le n$，每个顶点至多覆盖 $n$ 条边。若 $\beta(G) \le k - 1$，则 $e(G) \le \beta(G) \cdot n \le (k - 1)n$，与假设矛盾。因此 $\beta(G) \ge k$。由 König 定理（定理~\ref{thm:konig}）立即得 $\nu(G) = \beta(G) \ge k$。
+\end{proof}
+
+\begin{remark}[二部极值 Turán 数]
+定义\term{二部 Turán 数}{bipartite Turán number}
+\[
+  \operatorname{ex}_b(m, n, H) = \max\bigl\{e(G) : G \text{ 是两部大小为 } m, n \text{ 的不含 } H \text{ 的简单二部图}\bigr\}.
+\]
+记 $M_k$ 为由 $k$ 条独立边组成的匹配。推论~\ref{cor:konig-edge-bound} 表明 $\operatorname{ex}_b(n, n, M_k) \le (k - 1)n$；另一方面，在 $X$ 中选 $k - 1$ 个顶点与 $Y$ 全连（即 $K_{k-1, n}$ 加 $n - k + 1$ 个孤立点）恰有 $(k - 1)n$ 条边且不含 $M_k$。因此精确成立
+\[
+  \operatorname{ex}_b(n, n, M_k) = (k - 1)n.
+\]
+\end{remark}
+
+% ----------------------------------------------------------------------------
+\subsection{应用举例}
+% ----------------------------------------------------------------------------
+
+匹配理论在组合计数、代数学与矩阵分析中有着极为优雅的应用，以下精选三个经典范例。
+
+\begin{example}{1977 年中国科学技术大学少年班招生试题第 2 题}{ustc-1977}
+图~\ref{fig:ustc-1977}(a) 所示的图形由 $14$ 个大小相同的小正方形组成。试证明：不论如何用剪刀沿着图形中的网格线进行裁剪，总不可能将其剪成 $7$ 个由两个相邻小正方形组成的 $1 \times 2$ 矩形。
+\end{example}
+
+\begin{proof}
+将 $14$ 个小方格按行从 $1$ 到 $14$ 编号，以这些方格为顶点集构造简单无向图 $G = (V, E)$，使 $ij \in E(G)$ 当且仅当方格 $i$ 与方格 $j$ 共享一条公共边（见图~\ref{fig:ustc-1977}(b)）。若能剪出 $7$ 个由相邻两方格组成的矩形，则这 $7$ 个矩形恰好对应 $G$ 中的 $7$ 条边，构成 $G$ 的一个完美匹配。
+
+然而这是不可能的：图 $G$ 作为方格网的子图不含奇圈，由第~1~章二部图判别定理（推论~1.4.2）知 $G$ 是二部图，其二部划分 $\{X, Y\}$ 为
+\[
+  X = \{1, 3, 4, 6, 9, 11, 12, 14\}, \qquad Y = \{2, 5, 7, 8, 10, 13\}.
+\]
+由于 $|X| = 8 > 6 = |Y|$，由婚姻定理（推论~\ref{cor:marriage}）知 $G$ 不存在完美匹配，故无法完成裁剪。
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.82]
+  % (a) 14-square mutilated 4x4 board
+  \begin{scope}[shift={(0,0)}]
+    % Coordinates: (col, row) with col in 0..3, row in 0..3 (row 3 is top)
+    % Missing (0,3) top-left and (3,0) bottom-right
+    \foreach \c/\r/\num/\isx in {
+      1/3/1/1, 2/3/2/0, 3/3/3/1,
+      0/2/4/1, 1/2/5/0, 2/2/6/1, 3/2/7/0,
+      0/1/8/0, 1/1/9/1, 2/1/10/0, 3/1/11/1,
+      0/0/12/1, 1/0/13/0, 2/0/14/1
+    }{
+      \ifnum\isx=1
+        \fill[ThmBg] (\c,\r) rectangle (\c+1,\r+1);
+      \else
+        \fill[DefBg] (\c,\r) rectangle (\c+1,\r+1);
+      \fi
+      \draw[NavyPrimary, thick] (\c,\r) rectangle (\c+1,\r+1);
+      \node[font=\small\sffamily\bfseries, color=NavyPrimary] at (\c+0.5, \r+0.5) {\num};
+    }
+    \node[font=\small\sffamily] at (2, -0.65) {(a) $14$ 个小正方形组成的网格图形};
+  \end{scope}
+
+  % (b) Corresponding bipartite graph G
+  \begin{scope}[shift={(6.2,0.5)}]
+    \foreach \c/\r/\num/\isx in {
+      1/3/1/1, 2/3/2/0, 3/3/3/1,
+      0/2/4/1, 1/2/5/0, 2/2/6/1, 3/2/7/0,
+      0/1/8/0, 1/1/9/1, 2/1/10/0, 3/1/11/1,
+      0/0/12/1, 1/0/13/0, 2/0/14/1
+    }{
+      \ifnum\isx=1
+        \node[gnodeblue, minimum size=15pt, font=\scriptsize\sffamily] (n\num) at (\c,\r) {\num};
+      \else
+        \node[gnodeteal, minimum size=15pt, font=\scriptsize\sffamily] (n\num) at (\c,\r) {\num};
+      \fi
+    }
+    % Horizontal edges
+    \foreach \u/\v in {1/2, 2/3, 4/5, 5/6, 6/7, 8/9, 9/10, 10/11, 12/13, 13/14}{
+      \draw[gedge] (n\u) -- (n\v);
+    }
+    % Vertical edges
+    \foreach \u/\v in {1/5, 2/6, 3/7, 4/8, 5/9, 6/10, 7/11, 8/12, 9/13, 10/14}{
+      \draw[gedge] (n\u) -- (n\v);
+    }
+    \node[font=\small\sffamily] at (1.5, -1.15) {(b) 邻接二部图 $G$（蓝点 $|X|=8$，绿点 $|Y|=6$）};
+  \end{scope}
+\end{tikzpicture}
+\caption{例~\ref{ex:ustc-1977} 的图形与辅助二部图（$|X| = 8 \neq 6 = |Y|$）}\label{fig:ustc-1977}
+\end{figure}
+
+\begin{example}{有限群左右陪集的公共代表元系（P.~Hall, 1935）}{cosets}
+设 $H$ 是有限群，$K$ 是 $H$ 的子群。证明：存在元素 $h_1, h_2, \dots, h_n \in H$，使得 $h_1 K, h_2 K, \dots, h_n K$ 恰为 $K$ 的全部左陪集，同时 $K h_1, K h_2, \dots, K h_n$ 恰为 $K$ 的全部右陪集。
+\end{example}
+
+\begin{proof}
+由于 $H$ 中任意两个左陪集要么完全相同要么互不相交，且每个陪集大小均为 $|K|$，故 $H$ 可划分为 $n = [H : K] = |H|/|K|$ 个左陪集，亦可划分为 $n$ 个右陪集。
+
+构造二部无向多重图 $G$，其二部划分为 $\{X, Y\}$，其中 $X = \{hK : h \in H\}$ 为全体左陪集，$Y = \{Kh' : h' \in H\}$ 为全体右陪集；在 $x = hK \in X$ 与 $y = Kh' \in Y$ 之间连接 $\ell$ 条平行边当且仅当 $|hK \cap Kh'| = \ell$（每条边对应公共交集中的一个具体群元）。
+
+对任意左陪集 $hK \in X$，其 $|K|$ 个元素各自唯一地落入某个右陪集中，故 $d_G(hK) = |K|$；同理每个右陪集 $Kh' \in Y$ 的度数也为 $|K|$。因此 $G$ 是 $|K|$-正则二部图。由推论~\ref{cor:regular-bipartite}（注意该推论对允许重边的正则二部图同样成立！），$G$ 存在完美匹配 $M = \{e_1, e_2, \dots, e_n\}$。取每条边 $e_i$ 所对应的左右陪集公共元素 $h_i \in H$，则 $h_1, h_2, \dots, h_n$ 即为所求的公共代表元系。
+\end{proof}
+
+\begin{example}{Birkhoff--von Neumann 定理（G.~Birkhoff, 1946 \& J.~von Neumann, 1953）}{birkhoff-vn}
+设 $Q = (q_{ij})$ 是所有行元素之和与列元素之和均为 $1$ 的 $m \times n$ 非负实矩阵（称为\term{双随机矩阵}{doubly stochastic matrix}）。证明：
+\begin{enumerate}[label=(\roman*)]
+  \item $Q$ 必为方阵（即 $m = n$）；
+  \item $Q$ 的每行与每列都含正元素，且 $Q$ 中存在不同行不同列的 $n$ 个正元素；
+  \item $Q$ 可以表示为置换矩阵的凸线性组合，即存在非负实数 $c_1, \dots, c_k \ge 0$ 与置换矩阵 $P_1, \dots, P_k$，使得
+  \[
+    Q = c_1 P_1 + c_2 P_2 + \dots + c_k P_k, \qquad c_1 + c_2 + \dots + c_k = 1.
+  \]
+\end{enumerate}
+\end{example}
+
+\begin{proof}
+\textbf{(i)} 分别按行与按列对 $Q$ 的所有元素求和，得
+\[
+  m = \sum_{i=1}^{m} \sum_{j=1}^{n} q_{ij} = \sum_{j=1}^{n} \sum_{i=1}^{m} q_{ij} = n,
+\]
+故 $Q$ 是 $n \times n$ 方阵。
+
+\textbf{(ii)} 由于所有元素非负且每行每列之和均为 $1$，显然每行每列均含正元素。进一步，我们证明存在 $\{1, \dots, n\}$ 的置换 $\sigma$ 使得 $q_{i,\sigma(i)} > 0$ 对所有 $i = 1, \dots, n$ 成立。构造二部图 $G$，其二部划分为 $X = \{x_1, \dots, x_n\}$ 与 $Y = \{y_1, \dots, y_n\}$，且 $x_i y_j \in E(G) \iff q_{ij} > 0$。对任意 $S \subseteq X$，有
+\[
+  |S| = \sum_{x_i \in S} \sum_{j=1}^{n} q_{ij}
+      = \sum_{y_j \in N_G(S)} \sum_{x_i \in S} q_{ij}
+      \le \sum_{y_j \in N_G(S)} \sum_{i=1}^{n} q_{ij} = |N_G(S)|.
+\]
+于是 $G$ 满足 Hall 条件，由推论~\ref{cor:marriage} 知 $G$ 有完美匹配，它恰好给出所需置换 $\sigma$，从而得到不同行不同列的 $n$ 个正元素 $q_{1,\sigma(1)}, \dots, q_{n,\sigma(n)}$。
+
+\textbf{(iii)} 对 $Q$ 中正元素的个数施归纳法。由 (ii) 知 $Q$ 至少有 $n$ 个正元素。若 $Q$ 恰有 $n$ 个正元素，则每行每列恰有唯一一个正元素且必为 $1$，故 $Q$ 本身就是置换矩阵，结论成立。
+
+设 $Q$ 的正元素个数多于 $n$。由 (ii) 取置换 $\sigma$ 使 $q_{i,\sigma(i)} > 0$（$i = 1, \dots, n$），令 $P$ 为对应于 $\sigma$ 的置换矩阵（即 $p_{i,\sigma(i)} = 1$，其余为 $0$），并令
+\[
+  \alpha = \min_{1 \le i \le n} q_{i,\sigma(i)}.
+\]
+则 $0 < \alpha \le 1$。若 $\alpha = 1$，则由行和为 $1$ 知 $Q = P$，已得证。否则 $0 < \alpha < 1$，定义
+\[
+  Q' = \frac{Q - \alpha P}{1 - \alpha}.
+\]
+由 $\alpha$ 的选取，$Q'$ 的每个元素均非负，且每行与每列之和均为 $\frac{1 - \alpha}{1 - \alpha} = 1$，因此 $Q'$ 仍为双随机矩阵。此外，$Q$ 中至少有一个达到最小值的正元素在 $Q'$ 中变为 $0$，且不会产生新的正元素，故 $Q'$ 的正元素个数严格少于 $Q$。由归纳假设，存在置换矩阵 $P_1, \dots, P_r$ 及 $b_1, \dots, b_r \ge 0$ 满足 $\sum_{j=1}^r b_j = 1$，使得 $Q' = \sum_{j=1}^r b_j P_j$。从而
+\[
+  Q = \alpha P + \sum_{j=1}^{r} (1 - \alpha) b_j P_j,
+\]
+其中所有系数均非负，且 $\alpha + \sum_{j=1}^r (1 - \alpha) b_j = \alpha + (1 - \alpha) = 1$。故 $Q$ 是置换矩阵的凸组合。
+\end{proof}
+
+% ============================================================================
+\section{独立集}\label{sec:5.2}
+% ============================================================================
+
+匹配是两两不相邻的边集合；其顶点对偶概念便是两两不相邻的顶点集合——独立集。
+
+\subsection{独立集与边覆盖}
+
+\begin{definition}{独立集、最大/极大独立集与独立数}{independent-set}
+设 $D$ 是无环图，$S$ 是 $V(D)$ 的非空子集。
+\begin{enumerate}
+  \item 若 $S$ 中任何两个顶点在 $D$ 中均不相邻，则称 $S$ 为 $D$ 的一个\term{独立集}{independent set}。
+  \item 若对 $D$ 的任意独立集 $S'$ 均有 $|S'| \le |S|$，则称 $S$ 为\term{最大独立集}{maximum independent set}。最大独立集的顶点数称为 $D$ 的\term{独立数}{independence number}，记作 $\alpha(D)$。
+  \item 若对任意 $x \in V(D) \setminus S$，$S \cup \{x\}$ 都不是独立集，则称 $S$ 为\term{极大独立集}{maximal independent set}。
+\end{enumerate}
+\end{definition}
+
+由于独立集的概念与边的方向及重数无关，仅取决于顶点之间是否相邻，以下只需讨论简单无向图 $G$。图~\ref{fig:indep-set-ex} 给出了轮图 $W_4$ 中的极大独立集与最大独立集示例。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % (a) Maximal independent set {x0}
+  \begin{scope}[shift={(0,0)}]
+    \node[gnodered, minimum size=15pt] (x0) at (0,0) {$x_0$};
+    \node[gnodeblue, minimum size=15pt] (x1) at (-1.1,  1.0) {$x_1$};
+    \node[gnodeblue, minimum size=15pt] (x2) at ( 1.1,  1.0) {$x_2$};
+    \node[gnodeblue, minimum size=15pt] (x3) at ( 1.1, -1.0) {$x_3$};
+    \node[gnodeblue, minimum size=15pt] (x4) at (-1.1, -1.0) {$x_4$};
+    \draw[gedge] (x1) -- (x2) -- (x3) -- (x4) -- (x1);
+    \draw[gedge] (x0) -- (x1) (x0) -- (x2) (x0) -- (x3) (x0) -- (x4);
+    \node[font=\small\sffamily] at (0,-1.65) {(a) 极大独立集 $S' = \{x_0\}$};
+  \end{scope}
+
+  % (b) Maximum independent set {x1, x3}
+  \begin{scope}[shift={(5.4,0)}]
+    \node[gnodeblue, minimum size=15pt] (x0) at (0,0) {$x_0$};
+    \node[gnodered, minimum size=15pt] (x1) at (-1.1,  1.0) {$x_1$};
+    \node[gnodeblue, minimum size=15pt] (x2) at ( 1.1,  1.0) {$x_2$};
+    \node[gnodered, minimum size=15pt] (x3) at ( 1.1, -1.0) {$x_3$};
+    \node[gnodeblue, minimum size=15pt] (x4) at (-1.1, -1.0) {$x_4$};
+    \draw[gedge] (x1) -- (x2) -- (x3) -- (x4) -- (x1);
+    \draw[gedge] (x0) -- (x1) (x0) -- (x2) (x0) -- (x3) (x0) -- (x4);
+    \node[font=\small\sffamily] at (0,-1.65) {(b) 最大独立集 $S = \{x_1, x_3\}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{极大独立集与最大独立集示例（红色顶点为独立集）}\label{fig:indep-set-ex}
+\end{figure}
+
+对基本图类，易知：
+\[
+  \alpha(G) = 1 \iff G \text{ 含支撑完全子图 } K_n;\qquad
+  \alpha(K_{m,n}) = \max\{m, n\};\qquad
+  \alpha(C_n) = \floor{\frac{n}{2}}.
+\]
+对一般图而言，计算 $\alpha(G)$ 是一个极其困难的问题（NP-完全问题）。
+
+作为点覆盖的边对偶，下面定义边覆盖：
+
+\begin{definition}{边覆盖与边覆盖数}{edge-cover}
+设 $L$ 是 $E(G)$ 的非空子集。若 $G$ 的每个顶点都至少与 $L$ 中一条边关联，则称 $L$ 为 $G$ 的一个\term{边覆盖}{edge covering / edge cover}。最小边覆盖中的边数称为 $G$ 的\term{边覆盖数}{edge covering number}，记作 $\rho(G)$。
+\end{definition}
+
+显然，$G$ 存在边覆盖当且仅当 $G$ 无孤立点，即 $\delta(G) > 0$。由于边覆盖 $L$ 的导出子图是满足 $\delta(G[L]) > 0$ 的支撑子图，而每条边至多饱和两个顶点，故有 $\rho(G) \ge \ceil{\frac{n}{2}} \ge \frac{n}{2}$。结合 $\nu(G) \le \floor{\frac{n}{2}} \le \frac{n}{2}$，得
+\[
+  \nu(G) \le \rho(G), \qquad \text{等号成立} \iff G \text{ 存在完美匹配}.
+\]
+
+% ----------------------------------------------------------------------------
+\subsection{Gallai 恒等式与二部图的 König 对偶定理}
+% ----------------------------------------------------------------------------
+
+迄今我们定义了图的四个基本极值不变量：
+\begin{align*}
+  \alpha(G) &= \max\{|S| : S \text{ 是 } G \text{ 的独立集}\}, &
+  \beta(G)  &= \min\{|C| : C \text{ 是 } G \text{ 的点覆盖}\}, \\
+  \nu(G)    &= \max\{|M| : M \text{ 是 } G \text{ 的匹配}\}, &
+  \rho(G)   &= \min\{|L| : L \text{ 是 } G \text{ 的边覆盖}\}.
+\end{align*}
+对于二部图，König 定理给出了 $\nu(G) = \beta(G)$。自然要问：\textbf{对无孤立点的二部图，是否同样有 $\alpha(G) = \rho(G)$？} 答案是肯定的，这源于 T.~Gallai（1959）发现的两条优美恒等式。
+
+\begin{theorem}{独立集与点覆盖的补集关系（T.~Gallai, 1959）}{gallai-vc}
+设 $S \subseteq V(G)$。则 $S$ 是 $G$ 的独立集当且仅当 $V(G) \setminus S$ 是 $G$ 的点覆盖。
+\end{theorem}
+
+\begin{proof}
+由定义，$S$ 是 $G$ 的独立集 $\iff G$ 中每条边在 $S$ 中至多有一个端点 $\iff G$ 中每条边在 $V(G) \setminus S$ 中至少有一个端点 $\iff V(G) \setminus S$ 是 $G$ 的点覆盖。
+\end{proof}
+
+\begin{corollary}{极大独立集与极小点覆盖的对偶性}{gallai-maximal}
+$S$ 是 $G$ 的极大独立集当且仅当 $V(G) \setminus S$ 是 $G$ 的极小点覆盖。
+\end{corollary}
+
+\begin{corollary}{第一 Gallai 恒等式}{gallai-1}
+对任意 $n$ 阶无环图 $G$，有
+\[
+  \alpha(G) + \beta(G) = n(G).
+\]
+\end{corollary}
+
+\begin{proof}
+由定理~\ref{thm:gallai-vc} 直接取极值即得。
+\end{proof}
+
+匹配数与边覆盖数之间也存在完全对偶的\term{Gallai 型等式}{Gallai-type identity}：
+
+\begin{theorem}{第二 Gallai 恒等式（T.~Gallai, 1959）}{gallai-2}
+设 $G$ 是任意无孤立点的图（即 $\delta(G) > 0$），则
+\[
+  \nu(G) + \rho(G) = n(G).
+\]
+\end{theorem}
+
+\begin{proof}
+一方面，设 $M$ 是 $G$ 的一个最大匹配，$|M| = \nu(G)$，记 $U$ 为 $M$-非饱和顶点集，则 $|U| = n - 2\nu$ 且 $G[U]$ 是空图（否则 $U$ 中存在一条边可加入 $M$，与 $M$ 的最大性矛盾）。由于 $\delta(G) > 0$，可为 $U$ 中每个顶点选取一条关联边，构成至多（实际上恰好）$|U|$ 条边的边集 $E'$ 使得 $U \subseteq V(E')$。显然 $M \cup E'$ 是 $G$ 的一个边覆盖，因此
+\[
+  \rho(G) \le |M \cup E'| = \nu(G) + (n - 2\nu(G)) = n - \nu(G),
+\]
+即 $\nu(G) + \rho(G) \le n$。
+
+另一方面，设 $L$ 是 $G$ 的一个最小边覆盖，$|L| = \rho(G)$，令 $H = G[L]$，则 $V(H) = V(G)$。设 $M$ 是 $H$ 的最大匹配，$U$ 为 $H$ 中 $M$-非饱和顶点集，则 $H[U]$ 同样是空图，且 $|U| = n - 2|M|$。由于 $L$ 覆盖所有顶点，$U$ 中每个顶点至少关联一条属于 $L \setminus M$ 的边，又因 $H[U]$ 无边，这些边互不相同，从而
+\[
+  |L| - |M| = |L \setminus M| \ge |U| = n - 2|M|,
+\]
+即 $|L| + |M| \ge n$。因为 $H$ 是 $G$ 的支撑子图，$M$ 也是 $G$ 的匹配，故
+\[
+  \nu(G) + \rho(G) \ge |M| + |L| \ge n.
+\]
+合并双向不等式即得 $\nu(G) + \rho(G) = n(G)$。
+\end{proof}
+
+\begin{theorem}{二部图的 König 对偶定理}{konig-dual}
+设 $G$ 是二部图。若 $\delta(G) > 0$，则
+\[
+  \alpha(G) = \rho(G).
+\]
+\end{theorem}
+
+\begin{proof}
+由推论~\ref{cor:gallai-1} 与定理~\ref{thm:gallai-2}，有 $\alpha(G) + \beta(G) = n(G) = \nu(G) + \rho(G)$。再由 König 定理（定理~\ref{thm:konig}）知 $\nu(G) = \beta(G)$，两式相减立得 $\alpha(G) = \rho(G)$。
+\end{proof}
+
+\begin{remark}[匹配与独立集的线图联系]
+尽管独立集与匹配在形式上高度对偶，但对于一般图的独立集却不存在如 Tutte 定理或多项式最大匹配算法那般完整的结构理论——事实上，目前尚不知道求一般图最大独立集的有效算法。两者可通过\term{线图}{line graph} $L(G)$ 联系起来：不难验证（习题~5.2.3），
+\[
+  \nu(G) = \alpha\bigl(L(G)\bigr).
+\]
+这表明一般图的最大匹配问题等价于一类特殊图（线图）上的最大独立集问题。
+\end{remark}
+
+% ----------------------------------------------------------------------------
+\subsection{独立集、连通度与 Hamilton 图}
+% ----------------------------------------------------------------------------
+
+独立数 $\alpha(G)$ 与连通度 $\kappa(G)$ 之间的大小比较，深刻决定了图是否具有 Hamilton 圈。以下两个著名定理建立了这条经典桥梁。
+
+\begin{theorem}{Bondy 定理（J.~A.~Bondy, 1978）}{bondy-alpha-kappa}
+设 $G$ 是 $n$（$\ge 2$）阶简单无向图，且对 $G$ 中任意一对不相邻顶点 $x$ 与 $y$ 均有
+\[
+  d_G(x) + d_G(y) \ge n \qquad \text{（Ore 条件）}.
+\]
+则 $\alpha(G) \le \kappa(G)$。
+\end{theorem}
+
+\begin{proof}
+由 Ore 条件易知 $G$ 连通（若不连通，取分属不同分支的两点，其度数之和至多为 $n - 2$，矛盾）。若 $G = K_n$，则 $\alpha(K_n) = 1 \le n - 1 = \kappa(K_n)$，结论成立。
+
+下设 $G$ 非完全图，采用反证法。假设 $\alpha(G) \ge \kappa(G) + 1$。分别取 $G$ 的最大独立集 $I$ 与最小点分离集 $S$，记 $\alpha = |I| = \alpha(G) \ge 2$，$\kappa = |S| = \kappa(G)$。设 $G_1, G_2, \dots, G_l$（$l \ge 2$）是 $G - S$ 的全部连通分支。
+
+对任意两个不同顶点 $x, y \in I$，因为 $I$ 是独立集，$N_G(x) \cup N_G(y) \subseteq V(G) \setminus I$，从而
+\begin{equation}\label{eq:bondy-1}
+  |N_G(x) \cup N_G(y)| \le n - \alpha.
+\end{equation}
+结合 Ore 条件与~\eqref{eq:bondy-1}，有
+\[
+  |N_G(x) \cap N_G(y)| = |N_G(x)| + |N_G(y)| - |N_G(x) \cup N_G(y)|
+  \ge n - (n - \alpha) = \alpha \ge \kappa + 1 > |S|.
+\]
+这说明 $G - S$ 中至多只有一个连通分支包含 $I$ 中的顶点（否则若 $x, y \in I$ 分属不同分支，其公共邻点必全落入 $S$ 中，至多有 $|S| = \kappa$ 个，矛盾）。不妨设 $I \subseteq V(G_1) \cup S$。
+
+因为 $|I| = \alpha \ge \kappa + 1 > |S|$，故必存在 $x \in I \cap V(G_1)$。任取 $z \in V(G_2)$，则 $x$ 与 $z$ 不相邻。注意在 $V(G)$ 中，$z$ 自身、$x$ 自身以及 $I \cap V(G_1)$ 中所有点都不可能出现在 $N_G(x) \cup N_G(z)$ 中（$x$ 与 $I$ 不相邻，$z$ 在 $G_2$ 中也不与 $V(G_1)$ 中任何点相邻），其中 $x \in I \cap V(G_1)$ 被多扣了一次，故
+\begin{equation}\label{eq:bondy-2}
+  |N_G(x) \cup N_G(z)| \le n - 2 - |I \cap V(G_1)| + 1 = n - \alpha + |I \cap S| - 1.
+\end{equation}
+另一方面，$x$ 与 $z$ 的公共邻点必属于 $S$，且由于 $x \in I$，这些公共邻点不能在 $I$ 中，即 $N_G(x) \cap N_G(z) \subseteq S \setminus I$，因此
+\begin{equation}\label{eq:bondy-3}
+  |N_G(x) \cap N_G(z)| \le \kappa - |I \cap S|.
+\end{equation}
+将~\eqref{eq:bondy-2} 与~\eqref{eq:bondy-3} 相加，并应用 Ore 条件得
+\begin{align*}
+  n \le d_G(x) + d_G(z)
+    &= |N_G(x) \cup N_G(z)| + |N_G(x) \cap N_G(z)| \\
+    &\le (n - \alpha + |I \cap S| - 1) + (\kappa - |I \cap S|) \\
+    &= n - \alpha + \kappa - 1 \le n - 2,
+\end{align*}
+矛盾！故必有 $\alpha(G) \le \kappa(G)$。
+\end{proof}
+
+\begin{corollary}{Dirac 条件下的独立数界}{dirac-alpha-kappa}
+设 $G$ 是 $n$（$\ge 2$）阶简单无向图，若 $\delta(G) \ge \dfrac{n}{2}$，则 $\alpha(G) \le \kappa(G)$。
+\end{corollary}
+
+\begin{theorem}{Chvátal--Erdős 定理（V.~Chvátal \& P.~Erdős, 1972）}{chvatal-erdos}
+设 $G$ 是 $n$（$\ge 3$）阶简单图。若 $\kappa(G) \ge \alpha(G)$，则 $G$ 是 Hamilton 图。
+\end{theorem}
+
+\begin{proof}
+若 $\alpha(G) = 1$，则 $G = K_n$（$n \ge 3$），显然是 Hamilton 图。下设 $\alpha(G) \ge 2$，从而 $\kappa(G) \ge \alpha(G) \ge 2$，故 $G$ 必含圈。取 $G$ 中一个最长圈 $C$。
+
+反设 $C$ 不包含 $G$ 的所有顶点，即 $V(G) \setminus V(C) \neq \varnothing$。令 $H$ 为 $G - V(C)$ 的一个连通分支，记 $C$ 上与 $H$ 有边相连的顶点集合为 $\{x_1, x_2, \dots, x_s\}$。由于 $\kappa(G) \ge 2$ 且 $G$ 非完全图，必有 $s \ge 2$。
+
+由 $C$ 的最长性与 $H$ 的连通性可知，$x_1, x_2, \dots, x_s$ 在圈 $C$ 上两两不相邻（否则若 $x_i x_j \in E(C)$，将边 $x_i x_j$ 替换为经过 $H$ 内部顶点的 $x_i x_j$-路便得到比 $C$ 更长的圈，矛盾）。由此知 $|V(C)| > s$，故 $\{x_1, x_2, \dots, x_s\}$ 是 $G$ 的一个点分离集，从而 $\kappa(G) \le s$。
+
+给圈 $C$ 赋予一个固定方向使其成为有向圈 $\vec{C}$，取每个 $x_i$ 沿 $\vec{C}$ 的直接后继顶点，记
+\[
+  Y = \{y_i : (x_i, y_i) \in E(\vec{C}),\ i = 1, 2, \dots, s\}.
+\]
+因为 $x_1, \dots, x_s$ 在 $C$ 上互不相邻，所以 $Y$ 中顶点两两不同且与 $\{x_1, \dots, x_s\}$ 不交，特别地 $|Y| = s \ge 2$。
+
+\emph{断言}：$Y$ 是 $G$ 的一个独立集。
+
+若不然，设存在边 $y_i y_j \in E(G)$（$i \neq j$）。令 $P_{ij}$ 是一条内部顶点全在 $H$ 中的 $x_i x_j$-路，则
+\[
+  C' = C - x_i y_i - x_j y_j + y_i y_j + P_{ij}
+\]
+构成 $G$ 中一条严格长于 $C$ 的圈（因为从 $x_i$ 经 $P_{ij}$ 到 $x_j$，再逆 $\vec{C}$ 走到 $y_i$，经边 $y_i y_j$ 到 $y_j$，最后沿 $\vec{C}$ 回到 $x_i$，包含 $V(C)$ 中所有点及 $P_{ij}$ 的内部点），与 $C$ 的最长性矛盾！断言得证。
+
+此外，因为每个 $y_i$ 在 $C$ 上与 $x_i$ 相邻，故 $y_i$ 不能与 $H$ 中任何顶点相邻（否则同样可绕道 $H$ 延长 $C$）。任取 $y_0 \in V(H)$，则 $S = \{y_0, y_1, y_2, \dots, y_s\}$ 构成 $G$ 的一个独立集，于是
+\[
+  \alpha(G) \ge |S| = s + 1 \ge \kappa(G) + 1,
+\]
+与假设 $\kappa(G) \ge \alpha(G)$ 矛盾。因此 $C$ 必含 $G$ 的所有顶点，即 $G$ 是 Hamilton 图。
+\end{proof}
+
+\begin{intuition}[从 Bondy 与 Chvátal--Erdős 立即导出 Ore 定理]
+结合定理~\ref{thm:bondy-alpha-kappa} 与定理~\ref{thm:chvatal-erdos}，对 $n \ge 3$ 的简单图立得：
+\[
+  \text{Ore 条件 } \bigl(d(x) + d(y) \ge n\bigr) \implies \kappa(G) \ge \alpha(G) \implies G \text{ 是 Hamilton 图}.
+\]
+这就用连通度与独立数给出了第~1~章 Ore 定理（定理~1.7.2）与 Dirac 定理的一步式新证明（见习题~5.2.4(b)）！
+\end{intuition}
+
+% ============================================================================
+\section{人员安排问题——完美匹配算法与匈牙利算法}\label{sec:5.3}
+% ============================================================================
+
+某公司拟安排 $n$ 位职员 $x_1, x_2, \dots, x_n$ 从事 $n$ 项工作 $y_1, y_2, \dots, y_n$，已知每位职员能胜任其中一项或几项工作。试问：能否为每位职员都安排一项他所胜任的工作？这称为\term{人员安排问题}{personnel assignment problem}（亦称人员分配问题）。
+
+构造二部划分为 $\{X, Y\}$ 的简单二部图 $G$，其中 $X = \{x_1, \dots, x_n\}$，$Y = \{y_1, \dots, y_n\}$，且 $x_i y_j \in E(G)$ 当且仅当职员 $x_i$ 胜任工作 $y_j$。问题随即转化为判定并求解二部图 $G$ 中的完美匹配。虽然 Hall 定理给出了理论充要条件，但直接检验 $2^n$ 个子集是指数级复杂度。本节介绍由匈牙利数学家 J.~Egerváry（1931）率先提出、并采用 J.~Edmonds（1965）语言叙述的多项式有效算法——\term{匈牙利算法}{Hungarian algorithm}。
+
+\subsection{交错路与 Berge 增广路定理}
+
+\begin{definition}{交错路与增广路}{alternating-augmenting}
+设 $M$ 和 $M'$ 是 $E(G)$ 的两个不交的非空真子集。
+\begin{enumerate}
+  \item 若一条路的边在 $M$ 与 $M'$ 中交替出现，则称其为\term{$(M, M')$-交错路}{$(M, M')$-alternating path}。
+  \item 记 $\compl{M} = E(G) \setminus M$，称 $(M, \compl{M})$-交错路简称为\term{$M$-交错路}{$M$-alternating path}。
+  \item 设 $M$ 是 $G$ 的匹配。若一条 $M$-交错路的两个端点均为 $M$-非饱和点，则称其为\term{$M$-增广路}{$M$-augmenting path}（亦称可增路）。
+\end{enumerate}
+\end{definition}
+
+下面先刻画两个匹配的对称差（symmetric difference）$M \symdiff M^* = (M \setminus M^*) \cup (M^* \setminus M)$ 所诱导的图结构。
+
+\begin{lemma}{两个匹配对称差的结构}{symdiff-matchings}
+设 $M$ 和 $M^*$ 是 $G$ 的两个不同的非空匹配，令 $H = G[M \symdiff M^*]$（简记为 $M \symdiff M^*$，视需要也可保留孤立顶点）。则 $H$ 的每个连通分支必为下列三种类型之一：
+\begin{enumerate}[label=(\roman*)]
+  \item 孤立顶点；
+  \item $(M, M^*)$-交错偶圈；
+  \item $(M, M^*)$-交错路。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+由于 $M$ 与 $M^*$ 均为匹配，图中每个顶点至多与 $M$ 中一条边和 $M^*$ 中一条边关联，故 $0 \le \Delta(H) \le 2$。而且对任意 $x \in V(H)$，$d_H(x) = 2$ 当且仅当 $x$ 恰与 $M \setminus M^*$ 中一条边和 $M^* \setminus M$ 中一条边关联（见图~\ref{fig:symdiff}）。
+
+任取 $H$ 的一个连通分支 $P$。若 $P$ 为孤立点，则 (i) 成立。否则 $1 \le \Delta(P) \le 2$：
+\begin{itemize}
+  \item 若 $P$ 中所有顶点度数均为 $2$，则 $P$ 是圈，且每点关联一 $M$-边一 $M^*$-边，故 $P$ 是 $(M, M^*)$-交错偶圈，(ii) 成立；
+  \item 若 $P$ 含 $1$ 度点 $x$，由握手引理（推论~1.3.2）知 $P$ 必含偶数个奇度点，结合 $\Delta(P) \le 2$ 及连通性，$P$ 恰有两个 $1$ 度点 $x, y$，其余内部点均为 $2$ 度点，因此 $P$ 是以 $x, y$ 为端点的 $(M, M^*)$-交错路，(iii) 成立。 \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % (a) Graph G with M (solid red) and M* (dashed blue)
+  \begin{scope}[shift={(0,0)}]
+    % Even cycle component
+    \node[gnodefilled] (c1) at (0, 1.3) {};
+    \node[gnodefilled] (c2) at (1.1, 1.3) {};
+    \node[gnodefilled] (c3) at (1.1, 0.2) {};
+    \node[gnodefilled] (c4) at (0, 0.2) {};
+    \draw[ghighlight, line width=1.8pt] (c1) -- (c2) (c3) -- (c4);
+    \draw[ghighlightblue, dashed, line width=1.8pt] (c2) -- (c3) (c4) -- (c1);
+    \draw[gedge, opacity=0.35] (c1) -- (c3);
+
+    % Augmenting path component
+    \node[gnode]       (p0) at (2.1, 1.3) {};
+    \node[gnodefilled] (p1) at (3.2, 1.3) {};
+    \node[gnodefilled] (p2) at (3.2, 0.2) {};
+    \node[gnode]       (p3) at (4.3, 0.2) {};
+    \draw[ghighlightblue, dashed, line width=1.8pt] (p0) -- (p1) (p2) -- (p3);
+    \draw[ghighlight, line width=1.8pt] (p1) -- (p2);
+    \draw[gedge, opacity=0.35] (c2) -- (p0) (c3) -- (p2);
+
+    % Common edge (in both M and M*)
+    \node[gnodefilled] (q1) at (1.2, -0.85) {};
+    \node[gnodefilled] (q2) at (2.8, -0.85) {};
+    \draw[ghighlight, line width=2pt] (q1) to[bend left=12] (q2);
+    \draw[ghighlightblue, dashed, line width=1.8pt] (q1) to[bend right=12] (q2);
+    \draw[gedge, opacity=0.35] (c4) -- (q1) (p2) -- (q2);
+
+    \node[font=\small\sffamily] at (2.15, -1.55) {(a) $G$ 中的匹配 $M$（红实边）与 $M^*$（蓝虚边）};
+  \end{scope}
+
+  % (b) H = M \triangle M*
+  \begin{scope}[shift={(6.8,0)}]
+    \node[gnodefilled] (c1) at (0, 1.3) {};
+    \node[gnodefilled] (c2) at (1.1, 1.3) {};
+    \node[gnodefilled] (c3) at (1.1, 0.2) {};
+    \node[gnodefilled] (c4) at (0, 0.2) {};
+    \draw[ghighlight, line width=1.8pt] (c1) -- (c2) (c3) -- (c4);
+    \draw[ghighlightblue, dashed, line width=1.8pt] (c2) -- (c3) (c4) -- (c1);
+
+    \node[gnode]       (p0) at (2.1, 1.3) {};
+    \node[gnodefilled] (p1) at (3.2, 1.3) {};
+    \node[gnodefilled] (p2) at (3.2, 0.2) {};
+    \node[gnode]       (p3) at (4.3, 0.2) {};
+    \draw[ghighlightblue, dashed, line width=1.8pt] (p0) -- (p1) (p2) -- (p3);
+    \draw[ghighlight, line width=1.8pt] (p1) -- (p2);
+
+    \node[gnodefilled] (q1) at (1.2, -0.85) {};
+    \node[gnodefilled] (q2) at (2.8, -0.85) {};
+
+    \node[font=\scriptsize\sffamily, color=MutedGray] at (0.55, -0.22) {交错偶圈};
+    \node[font=\scriptsize\sffamily, color=ThmColor] at (3.25, -0.22) {$M$-增广路};
+    \node[font=\scriptsize\sffamily, color=MutedGray] at (2.0, -1.18) {孤立点};
+    \node[font=\small\sffamily] at (2.15, -1.55) {(b) 对称差 $H = M \symdiff M^*$};
+  \end{scope}
+\end{tikzpicture}
+\caption{两个匹配的对称差 $H = M \symdiff M^*$ 及其三种连通分支类型}\label{fig:symdiff}
+\end{figure}
+
+\begin{theorem}{Berge 增广路定理（C.~Berge, 1957）}{berge}
+设 $M$ 是图 $G$ 的一个匹配，则 $M$ 是最大匹配当且仅当 $G$ 中不含 $M$-增广路。
+\end{theorem}
+
+\begin{proof}
+\textbf{必要性（$\Rightarrow$）：}反设 $M$ 是最大匹配，且 $P = x_0 e_1 x_1 e_2 \cdots e_m x_m$ 是 $G$ 中一条 $M$-增广路。由于两端点 $x_0, x_m$ 均 $M$-非饱和，首尾边 $e_1, e_m \notin M$，故路长 $m$ 为奇数，且 $e_1, e_3, \dots, e_m \notin M$，$e_2, e_4, \dots, e_{m-1} \in M$。令
+\[
+  M' = M \symdiff E(P) = \bigl(M \setminus \{e_2, e_4, \dots, e_{m-1}\}\bigr) \cup \{e_1, e_3, \dots, e_m\}.
+\]
+易见 $M'$ 仍是 $G$ 的匹配（因 $x_0, x_m$ 原为 $M$-非饱和点，且内部点的 $M$-边已被替换），且 $|M'| = |M| + 1$，与 $M$ 的最大性矛盾。
+
+\textbf{充分性（$\Leftarrow$）：}反设 $M$ 不是最大匹配，取最大匹配 $M^*$，则 $|M^*| > |M|$。令 $H = M \symdiff M^*$。由引理~\ref{lem:symdiff-matchings}，$H$ 的每个连通分支或是孤立点，或是 $(M, M^*)$-交错偶圈，或是 $(M, M^*)$-交错路。由于 $|M^*| > |M|$，有
+\[
+  |E(H) \cap M^*| = |M^* \setminus M| > |M \setminus M^*| = |E(H) \cap M|.
+\]
+在交错偶圈中 $M$-边与 $M^*$-边数目相等，因此 $H$ 中必存在某个连通分支 $P$ 是一条含 $M^*$-边比含 $M$-边多 $1$ 条的交错路，即 $P$ 以 $M^*$ 中边起止。由此知 $P$ 的两个端点均不与 $M$ 中任何边关联（既不与 $M \setminus M^*$ 中边关联，也不与 $M \cap M^*$ 中边关联，因为两端点已与 $M^* \setminus M$ 关联），故 $P$ 恰是一条 $M$-增广路，矛盾！
+\end{proof}
+
+\subsection{二部图中的交错树结构与边集匹配分解}
+
+在一般图中搜寻增广路会遇到奇圈（花朵，blossom）的障碍；而在二部图中，由于不含奇圈，从非饱和点出发的所有交错路具有极为清晰的结构。
+
+\begin{theorem}{二部图交错可达集结构定理}{alt-tree-struct}
+设 $M$ 是二部划分为 $\{X, Y\}$ 的二部图 $G$ 的匹配，$x \in X$ 是 $M$-非饱和点，$Z$ 是 $G$ 中由起点为 $x$ 的 $M$-交错路所能到达的顶点集合（含 $x$ 本身）。令 $S = Z \cap X$，$T = Z \cap Y$，则：
+\begin{enumerate}[label=(\alph*)]
+  \item $T \subseteq N_G(S)$；
+  \item 以下三条陈述等价：
+  \begin{enumerate}[label=(\roman*)]
+    \item $G$ 中不存在以 $x$ 为端点的 $M$-增广路；
+    \item $x$ 是 $Z$ 中唯一的 $M$-非饱和点；
+    \item $T = N_G(S)$ 且 $|T| = |S| - 1$。
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(a)} 任取 $y \in T$，存在连接 $x$ 与 $y$ 的 $M$-交错路 $P$。令 $z$ 为 $P$ 上与 $y$ 相邻的顶点。因为 $G$ 是二部图且 $y \in Y$，必有 $z \in Z \cap X = S$，于是 $y \in N_G(S)$。因此 $T \subseteq N_G(S)$。
+
+\textbf{(b)} 我们按循环蕴含证明：
+
+\emph{(i) $\Rightarrow$ (ii)：}反设 $y \in Z \setminus \{x\}$ 是 $M$-非饱和点，则由 $Z$ 的定义存在以 $x$ 和 $y$ 为端点的 $M$-交错路 $P$，它即为以 $x$ 为端点的 $M$-增广路，与 (i) 矛盾。
+
+\emph{(ii) $\Rightarrow$ (iii)：}先证 $T = N_G(S)$。由 (a) 已有 $T \subseteq N_G(S)$。反设存在 $y \in N_G(S) \setminus T$，则存在 $u \in S$ 和边 $e = uy \in E(G)$。若 $u = x$，则单边路 $xey$ 为 $M$-交错路，推出 $y \in T$，矛盾。故 $u \neq x$，存在从 $x$ 到 $u$ 的 $M$-交错路 $P$。因为 $x, u \in X$，$P$ 的长度为偶数，故 $P$ 的最后一条边必在 $M$ 中。又因 $y \notin T$，边 $e = uy \notin M$（且 $y \notin V(P)$，否则 $P$ 从 $x$ 到 $y$ 的子路将是 $M$-交错路，推出 $y \in T$，矛盾）。因此 $P + e$ 是连接 $x$ 与 $y$ 的 $M$-交错路，得出 $y \in Z \cap Y = T$，矛盾！故 $T = N_G(S)$。
+
+再证 $|T| = |S| - 1$。由 (ii)，$T$ 中所有顶点和 $S \setminus \{x\}$ 中所有顶点均是 $M$-饱和的。对任意 $y \in T$，沿从 $x$ 到 $y$ 的 $M$-交错路（奇长，末边不在 $M$ 中）再接上 $y$ 的匹配边（若另一端点尚未在路中，延长得交错路；若已在路中则本就在 $Z$ 中），可知 $y$ 的 $M$-配对点必属于 $S \setminus \{x\}$；反之，对 $S \setminus \{x\}$ 中任一点，其 $M$-配对点必在 $N_G(S) = T$ 中。故 $M$ 给出 $S \setminus \{x\}$ 与 $T$ 之间的一一对应，从而 $|T| = |S| - 1$。
+
+\emph{(iii) $\Rightarrow$ (i)：}反设 $G$ 中存在以 $x$ 为起点、$y$ 为终点的 $M$-增广路 $P$，则 $P$ 为奇长路，$y \in T$ 且 $y$ 是 $M$-非饱和点。另一方面，对任意 $z \in S \setminus \{x\}$，连接 $x$ 与 $z$ 的 $M$-交错路长为偶数且始于非匹配边，故终边必在 $M$ 中，即 $z$ 为 $M$-饱和点，且其 $M$-配对点在 $N_G(S) = T$ 中。这说明 $T$ 中至少有 $|S \setminus \{x\}| = |S| - 1$ 个 $M$-饱和点。但 $|T| = |S| - 1$，故 $T$ 中每个顶点均是 $M$-饱和的，与 $y \in T$ 非饱和矛盾！
+\end{proof}
+
+利用定理~\ref{thm:alt-tree-struct}，我们可以迅速证明二部图边分解的一个美妙定理。
+
+\begin{theorem}{最大度点饱和定理}{saturate-max-deg}
+每个非空二部图 $G$ 都有一个最大匹配，它饱和 $G$ 的所有最大度顶点（即度数等于 $\Delta(G)$ 的顶点）。
+\end{theorem}
+
+\begin{proof}
+设 $G$ 是二部划分为 $\{X, Y\}$ 的非空二部图，记 $\Delta = \Delta(G)$。在 $G$ 的所有最大匹配中，取一个饱和最大度顶点个数最多的最大匹配 $M$。
+
+反设存在一个 $M$-非饱和的最大度顶点 $x$，不妨设 $x \in X$。令 $Z$ 为从 $x$ 出发的 $M$-交错路可达点集，$S = Z \cap X$，$T = Z \cap Y$。由于 $M$ 是最大匹配，由 Berge 定理（定理~\ref{thm:berge}），$G$ 中不含以 $x$ 为起点的 $M$-增广路。于是定理~\ref{thm:alt-tree-struct} 给出 $N_G(S) = T$ 且 $|T| = |S| - 1$。
+
+若 $S$ 中所有顶点都是最大度顶点，则统计 $S$ 与 $T$ 之间的边数得
+\[
+  \Delta |S| = \sum_{u \in S} d_G(u) = |E_G(S, T)| \le \sum_{v \in T} d_G(v) \le \Delta |T|,
+\]
+推出 $|S| \le |T| = |S| - 1$，矛盾！因此 $S$ 中必存在一个非最大度顶点 $z$（显然 $z \neq x$）。
+
+取从 $x$ 到 $z$ 的 $M$-交错路 $P = x e_1 x_1 e_2 \cdots e_{m-1} x_{m-1} e_m z$。因为 $x, z \in X$，路长 $m$ 为偶数，且 $e_1, e_3, \dots, e_{m-1} \notin M$，$e_2, e_4, \dots, e_m \in M$（故 $z$ 原为 $M$-饱和点）。令
+\[
+  M' = M \symdiff E(P) = \bigl(M \setminus \{e_2, e_4, \dots, e_m\}\bigr) \cup \{e_1, e_3, \dots, e_{m-1}\}.
+\]
+则 $M'$ 仍是匹配且 $|M'| = |M|$，故 $M'$ 也是最大匹配；但 $M'$ 仅把原非最大度点 $z$ 变为非饱和而饱和了最大度点 $x$，从而饱和的最大度顶点数比 $M$ 严格多 $1$，与 $M$ 的选取矛盾！
+\end{proof}
+
+\begin{corollary}{二部图的匹配分解 / König 边着色定理（D.~König, 1916）}{konig-edge-decomp}
+任意二部图 $G$ 的边集 $E(G)$ 均可划分为 $\Delta(G)$ 个两两边不交的匹配。
+\end{corollary}
+
+\begin{proof}
+对 $\Delta(G)$ 施归纳法。若 $\Delta(G) = 0$，结论平凡。若 $\Delta(G) \ge 1$，由定理~\ref{thm:saturate-max-deg}，存在匹配 $M_1$ 饱和 $G$ 的所有最大度顶点。令 $G_1 = G - M_1$，则 $G_1$ 仍是二部图且 $\Delta(G_1) = \Delta(G) - 1$。由归纳假设，$E(G_1)$ 可划分为 $\Delta(G) - 1$ 个边不交匹配，再并上 $M_1$ 即得证。
+\end{proof}
+
+% ----------------------------------------------------------------------------
+\subsection{匈牙利算法}
+% ----------------------------------------------------------------------------
+
+匈牙利算法的基本思想直接建立在 Berge 定理（定理~\ref{thm:berge}）、交错树结构定理（定理~\ref{thm:alt-tree-struct}）与 Hall 定理（定理~\ref{thm:hall}）之上：
+从 $G$ 的任意匹配 $M$ 开始（可取空匹配或任一初始匹配）。若 $M$ 已饱和 $X$，则停止（当 $|X| = |Y|$ 时 $M$ 即为完美匹配）；否则在 $X$ 中选一个 $M$-非饱和点 $x$，逐步构造以 $x$ 为根的 $M$-交错树（记录当前可达集 $S \subseteq X$ 与 $T \subseteq Y$）：
+\begin{itemize}
+  \item 若发现 $N_G(S) \setminus T$ 中存在 $M$-非饱和点 $y$，则沿交错树回溯即得从 $x$ 到 $y$ 的 $M$-增广路 $P$，令 $\widehat{M} = M \symdiff E(P)$，使匹配数增 $1$ 并转入下一轮；
+  \item 若扩展至 $N_G(S) = T$ 时仍未发现非饱和点，则由定理~\ref{thm:alt-tree-struct} 知 $|N_G(S)| = |T| = |S| - 1 < |S|$，由 Hall 定理判定 $G$ 不存在饱和 $X$ 的匹配（从而无完美匹配），算法终止并输出违反 Hall 条件的阻塞集 $S$！
+\end{itemize}
+
+\begin{algorithmbox}{匈牙利算法（判定并求二部图饱和 \texorpdfstring{$X$}{X} 的匹配 / 完美匹配）}{hungarian}
+\textbf{输入：}二部划分为 $\{X, Y\}$ 的二部图 $G$（人员安排问题中 $|X| = |Y| = n$）。\\
+\textbf{输出：}饱和 $X$ 的匹配 $M$（若 $|X| = |Y|$ 即完美匹配），或判定不存在并给出违反 Hall 条件的子集 $S \subseteq X$。
+\begin{enumerate}[label=\textbf{步骤 \arabic*：}, leftmargin=4.2em]
+  \item 任取 $G$ 的一个初始匹配 $M$（例如 $M = \varnothing$）。若 $M$ 饱和 $X$，则\textbf{停止}并输出 $M$；否则在 $X$ 中任选一个 $M$-非饱和点 $x$，初始化 $S \gets \{x\}$，$T \gets \varnothing$。
+  \item \begin{enumerate}[label=(\arabic*), leftmargin=1.8em]
+          \item 若 $N_G(S) = T$，则\textbf{停止}，此时 $|N_G(S)| = |T| = |S| - 1 < |S|$，故 $G$ 中无饱和 $X$ 的匹配（无完美匹配）；
+          \item 若 $N_G(S) \neq T$，则任取 $y \in N_G(S) \setminus T$（并记录其来自 $S$ 的父节点以重构路径）。
+        \end{enumerate}
+  \item \begin{enumerate}[label=(\arabic*), leftmargin=1.8em]
+          \item 若 $y$ 是 $M$-饱和的，则存在唯一 $z \in X \setminus S$ 满足 $yz \in M$；更新 $S \gets S \cup \{z\}$，$T \gets T \cup \{y\}$，转入\textbf{步骤 2}；
+          \item 若 $y$ 是 $M$-非饱和的，则回溯交错树得到以 $x$ 为起点、$y$ 为终点的 $M$-增广路 $P$；更新 $M \gets \widehat{M} = M \symdiff E(P)$，转入\textbf{步骤 1}。
+        \end{enumerate}
+\end{enumerate}
+\end{algorithmbox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % Left: Alternating tree finding augmenting path
+  \begin{scope}[shift={(0,0)}]
+    \node[gnodered, minimum size=16pt] (x)  at (0, 2.2) {$x$};
+    \node[gnodeteal, minimum size=16pt] (y1) at (-1.3, 1.1) {$y_1$};
+    \node[gnodeteal, minimum size=16pt] (y2) at ( 1.3, 1.1) {$y_2$};
+    \node[gnodeblue, minimum size=16pt] (z1) at (-1.3, 0.0) {$z_1$};
+    \node[gnodeblue, minimum size=16pt] (z2) at ( 1.3, 0.0) {$z_2$};
+    \node[gnodered, minimum size=16pt] (y3) at ( 1.3,-1.1) {$y_3$};
+
+    \draw[gedge, dashed] (x) -- (y1) (x) -- (y2) (z2) -- (y3);
+    \draw[ghighlight, line width=1.8pt] (y1) -- (z1) (y2) -- (z2);
+    \draw[gedge, dashed, draw=MutedGray] (z1) -- (y2);
+
+    \node[font=\scriptsize\sffamily, color=NavyPrimary, anchor=west] at (1.75, 2.2) {$\in S$};
+    \node[font=\scriptsize\sffamily, color=DefColor,    anchor=west] at (1.75, 1.1) {$\in T$};
+    \node[font=\scriptsize\sffamily, color=ThmColor,    anchor=west] at (1.75, 0.0) {$\in S$};
+    \node[font=\scriptsize\sffamily, color=ConjColor,   anchor=west] at (1.75,-1.1) {非饱和！};
+
+    \node[font=\small\sffamily] at (0.3, -1.75) {(a) 找到增广路 $x \to y_2 \to z_2 \to y_3$};
+  \end{scope}
+
+  % Right: Hall barrier N(S) = T
+  \begin{scope}[shift={(6.4,0)}]
+    \node[gnodered, minimum size=16pt] (x)  at (0, 2.2) {$x$};
+    \node[gnodeteal, minimum size=16pt] (y1) at (-1.1, 1.1) {$y_1$};
+    \node[gnodeteal, minimum size=16pt] (y2) at ( 1.1, 1.1) {$y_2$};
+    \node[gnodeblue, minimum size=16pt] (z1) at (-1.1, 0.0) {$z_1$};
+    \node[gnodeblue, minimum size=16pt] (z2) at ( 1.1, 0.0) {$z_2$};
+
+    \draw[gedge, dashed] (x) -- (y1) (x) -- (y2) (z1) -- (y2) (z2) -- (y1);
+    \draw[ghighlight, line width=1.8pt] (y1) -- (z1) (y2) -- (z2);
+
+    \draw[rounded corners=6pt, draw=ConjColor, dashed] (-1.85,-0.55) rectangle (1.85, 2.7);
+    \node[font=\scriptsize\sffamily, color=ConjColor] at (0, -0.95) {$N_G(S) = T,\ |T| = 2 < 3 = |S|$};
+    \node[font=\small\sffamily] at (0, -1.75) {(b) 触发 Hall 阻塞集，无完美匹配};
+  \end{scope}
+\end{tikzpicture}
+\caption{匈牙利算法中的 $M$-交错树扩展（红实边为 $M$-边，黑虚边为非匹配边）}\label{fig:hungarian-tree}
+\end{figure}
+
+\begin{remark}[算法复杂度与最大匹配变体]
+每轮步骤~1 至多增加一次匹配边数（总计不超过 $|X| \le n$ 轮），每轮内部步骤~2--3 对交错树至多扩展 $|S| \le n$ 次，朴素按边集检查 $N_G(S) \setminus T$ 易证总复杂度为 $O(n e^2)$（讲义习题~5.3.4(a)）；若用队列/栈做广度或深度优先搜索（每条边在单轮中至多扫描一次），每轮仅需 $O(e)$，总时间复杂度可优化至 $O(ne)$。因此匈牙利算法是多项式有效算法。
+
+此外，只需略作修改即可求一般二部图的\textbf{最大匹配}（习题~5.3.4(b)）：当从某个非饱和点 $x \in X$ 触发步骤~2(1)（即 $N_G(S) = T$）时，算法不立即终止，而是从图中删去已探明的阻塞集 $S \cup T$（或标记 $x$ 不可增广），转而继续对 $X$ 中其余未标记的 $M$-非饱和点重复上述过程，直至 $X$ 中不再有未处理的非饱和点为止。
+\end{remark}
+
+% ============================================================================
+\section{最优安排问题——最大权匹配算法}\label{sec:5.4}
+% ============================================================================
+
+\begin{remark}[自学章节导读]
+本节在 2022 年与 2026 年两版课堂讲义中均标注为“自学（Self-study）”。为保证讲义知识体系的完整性，以下依据标准教材（Bondy--Murty 与徐俊明《图论及其应用》）精炼梳理最优安排问题的数学模型与 Kuhn--Munkres 算法核心理论，供读者系统研习。
+\end{remark}
+
+在人员安排问题中，若进一步已知职员 $x_i$ 胜任工作 $y_j$ 的效益（或得分）为非负权 $w(x_i y_j) \ge 0$（对不能胜任的工作可令权值为 $0$ 并补成加权完全二部图 $(K_{n,n}, w)$），要求为每位职员分配一项工作，使得总效益 $\sum_{e \in M} w(e)$ 最大，这就是\term{最优安排问题}{optimal assignment problem}（亦称最优分配问题），其图论实质是在加权完全二部图 $(G, w)$ 中求\term{最大权完美匹配}{maximum-weight perfect matching}。
+
+\begin{definition}{可行顶点标号与相等子图}{feasible-labeling}
+设 $(G, w)$ 是二部划分为 $\{X, Y\}$（$|X| = |Y| = n$）的加权完全二部图。
+\begin{enumerate}
+  \item 映射 $\ell : V(G) \to \R$ 称为\term{可行顶点标号}{feasible vertex labeling}，如果对每条边 $xy \in E(G)$ 均有
+  \[
+    \ell(x) + \ell(y) \ge w(xy).
+  \]
+  \item 给定可行顶点标号 $\ell$，记 $E_\ell = \{xy \in E(G) : \ell(x) + \ell(y) = w(xy)\}$，称支撑子图 $G_\ell = (V(G), E_\ell)$ 为对应于 $\ell$ 的\term{相等子图}{equality subgraph}。
+\end{enumerate}
+\end{definition}
+
+可行顶点标号总是存在的，例如可取平凡初始标号：对 $x \in X$ 令 $\ell(x) = \max_{y \in Y} w(xy)$，对 $y \in Y$ 令 $\ell(y) = 0$。可行标号与相等子图之所以威力巨大，是因为下面这一基于线性规划对偶思想的简洁准则：
+
+\begin{theorem}{Kuhn--Munkres 最优性准则}{km-criterion}
+设 $\ell$ 是 $(G, w)$ 的可行顶点标号。若相等子图 $G_\ell$ 存在完美匹配 $M^*$，则 $M^*$ 必为 $(G, w)$ 的最大权完美匹配。
+\end{theorem}
+
+\begin{proof}
+对 $(G, w)$ 的任意完美匹配 $M$，因为每个顶点恰与 $M$ 中一条边关联，由可行性条件得
+\[
+  w(M) = \sum_{xy \in M} w(xy) \le \sum_{xy \in M} \bigl(\ell(x) + \ell(y)\bigr) = \sum_{v \in V(G)} \ell(v).
+\]
+另一方面，由于 $M^* \subseteq E(G_\ell)$，上述每项不等号对 $M^*$ 均取等号，即 $w(M^*) = \sum_{v \in V(G)} \ell(v)$。故对一切完美匹配 $M$ 均有 $w(M) \le w(M^*)$。
+\end{proof}
+
+据此，H.~W.~Kuhn（1955）与 J.~Munkres（1957）提出了求解最大权完美匹配的经典算法——\term{Kuhn--Munkres 算法}{Kuhn--Munkres algorithm}（亦称加权匈牙利算法）：
+
+\begin{algorithmbox}{Kuhn--Munkres（KM）算法}{km-alg}
+\textbf{输入：}加权完全二部图 $(K_{n,n}, w)$，二部划分为 $\{X, Y\}$。\\
+\textbf{输出：}最大权完美匹配 $M^*$。
+\begin{enumerate}[label=\textbf{步骤 \arabic*：}, leftmargin=4.2em]
+  \item 取初始可行顶点标号 $\ell(x) = \max_{y \in Y} w(xy)$（$x \in X$），$\ell(y) = 0$（$y \in Y$），构造相等子图 $G_\ell$，并在 $G_\ell$ 中取任意初始匹配 $M$。
+  \item 若 $M$ 饱和 $X$，则 $M$ 为 $G_\ell$ 的完美匹配，由定理~\ref{thm:km-criterion} 知 $M$ 即为最大权完美匹配，\textbf{停止}并输出 $M$；否则选 $M$-非饱和点 $x \in X$，置 $S \gets \{x\}$，$T \gets \varnothing$。
+  \item 在 $G_\ell$ 中检查 $N_{G_\ell}(S)$：
+  \begin{enumerate}[label=(\arabic*), leftmargin=1.8em]
+    \item 若 $N_{G_\ell}(S) \neq T$，取 $y \in N_{G_\ell}(S) \setminus T$。若 $y$ 已 $M$-饱和（设 $yz \in M$），更新 $S \gets S \cup \{z\}$，$T \gets T \cup \{y\}$ 并重复本步；若 $y$ 未饱和，沿交错树增广更新 $M \gets M \symdiff E(P)$ 并返回\textbf{步骤 2}。
+    \item 若 $N_{G_\ell}(S) = T$，计算松弛量
+    \[
+      \alpha_\ell = \min_{x \in S,\ y \in Y \setminus T} \bigl\{\ell(x) + \ell(y) - w(xy)\bigr\} > 0,
+    \]
+    并按下式更新标号：
+    \[
+      \ell'(v) =
+      \begin{cases}
+        \ell(v) - \alpha_\ell, & v \in S, \\
+        \ell(v) + \alpha_\ell, & v \in T, \\
+        \ell(v),               & \text{其余顶点 } v.
+      \end{cases}
+    \]
+    令 $\ell \gets \ell'$，更新相等子图 $G_\ell$，返回\textbf{步骤 3}。
+  \end{enumerate}
+\end{enumerate}
+\end{algorithmbox}
+
+\begin{remark}[KM 算法的正确性与复杂度]
+在步骤~3(2) 中，新标号 $\ell'$ 仍然保持可行性（仅当 $x \in S, y \in Y \setminus T$ 时 $\ell'(x)+\ell'(y)$ 减小 $\alpha_\ell$，由 $\alpha_\ell$ 的定义仍 $\ge w(xy)$）；原交错树及匹配 $M$ 中的所有边均保留在 $G_{\ell'}$ 中，且至少有一条连接 $S$ 与 $Y \setminus T$ 的新边进入 $G_{\ell'}$，故 $T$ 的大小或匹配大小不断严格增长，至多经 $O(n^2)$ 次标号调整即可完成，合理维护各点松弛值可将时间复杂度降至 $O(n^3)$。
+\end{remark}
+
+% ============================================================================
+\section{货郎担问题（旅行商问题）}\label{sec:5.5}
+% ============================================================================
+
+一名货郎（旅行商）担着商品前往所在区域内的所有村镇推销。他应如何选择一条总路程最短的行走路线，使得每个村镇恰好访问一次（或至少访问一次）并最终返回出发点？这一著名问题称为\term{货郎担问题}{travelling salesman problem, TSP}（亦称旅行商问题）。
+
+与第~4.6~节的中国投递员问题（CPP）形式上颇为相似（CPP 要求遍历每条边，TSP 要求遍历每个顶点），但两者的计算复杂性截然相反：CPP 存在多项式时间有效算法，而 TSP 已被证明属于 \textbf{NP-完全（NPC）问题}，目前尚无任何多项式时间精确算法。
+
+\subsection{最优圈、最优链与三角不等式归约}
+
+\begin{definition}{货郎链、最优圈与最优链}{tsp-basics}
+设 $(G, w)$ 是连通加权无向图（权函数 $w$ 可代表距离、费用等正实函数）。
+\begin{enumerate}
+  \item 经过 $G$ 中每个顶点至少一次的闭链（closed walk）称为\term{货郎链}{salesman route}。
+  \item 权值最小的 Hamilton 圈称为\term{最优圈}{optimal cycle}；权值最小的货郎链称为\term{最优链}{optimal route}。
+\end{enumerate}
+\end{definition}
+
+一般而言，货郎担问题的这两种表述会给出不同的解。如图~\ref{fig:tsp-cycle-vs-route}(a) 所示的加权图 $(G, w)$ 中，唯一（同构意义下）的最优圈 $(x, y, z, x)$ 权值为 $1 + 3 + 1 = 5$，但货郎链 $(x, y, x, z, x)$ 的权值仅为 $1 + 1 + 1 + 1 = 4$！明智的货郎自然会放弃前者而选择后者。更关键的是，一般连通加权图不一定含 Hamilton 圈（从而无最优圈），但最优链总是存在的。因此本节采用第二种定义：\textbf{在给定的连通加权图 $(G, w)$ 中求最优链。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % (a) (G, w) not satisfying triangle inequality
+  \begin{scope}[shift={(0,0)}]
+    \node[gnodeblue] (x) at (0, 1.55) {$x$};
+    \node[gnodeblue] (y) at (-1.35, 0) {$y$};
+    \node[gnodeblue] (z) at ( 1.35, 0) {$z$};
+    \draw[ghighlight, line width=1.6pt] (x) -- node[gweight] {$1$} (y);
+    \draw[ghighlight, line width=1.6pt] (x) -- node[gweight] {$1$} (z);
+    \draw[gedge] (y) -- node[gweight] {$3$} (z);
+    \node[font=\small\sffamily] at (0, -0.75) {(a) $(G, w)$：最优圈权 $5$，最优链权 $4$};
+  \end{scope}
+
+  % (b) Metric closure (K_3, w')
+  \begin{scope}[shift={(6.4,0)}]
+    \node[gnodeblue] (x) at (0, 1.55) {$x$};
+    \node[gnodeblue] (y) at (-1.35, 0) {$y$};
+    \node[gnodeblue] (z) at ( 1.35, 0) {$z$};
+    \draw[ghighlightblue, line width=1.6pt] (x) -- node[gweight] {$1$} (y);
+    \draw[ghighlightblue, line width=1.6pt] (x) -- node[gweight] {$1$} (z);
+    \draw[ghighlightblue, line width=1.6pt] (y) -- node[gweight] {$2$} (z);
+    \node[font=\small\sffamily] at (0, -0.75) {(b) 度量完备化 $(K_3, w')$：最优圈权 $4$};
+  \end{scope}
+\end{tikzpicture}
+\caption{最优圈与最优链的区别及度量完备化构造（$w'(yz) = w(y,x,z) = 2$）}\label{fig:tsp-cycle-vs-route}
+\end{figure}
+
+\begin{definition}{三角不等式}{triangle-ineq}
+设 $(G, w)$ 是连通加权图，记 $w(x, y)$ 为 $x$ 与 $y$ 之间的加权距离（最短路权值）。若对 $G$ 中任意不同顶点 $x, y$ 及所有 $z \in V(G) \setminus \{x, y\}$（且对每条边 $xy \in E(G)$ 有 $w(xy) = w(x, y)$），均有
+\[
+  w(x, y) \le w(x, z) + w(z, y),
+\]
+则称 $(G, w)$ 满足\term{三角不等式}{triangle inequality}。
+\end{definition}
+
+当 $w$ 表示实际地理距离时，$(G, w)$ 几乎总满足三角不等式；但当 $w$ 表示交通费用或耗时等其他函数时，三角不等式未必成立（例如图~\ref{fig:tsp-cycle-vs-route}(a) 中 $w(yz) = 3 > 1 + 1 = w(yx) + w(xz)$）。
+
+对任意连通加权图 $(G, w)$，构造\term{加权完全图}{weighted complete graph} $(K_n, w')$（称为度量完备化）：取 $V(K_n) = V(G)$，并定义每条边 $xy \in E(K_n)$ 的权为 $G$ 中 $x, y$ 之间的加权距离 $w'(xy) = w(x, y)$。显然 $(K_n, w')$ 满足三角不等式，且 $K_n$ 中每条边 $xy$ 要么直接对应 $G$ 中同权边 $xy$，要么对应 $G$ 中一条加权最短 $xy$-路 $P$ 使 $w'(xy) = w(P)$。如图~\ref{fig:tsp-cycle-vs-route}(b) 中，$(K_3, w')$ 的边 $yz$ 对应 $G$ 中路 $(y, x, z)$，权为 $2$；于是 $(G, w)$ 中的最优链 $(x, y, x, z, x)$ 恰对应 $(K_3, w')$ 中的最优圈 $(x, y, z, x)$，权均为 $4$。一般地，有如下精确对应定理：
+
+\begin{lemma}{货郎链与度量完备化 Hamilton 圈的对应}{tsp-metric-lemma}
+设 $(K_n, w')$ 是连通加权图 $(G, w)$ 的度量完备化，则：
+\begin{enumerate}[label=(\roman*)]
+  \item 对 $(K_n, w')$ 中任意 Hamilton 圈 $C$，$(G, w)$ 中存在货郎链 $R$ 使得 $w(R) = w'(C)$；
+  \item 对 $(G, w)$ 中任意最优链 $R$，$(K_n, w')$ 中存在 Hamilton 圈 $C$ 使得 $w'(C) = w(R)$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(i)} 如下构造 $(G, w)$ 的货郎链 $R$：对 $C$ 的每条边 $xy \in E(C)$，若 $xy \in E(G)$ 且 $w(xy) = w'(xy)$，则直接将边 $xy$ 放入 $R$；否则在 $G$ 中存在加权最短 $xy$-路 $P$ 满足 $w(P) = w'(xy)$，将整条路 $P$ 依次拼接放入 $R$。所得闭链 $R$ 经过 $V(G)$ 中所有顶点且 $w(R) = w'(C)$。
+
+\textbf{(ii)} 从任一顶点 $x$ 出发沿着最优链 $R$ 行走，依次删去已访问过的重复顶点（仅保留终点 $x$），将剩余顶点按它们在 $R$ 中首次出现的顺序连接，即得 $(K_n, w')$ 中的一个 Hamilton 圈 $C$。每当跳过若干重复点而从顶点 $u$ 直接走边 $uv \in E(K_n)$ 到下一个首次访问的点 $v$ 时，由于 $w'(uv) = w(u, v)$ 不超过 $R$ 中从 $u$ 到 $v$ 那一段子链的权值，故必有 $w'(C) \le w(R)$。另一方面，若严格成立 $w'(C) < w(R)$，由 (i) 将在 $(G, w)$ 中产生一条权值等于 $w'(C) < w(R)$ 的货郎链，与 $R$ 是最优链矛盾！因此必有 $w'(C) = w(R)$。
+\end{proof}
+
+\begin{theorem}{TSP 最优链向度量完全图最优圈的归约}{tsp-reduction}
+连通加权图 $(G, w)$ 中的最优链对应于 $(K_n, w')$ 中的最优圈且权值相等；反之，$(K_n, w')$ 中的最优圈也对应于 $(G, w)$ 中的最优链且权值相等。
+\end{theorem}
+
+\begin{proof}
+设 $R$ 是 $(G, w)$ 的最优链。由引理~\ref{lem:tsp-metric-lemma}(ii)，$(K_n, w')$ 中存在 Hamilton 圈 $C$ 使 $w'(C) = w(R)$。若 $C$ 非最优，取 $(K_n, w')$ 的最优圈 $C^*$，则 $w'(C^*) < w'(C)$。由引理~\ref{lem:tsp-metric-lemma}(i)，$(G, w)$ 中存在货郎链 $R'$ 使 $w(R') = w'(C^*)$，从而
+\[
+  w(R) \le w(R') = w'(C^*) < w'(C) = w(R),
+\]
+矛盾！故 $C$ 是 $(K_n, w')$ 的最优圈。
+
+反之，设 $C$ 是 $(K_n, w')$ 的最优圈。由引理~\ref{lem:tsp-metric-lemma}(i)，$(G, w)$ 中存在货郎链 $R$ 使 $w(R) = w'(C)$。若 $R$ 非最优，取 $(G, w)$ 的最优链 $R'$，由引理~\ref{lem:tsp-metric-lemma}(ii) 存在 $(K_n, w')$ 的 Hamilton 圈 $C'$ 使 $w'(C') = w(R')$，于是
+\[
+  w'(C') = w(R') < w(R) = w'(C) \le w'(C'),
+\]
+矛盾！故 $R$ 是 $(G, w)$ 的最优链。
+\end{proof}
+
+\begin{remark}[原图是否满足三角不等式的差异]
+由定理~\ref{thm:tsp-reduction} 可知，求一般连通加权图 $(G, w)$ 的最优链可以完全归约至求满足三角不等式的加权完全图 $(K_n, w')$ 的最优圈：
+\begin{itemize}
+  \item 若原图 $(G, w)$ 本身满足三角不等式，则 $G$ 是 $K_n$ 的支撑子图且 $w = w'|_{E(G)}$。设 $C'$ 为 $(K_n, w')$ 的最优圈：若 $C' \subseteq G$，则 $C'$ 同时也是 $(G, w)$ 的最优圈；若 $C' \not\subseteq G$，则对应的 $C''$ 是 $(G, w)$ 的最优链且权值为 $w'(C')$（不超过任何可能存在的原图最优圈之权）。
+  \item 若原图 $(G, w)$ 不满足三角不等式，则 $(K_n, w')$ 的最优圈对应 $(G, w)$ 的最优链，而未必对应最优圈（如图~\ref{fig:tsp-cycle-vs-route} 所示）。
+\end{itemize}
+\end{remark}
+
+% ----------------------------------------------------------------------------
+\subsection{近似算法与 Christofides \texorpdfstring{$\frac{3}{2}$}{3/2}-近似算法}
+% ----------------------------------------------------------------------------
+
+在满足三角不等式的加权完全图 $(K_n, w)$ 中，若用穷举法比较所有 Hamilton 圈的权值，由于 $K_n$ 有 $\frac{1}{2}(n - 1)!$ 个不同的无向 Hamilton 圈，当 $n$ 稍大时计算量即呈天文数字。面对 NP-完全优化问题，退而求其次寻找能在多项式时间内给出高质量近似解的\term{近似算法}{approximation algorithm}成为核心策略。
+
+\begin{definition}{性能比与 \texorpdfstring{$\alpha$}{alpha}-近似算法}{approx-ratio}
+设 $L_0$ 为某近似算法求得的 Hamilton 圈权值，$L$ 为最优圈权值。称比值 $L_0 / L$ 为该近似算法的\term{性能比}{performance ratio}（显然 $L_0 / L \ge 1$）。若存在常数 $\alpha \ge 1$，使得对所有合法实例恒有
+\[
+  1 \le \frac{L_0}{L} \le \alpha,
+\]
+则称该算法为一个\term{$\alpha$-近似算法}{$\alpha$-approximation algorithm}。
+\end{definition}
+
+一个直观的 $2$-近似思路是：求 $(K_n, w)$ 的最小生成树 $T$，将 $T$ 的每条边加倍构成欧拉图 $2T$，再沿其欧拉回跳过重复顶点得到 Hamilton 圈（这对应习题~5.5.4 的界 $w(C) \le 2w(T) < 2w(C^*)$）。为了将系数 $2$ 进一步压低，N.~Christofides（1976）巧妙地只对 $T$ 的奇度顶点求最小权完美匹配来配平奇度点，从而获得了著名的 $\frac{3}{2}$-近似算法：
+
+\begin{algorithmbox}{Christofides 近似算法（N.~Christofides, 1976）}{christofides}
+\textbf{输入：}连通加权图 $(G, w)$（或直接输入满足三角不等式的 $(K_n, w)$）。\\
+\textbf{输出：}$(K_n, w')$ 的近似最优 Hamilton 圈 $C$。
+\begin{enumerate}[label=\textbf{步骤 \arabic*：}, leftmargin=4.2em]
+  \item 计算 $(G, w)$ 的加权距离矩阵 $w'$，构造满足三角不等式的加权完全图 $(K_n, w')$（下文简记为 $(K_n, w)$）。
+  \item 求 $(K_n, w)$ 的一棵最小生成树 $T$（如 Kruskal 或 Prim 算法）。
+  \item 找出 $T$ 中全体奇度顶点构成的集合 $V'$（由握手引理，$|V'|$ 必为偶数），在导出完全子图 $G' = K_n[V']$ 中求一个最小权完美匹配 $M$（可用 Edmonds 带权一般图匹配算法在多项式时间内求出）。
+  \item 在多重图 $G^* = T \oplus M$（$T$ 与 $M$ 的边集不交并，其中所有顶点度数为偶数且连通）中求一条 Euler 回 $C_0 = (x, y, z, \dots, x)$。
+  \item 从 $x$ 出发，沿 $C_0$ 依次删去重复出现的顶点（最后的终点 $x$ 除外），将剩余顶点按原顺序连成 $K_n$ 的 Hamilton 圈 $C$，输出 $C$。
+\end{enumerate}
+\end{algorithmbox}
+
+由于上述每一步（最短路、最小生成树、一般图最小权完美匹配、Euler 回与捷径裁剪）均存在多项式时间算法，Christofides 算法是多项式有效算法。
+
+\begin{theorem}{Christofides 算法的性能比（N.~Christofides, 1976）}{christofides-ratio}
+对于满足三角不等式（且边权为正）的加权完全图 $(K_n, w)$，Christofides 近似算法的性能比严格小于 $\dfrac{3}{2}$。
+\end{theorem}
+
+\begin{proof}
+设 $C_0$ 和 $C$ 分别是由算法~\ref{alg:christofides} 求出的 Euler 回与 Hamilton 圈。在步骤~5 中每次跳过重复顶点形成捷径时，由三角不等式知权值不会增加，故
+\begin{equation}\label{eq:chr-1}
+  w(C) \le w(C_0) = w(T) + w(M),
+\end{equation}
+其中 $T$ 是 $(K_n, w)$ 的最小生成树，$V'$ 是 $T$ 的奇度点集，$M$ 是 $G' = K_n[V']$ 的最小权完美匹配。
+
+设 $C^*$ 是 $(K_n, w)$ 的最优圈。从 $C^*$ 中任删去一条边得到一棵支撑树 $T'$，由 $T$ 的最小性（及正边权）得
+\begin{equation}\label{eq:chr-2}
+  w(T) \le w(T') < w(C^*).
+\end{equation}
+接下来，在 $G' = K_n[V']$ 中按顶点在最优圈 $C^*$ 中出现的先后次序连成一条 Hamilton 圈 $C'$。由于 $(K_n, w)$ 满足三角不等式，跳过 $V(K_n) \setminus V'$ 中的点不会增加总权，故 $w(C') \le w(C^*)$。因为 $|V'|$ 为偶数，$C'$ 是偶圈，其边集可交替分解为两个边不交的完美匹配 $M_1$ 和 $M_2$ 之并，即 $E(C') = M_1 \cup M_2$。不妨设 $w(M_1) \le w(M_2)$，则 $M_1$ 是 $G'$ 的一个完美匹配，从而由 $M$ 的最小权性得
+\begin{equation}\label{eq:chr-3}
+  w(M) \le w(M_1) \le \frac{1}{2} w(C') \le \frac{1}{2} w(C^*).
+\end{equation}
+综合~\eqref{eq:chr-1}、\eqref{eq:chr-2} 与~\eqref{eq:chr-3}，立得
+\[
+  w(C) \le w(T) + w(M) < w(C^*) + \frac{1}{2} w(C^*) = \frac{3}{2} w(C^*),
+\]
+即性能比 $\dfrac{L_0}{L} = \dfrac{w(C)}{w(C^*)} < \dfrac{3}{2}$。
+\end{proof}
+
+\begin{remark}[TSP 近似算法的前沿突破与不可近似性]
+\begin{enumerate}
+  \item \textbf{对称度量 TSP 的最新进展（2026 版讲义新增）：}在长达四十余年的时间里，Christofides 的 $\frac{3}{2}$-近似比一直是对称度量 TSP 的最优纪录（2022 版讲义尚记载“尚未发现更接近最优圈的有效近似算法”）。近年来，A.~Karlin、N.~Klein 与 S.~Oveis Gharan 取得了历史性突破：他们先在 STOC 2021 给出了性能比为 $\frac{3}{2} - \varepsilon$（其中 $\varepsilon > 10^{-36}$）的随机多项式时间算法，随后在 IPCO 2023 将其去随机化，得到了同样打破 $\frac{3}{2}$ 屏障的\textbf{确定性多项式时间近似算法}！
+  \item \textbf{一般权重 TSP 的不可近似性：}如果不满足三角不等式，对具有任意正边权的对称 TSP，S.~Sahni 与 T.~Gonzalez（1976）证明：\textbf{除非 $\mathrm{P} = \mathrm{NP}$，否则不存在任何具有常数性能比的多项式时间近似算法。}
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[本章课后习题]
+本章布置的课后习题包括：5.1.7（Ore 二部图匹配亏量公式）、5.1.8（Berge 公式证明）、5.1.10（$k$-因子与因子分解）；5.2.4（Bondy 与 Chvátal--Erdős 条件的紧性及由其导出 Ore 定理）、5.2.6（全连顶点集与 Hamilton 性）；5.3.3（二部图的均衡 $p$-匹配分解）、5.3.4（匈牙利算法复杂度及最大匹配变体）；5.5.4（度量 TSP 的 $2w(T)$ 上界）。全部习题的详细审校解答请参阅附录~\ref{app:ch05}。
+\end{remark}

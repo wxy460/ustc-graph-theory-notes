@@ -1,0 +1,474 @@
+% ============================================================================
+% USTC Graph Theory Lecture Notes — Open-Course Style Preamble
+% Inspired by MIT OCW / Evan Chen Napkin / Cambridge Part II / ETH Lecture Notes
+% Engine: XeLaTeX (TeX Live 2025)
+% ============================================================================
+
+\usepackage[a4paper, top=2.4cm, bottom=2.4cm, left=2.4cm, right=2.4cm, headheight=21pt]{geometry}
+
+% --- Core Math & Symbols ---
+\usepackage{amsmath, amssymb, amsthm, mathtools, bm}
+\usepackage{mathrsfs}
+\usepackage{extarrows}
+\usepackage{stmaryrd}
+
+% --- Fonts (TeX Live Portable + Crisp Pairing) ---
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[
+  Extension      = .otf,
+  UprightFont    = *-regular,
+  BoldFont       = *-bold,
+  ItalicFont     = *-italic,
+  BoldItalicFont = *-bolditalic,
+]
+\setsansfont{texgyreheros}[
+  Extension      = .otf,
+  UprightFont    = *-regular,
+  BoldFont       = *-bold,
+  ItalicFont     = *-italic,
+  BoldItalicFont = *-bolditalic,
+  Scale          = 0.92,
+]
+\setmonofont{texgyrecursor}[
+  Extension      = .otf,
+  UprightFont    = *-regular,
+  BoldFont       = *-bold,
+  ItalicFont     = *-italic,
+  BoldItalicFont = *-bolditalic,
+  Scale          = 0.88,
+]
+
+% --- Typography & Spacing ---
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.18}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.35em}
+
+% --- Vibrant Academic Color Palette ---
+\usepackage[dvipsnames, svgnames, table]{xcolor}
+
+% Primary Structural Colors
+\definecolor{NavyPrimary}{HTML}{1B365D}
+\definecolor{SlateInk}{HTML}{1E293B}
+\definecolor{MutedGray}{HTML}{64748B}
+\definecolor{RuleGray}{HTML}{CBD5E1}
+
+% Semantic Mathematical Box Colors
+\definecolor{DefColor}{HTML}{0F766E}       % Deep Teal — Definitions
+\definecolor{DefBg}{HTML}{F0FDFA}
+
+\definecolor{ThmColor}{HTML}{1D4ED8}       % Royal Cobalt — Theorems
+\definecolor{ThmBg}{HTML}{EFF6FF}
+
+\definecolor{LemColor}{HTML}{6D28D9}       % Royal Violet — Lemmas & Propositions
+\definecolor{LemBg}{HTML}{F5F3FF}
+
+\definecolor{CorColor}{HTML}{0369A1}       % Cerulean — Corollaries
+\definecolor{CorBg}{HTML}{F0F9FF}
+
+\definecolor{ExColor}{HTML}{15803D}        % Forest Green — Examples
+\definecolor{ExBg}{HTML}{F0FDF4}
+
+\definecolor{ConjColor}{HTML}{BE123C}      % Crimson Rose — Conjectures & Open Problems
+\definecolor{ConjBg}{HTML}{FFF1F2}
+
+\definecolor{RemColor}{HTML}{B45309}       % Warm Amber — Remarks & Intuitions
+\definecolor{RemBg}{HTML}{FFFBEB}
+
+\definecolor{AlgColor}{HTML}{334155}       % Slate Steel — Algorithms
+\definecolor{AlgBg}{HTML}{F8FAFC}
+
+\definecolor{ProbColor}{HTML}{7C2D12}      % Deep Terracotta / Burnt Sienna — Homework Problems
+\definecolor{ProbBg}{HTML}{FFF7ED}
+\definecolor{KwBg}{HTML}{FFEDD5}
+\definecolor{KwBorder}{HTML}{EA580C}
+\definecolor{KwText}{HTML}{9A3412}
+
+\definecolor{SolColor}{HTML}{0E7490}       % Deep Cyan — Solutions
+\definecolor{SolBg}{HTML}{ECFEFF}
+
+\definecolor{AuditColor}{HTML}{9333EA}     % Vivid Purple — Verification / Audit Notes
+\definecolor{AuditBg}{HTML}{FAF5FF}
+
+% --- Lists, Tables, Graphics, Diagrams ---
+\usepackage{enumitem}
+\setlist[itemize]{itemsep=0.25em, topsep=0.35em, parsep=0.1em, leftmargin=1.8em}
+\setlist[enumerate]{itemsep=0.25em, topsep=0.35em, parsep=0.1em, leftmargin=2.0em}
+
+\usepackage{booktabs, tabularx, multirow, array, longtable}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{
+  font={small, sf},
+  labelfont={bf, color=NavyPrimary},
+  margin=1em,
+  skip=6pt
+}
+\usepackage{subcaption}
+
+% --- TikZ for Crisp Graph Diagrams ---
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta, positioning, calc, shapes.geometric, decorations.markings,
+  decorations.pathmorphing, backgrounds, fit, scopes, patterns, quotes
+}
+
+\tikzset{
+  gnode/.style={
+    circle, draw=NavyPrimary, fill=white, thick,
+    minimum size=6pt, inner sep=0pt
+  },
+  gnodefilled/.style={
+    circle, draw=NavyPrimary, fill=NavyPrimary, thick,
+    minimum size=5.5pt, inner sep=0pt
+  },
+  gnodeblue/.style={
+    circle, draw=ThmColor, fill=ThmBg, thick,
+    minimum size=16pt, inner sep=1pt, font=\small\sffamily
+  },
+  gnodeteal/.style={
+    circle, draw=DefColor, fill=DefBg, thick,
+    minimum size=16pt, inner sep=1pt, font=\small\sffamily
+  },
+  gnodered/.style={
+    circle, draw=ConjColor, fill=ConjBg, thick,
+    minimum size=16pt, inner sep=1pt, font=\small\sffamily
+  },
+  gedge/.style={draw=SlateInk, thick},
+  gdir/.style={draw=SlateInk, thick, -{Stealth[length=6pt, width=4.5pt]}},
+  ghighlight/.style={draw=ConjColor, very thick},
+  ghighlightblue/.style={draw=ThmColor, very thick},
+  gweight/.style={font=\footnotesize\sffamily, fill=white, inner sep=1.5pt}
+}
+
+% --- Hyperlinks & PDF Bookmarks ---
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks = true,
+  linkcolor  = NavyPrimary,
+  citecolor  = DefColor,
+  urlcolor   = ThmColor,
+  bookmarksnumbered = true,
+  bookmarksopen     = true,
+  bookmarksopenlevel = 1,
+  pdftitle   = {图论及其应用讲义与习题详解（USTC 2026）},
+  pdfauthor  = {侯新民（原讲义）/ Axeria（整理与审校）},
+  pdfsubject = {Graph Theory and Its Applications — Lecture Notes and Verified Homework Solutions},
+}
+
+% --- Chapter & Section Styling (Open-Course Editorial Aesthetic) ---
+\usepackage{titlesec}
+\usepackage{titletoc}
+
+\ctexset{
+  chapter = {
+    name       = {第,章},
+    number     = {\arabic{chapter}},
+    format     = {\raggedright\sffamily\bfseries\Huge\color{NavyPrimary}},
+    nameformat = {\large\sffamily\bfseries\color{ThmColor}\MakeUppercase{Chapter }\thechapter\quad|\quad},
+    titleformat = {\Huge\sffamily\bfseries\color{NavyPrimary}},
+    aftername  = {\par\vspace{4pt}},
+    aftertitle = {\par\vspace{8pt}{\color{ThmColor}\rule{\textwidth}{1.4pt}}\par\vspace{12pt}},
+    beforeskip = {10pt},
+    afterskip  = {20pt},
+  },
+  section = {
+    format     = {\sffamily\bfseries\Large\color{NavyPrimary}},
+    aftername  = {\hspace{0.6em}},
+    beforeskip = {16pt plus 4pt minus 2pt},
+    afterskip  = {8pt plus 2pt},
+  },
+  subsection = {
+    format     = {\sffamily\bfseries\large\color{DefColor}},
+    aftername  = {\hspace{0.5em}},
+    beforeskip = {12pt plus 3pt minus 2pt},
+    afterskip  = {5pt plus 1pt},
+  },
+  subsubsection = {
+    format     = {\sffamily\bfseries\normalsize\color{SlateInk}},
+    beforeskip = {8pt plus 2pt minus 1pt},
+    afterskip  = {4pt},
+  },
+}
+
+% Appendix chapter header adjustment
+\newcommand{\setupappendixstyle}{%
+  \appendix
+  \ctexset{
+    chapter = {
+      name       = {附录,},
+      number     = {\Alph{chapter}},
+      nameformat = {\large\sffamily\bfseries\color{ProbColor}\MakeUppercase{Appendix }\thechapter\quad|\quad},
+      titleformat = {\Huge\sffamily\bfseries\color{NavyPrimary}},
+      aftername  = {\par\vspace{4pt}},
+      aftertitle = {\par\vspace{8pt}{\color{ProbColor}\rule{\textwidth}{1.4pt}}\par\vspace{12pt}},
+    }
+  }
+}
+
+% --- Running Headers & Footers ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{MutedGray}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\sffamily\color{MutedGray}\nouppercase{\rightmark}}
+\fancyfoot[L]{\small\sffamily\color{MutedGray}USTC 图论及其应用讲义与习题详解}
+\fancyfoot[R]{\small\sffamily\bfseries\color{NavyPrimary}\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{\small\sffamily\color{MutedGray}USTC 图论及其应用讲义与习题详解}
+  \fancyfoot[R]{\small\sffamily\bfseries\color{NavyPrimary}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% --- tcolorbox Semantic Environments ---
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{theorems, skins, breakable}
+
+% Base theorem style for open-course boxes
+\tcbset{
+  ocbox/.style={
+    enhanced,
+    breakable,
+    arc=3pt,
+    boxrule=0.6pt,
+    leftrule=3.2pt,
+    top=6pt, bottom=6pt, left=10pt, right=10pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\sffamily\bfseries,
+    separator sign={\ ---\ },
+    description delimiters={(}{)},
+    attach boxed title to top left={yshift=-2.5mm, xshift=8pt},
+    boxed title style={
+      sharp corners=south,
+      arc=2.5pt,
+      boxrule=0pt,
+      top=2pt, bottom=2pt, left=6pt, right=6pt,
+    },
+    top=10pt,
+  },
+  ocboxsimple/.style={
+    enhanced,
+    breakable,
+    arc=3pt,
+    boxrule=0.5pt,
+    leftrule=3pt,
+    top=7pt, bottom=7pt, left=10pt, right=10pt,
+    before skip=9pt, after skip=9pt,
+    fonttitle=\sffamily\bfseries,
+  }
+}
+
+% Numbered mathematical environments (numbered by chapter.section)
+\newtcbtheorem[number within=section]{definition}{定义}{
+  ocbox,
+  colback=DefBg, colframe=DefColor,
+  coltitle=white, boxed title style={colback=DefColor},
+}{def}
+
+\newtcbtheorem[number within=section]{theorem}{定理}{
+  ocbox,
+  colback=ThmBg, colframe=ThmColor,
+  coltitle=white, boxed title style={colback=ThmColor},
+}{thm}
+
+\newtcbtheorem[use counter from=theorem]{lemma}{引理}{
+  ocbox,
+  colback=LemBg, colframe=LemColor,
+  coltitle=white, boxed title style={colback=LemColor},
+}{lem}
+
+\newtcbtheorem[use counter from=theorem]{proposition}{命题}{
+  ocbox,
+  colback=LemBg, colframe=LemColor,
+  coltitle=white, boxed title style={colback=LemColor},
+}{prop}
+
+\newtcbtheorem[use counter from=theorem]{corollary}{推论}{
+  ocbox,
+  colback=CorBg, colframe=CorColor,
+  coltitle=white, boxed title style={colback=CorColor},
+}{cor}
+
+\newtcbtheorem[number within=section]{example}{例}{
+  ocbox,
+  colback=ExBg, colframe=ExColor,
+  coltitle=white, boxed title style={colback=ExColor},
+}{ex}
+
+\newtcbtheorem[number within=section]{conjecture}{猜想}{
+  ocbox,
+  colback=ConjBg, colframe=ConjColor,
+  coltitle=white, boxed title style={colback=ConjColor},
+}{conj}
+
+\newtcbtheorem[number within=section]{openproblem}{公开问题}{
+  ocbox,
+  colback=ConjBg, colframe=ConjColor,
+  coltitle=white, boxed title style={colback=ConjColor},
+}{open}
+
+\newtcbtheorem[number within=section]{algorithmbox}{算法}{
+  ocbox,
+  colback=AlgBg, colframe=AlgColor,
+  coltitle=white, boxed title style={colback=AlgColor},
+}{alg}
+
+% Unnumbered Remark / Intuition / Warning / Highlight boxes
+\newtcolorbox{remark}[1][注记]{
+  ocboxsimple,
+  colback=RemBg, colframe=RemColor,
+  coltitle=RemColor, colbacktitle=RemBg,
+  title={\faInfo\ #1},
+  attach title to upper={\quad},
+  fonttitle=\sffamily\bfseries\color{RemColor},
+}
+\providecommand{\faInfo}{\textbf{[\,\!注\,\!]}}
+\renewtcolorbox{remark}[1][注记]{
+  ocboxsimple,
+  colback=RemBg, colframe=RemColor,
+  title={\sffamily\bfseries\color{RemColor}#1：},
+  attach title to upper={},
+  colbacktitle=RemBg,
+}
+
+\newtcolorbox{intuition}[1][核心直观]{
+  ocboxsimple,
+  colback=ThmBg!60!white, colframe=NavyPrimary,
+  title={\sffamily\bfseries\color{NavyPrimary}#1：},
+  attach title to upper={},
+  colbacktitle=ThmBg!60!white,
+}
+
+\newtcolorbox{chaptersummary}[1][本章导览]{
+  enhanced, breakable,
+  colback=NavyPrimary!4!white, colframe=NavyPrimary!70!white,
+  boxrule=0.6pt, leftrule=4pt, arc=3pt,
+  top=8pt, bottom=8pt, left=12pt, right=12pt,
+  before skip=6pt, after skip=14pt,
+  title={\sffamily\bfseries\color{NavyPrimary}#1},
+  colbacktitle=NavyPrimary!10!white,
+  boxed title style={boxrule=0pt},
+}
+
+% --- Proof Styling ---
+\renewenvironment{proof}[1][证明]{%
+  \par\pushQED{\qed}%
+  \normalfont\topsep4pt\relax
+  \trivlist
+  \item[\hskip\labelsep\sffamily\bfseries\color{NavyPrimary}#1．]\ignorespaces
+}{%
+  \popQED\endtrivlist\vspace{4pt}
+}
+\renewcommand{\qedsymbol}{\textcolor{NavyPrimary}{$\blacksquare$}}
+
+% --- Homework Appendix Boxes & Keyword Badges ---
+% Keyword badge macro: \kw{Ramsey 数}
+\newtcbox{\kw}{
+  on line,
+  arc=2.5pt,
+  colback=KwBg,
+  colframe=KwBorder,
+  coltext=KwText,
+  boxrule=0.5pt,
+  boxsep=0pt,
+  left=4.5pt, right=4.5pt, top=1.8pt, bottom=1.8pt,
+  fontupper=\footnotesize\sffamily\bfseries
+}
+
+% Homework problem box:
+% \begin{hwproblem}{题目编号与来源}{关键词1、关键词2（使用 \kw{...}）}
+\newtcolorbox{hwproblem}[2]{
+  enhanced, breakable,
+  arc=3pt,
+  boxrule=0.7pt,
+  leftrule=3.5pt,
+  colback=ProbBg,
+  colframe=ProbColor,
+  coltitle=white,
+  colbacktitle=ProbColor,
+  fonttitle=\sffamily\bfseries,
+  title={#1},
+  top=6pt, bottom=7pt, left=10pt, right=10pt,
+  before skip=12pt, after skip=4pt,
+  before upper={\noindent{\footnotesize\sffamily\bfseries\color{ProbColor}知识点关键词：}\,#2\par\vspace{4pt}{\color{ProbColor!30!white}\hrule}\vspace{5pt}},
+}
+
+% Homework solution box
+\newtcolorbox{hwsolution}[1][解答与证明]{
+  enhanced, breakable,
+  arc=3pt,
+  boxrule=0.5pt,
+  leftrule=3pt,
+  colback=SolBg!55!white,
+  colframe=SolColor,
+  coltitle=SolColor,
+  colbacktitle=SolBg,
+  fonttitle=\sffamily\bfseries,
+  title={#1},
+  top=6pt, bottom=7pt, left=10pt, right=10pt,
+  before skip=2pt, after skip=10pt,
+}
+
+% Verification / Audit commentary box (for subtle corrections, alternative proofs, pitfalls)
+\newtcolorbox{auditnote}[1][审校注记]{
+  ocboxsimple,
+  colback=AuditBg, colframe=AuditColor,
+  title={\sffamily\bfseries\color{AuditColor}#1：},
+  attach title to upper={},
+  colbacktitle=AuditBg,
+}
+
+% --- Bilingual Terminology & Convenience Macros ---
+% New definition highlight: \term{简单图}{simple graph}
+\newcommand{\term}[2]{\textbf{\color{DefColor}#1}（\emph{#2}）}
+% Secondary highlight inside text
+\newcommand{\emphcolor}[1]{\textbf{\color{NavyPrimary}#1}}
+\newcommand{\alertcolor}[1]{\textbf{\color{ConjColor}#1}}
+
+% Standard Graph Theory Notation (matching Prof. Hou & Xu Junming)
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\Cspace}{\mathcal{C}}
+\newcommand{\Bspace}{\mathcal{B}}
+
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\ex}{ex}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\girth}{g}
+\DeclareMathOperator{\val}{val}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\odd}{o}
+
+\newcommand{\symdiff}{\mathbin{\triangle}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+\newcommand{\set}[1]{\left\{ #1 \right\}}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\compl}[1]{\overline{#1}}
+\newcommand{\overbar}[1]{\mkern 1.5mu\overline{\mkern-1.5mu#1\mkern-1.5mu}\mkern 1.5mu}
+
+% Consistent inequality symbols
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\leq}{\leqslant}
+\renewcommand{\geq}{\geqslant}

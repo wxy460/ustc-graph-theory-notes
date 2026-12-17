@@ -1,0 +1,628 @@
+% ============================================================================
+% Appendix C: Chapter 3 Homework Solutions (Week 8, Week 9 Ex 1-2)
+% ============================================================================
+\chapter{第 3 章习题讲义：平图与平面图}\label{app:ch03}
+
+\begin{chaptersummary}[本附录涵盖范围]
+本附录对应正文\textbf{第 3 章（平图与平面图）}，收录 2026 秋季学期 \textbf{Week 8} 全部 8 道习题以及 \textbf{Week 9} 的前 2 道习题（Week 9 Exercise 3--4 属于网络流内容，归入\hyperref[app:ch04]{附录 D}），共计 10 道课后习题。所有解答均在综合核对官方参考解答与个人提交解答的基础上独立审校重写，逐一补全了最小度下界、面边界含圈性、非相邻性验证、外平面图分枝点分类讨论及含环重图对偶等关键细节。
+\end{chaptersummary}
+
+% ----------------------------------------------------------------------------
+% Week 8, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 C.1（Week 8, Exercise 1）：三角剖分与树的顶点度分布恒等式}{%
+  \kw{平面三角剖分}\;\kw{Euler 公式}\;\kw{握手引理}\;\kw{树与叶点计数}%
+}
+设 $G$ 是 $n\;(n\ge 4)$ 阶图，令 $\Delta=\Delta(G)$，并记 $n_i$ 为 $G$ 中度为 $i$ 的顶点数。证明：
+\begin{enumerate}[label=(\alph*)]
+  \item 若 $G$ 是（平面）三角剖分（triangulation，即 $n\ge 3$ 阶极大简单平面图），则
+  \[
+    3n_3 + 2n_4 + n_5 = n_7 + 2n_8 + \cdots + (\Delta - 6)n_\Delta + 12;
+  \]
+  \item 若 $G$ 是树，则
+  \[
+    n_1 = n_3 + 2n_4 + 3n_5 + \cdots + (\Delta - 2)n_\Delta + 2.
+  \]
+\end{enumerate}
+（约定：当 $\Delta\le 6$ 时 (a) 式右端求和为空和 $0$；当 $\Delta\le 2$ 时 (b) 式右端求和为空和 $0$。）
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 首先严格验证 $n\ge 4$ 阶简单平面三角剖分满足 $\delta(G)\ge 3$（即 $n_0=n_1=n_2=0$）：
+  \begin{itemize}
+    \item \textbf{$n_0=0$（连通性）}：若 $G$ 不连通（特别地若含孤立点），则在其平面嵌入中必存在同一个面的边界包含两个不同连通分支的顶点，在这两个顶点间于该面内部连边仍保持简单平面性，与极大平面图矛盾。故 $G$ 连通且 $n_0=0$。
+    \item \textbf{$n_1=0$}：若存在顶点 $v$ 满足 $d_G(v)=1$，设其唯一关联边为 $e=uv$，则 $e$ 是割边，位于同一面 $f$ 的两侧。因 $n\ge 4$ 且 $G$ 连通，顶点 $u$ 还关联其他边，故面 $f$ 的边界闭游走经过 $e$ 两次且至少再经过两条其他边，从而 $d_G(f)\ge 4>3$，与三角剖分的每个面度均为 $3$ 矛盾。
+    \item \textbf{$n_2=0$}：若存在顶点 $v$ 满足 $d_G(v)=2$，设 $N_G(v)=\{u,w\}$（因 $G$ 简单，$u\ne w$）。顶点 $v$ 的两条关联边 $vu,vw$ 恰好夹着两个面 $f_1,f_2$（位于路径 $u\text{-}v\text{-}w$ 的两侧）。由于三角剖分的每个面均由一个 $3$-圈围成，面 $f_1$ 与 $f_2$ 的边界都必须包含边 $uw$，从而二者均由同一个 $3$-圈 $C=uvwu$ 围成。由 Jordan 曲线定理，$C$ 将平面分为内部与外部两个区域，分别即为无内部顶点与边的面 $f_1,f_2$，因此 $V(G)=\{u,v,w\}$，$n=3$，与 $n\ge 4$ 矛盾。
+  \end{itemize}
+  综上所述，$\delta(G)\ge 3$，于是顶点数满足 $\sum_{i=3}^{\Delta} n_i = n$。
+
+  其次，记 $m=e(G)$，$\phi=|F(G)|$。在三角剖分中每个面度均为 $3$，由面-边双计数得 $3\phi=2m$；结合连通平图的 Euler 公式 $n-m+\phi=2$ 消去 $\phi$，得
+  \[
+    n - m + \frac{2m}{3} = 2 \implies m = 3n - 6.
+  \]
+  由握手引理，
+  \[
+    \sum_{i=3}^{\Delta} i n_i = \sum_{v\in V(G)} d_G(v) = 2m = 6n - 12 = 6\sum_{i=3}^{\Delta} n_i - 12.
+  \]
+  移项合并同类项得
+  \[
+    \sum_{i=3}^{\Delta} (6 - i) n_i = 12,
+  \]
+  注意到 $i=6$ 项系数为 $0$，将 $i\ge 7$ 的负项移至右端即得
+  \[
+    3n_3 + 2n_4 + n_5 = \sum_{i=7}^{\Delta} (i - 6) n_i + 12 = n_7 + 2n_8 + \cdots + (\Delta - 6)n_\Delta + 12.
+  \]
+
+  \item 因为 $G$ 是 $n\ge 4$ 阶树，所以 $G$ 连通且 $e(G)=n-1$，并且每个顶点度至少为 $1$（$n_0=0$），故 $\sum_{i=1}^{\Delta} n_i = n$。由握手引理得
+  \[
+    \sum_{i=1}^{\Delta} i n_i = 2e(G) = 2n - 2 = 2\sum_{i=1}^{\Delta} n_i - 2.
+  \]
+  移项合并得 $\sum_{i=1}^{\Delta} (2-i)n_i = 2$。注意到 $i=2$ 项系数为 $0$，将 $i\ge 3$ 的负项移至右端即得
+  \[
+    n_1 = \sum_{i=3}^{\Delta} (i - 2) n_i + 2 = n_3 + 2n_4 + 3n_5 + \cdots + (\Delta - 2)n_\Delta + 2.
+  \]
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+\begin{enumerate}
+  \item \textbf{最小度前提的必要性}：若不先证明 $n\ge 4$ 阶三角剖分满足 $n_0=n_1=n_2=0$，求和 $\sum_{i=3}^\Delta i n_i = 2m$ 就会遗漏低度项。当 $n=3$ 时（$G=K_3$），$n_2=3$ 且 $n_3=0$，(a) 式左端为 $0$ 而右端为 $12$，恒等式不成立，可见条件 $n\ge 4$ 恰为临界值；而 (b) 式其实对所有 $n\ge 2$ 阶树均成立（仅对 $n=1$ 的 $K_1$ 不成立，因 $n_0=1$）。
+  \item \textbf{深刻几何推论}：由 (a) 式立得 $3n_3+2n_4+n_5\ge 12>0$，故任何 $n\ge 4$ 阶三角剖分必满足 $\delta(G)\le 5$（这是平面图 5-退化性与五色定理的基石）；进一步，若三角剖分仅有 $5$ 度与 $6$ 度点（$n_3=n_4=0$ 且 $\Delta\le 6$），则 $5$ 度点个数必恒为 $n_5=12$（其对偶即为富勒烯 $\mathrm{C}_{60}$ 等由五边形与六边形拼成的凸多面体，恰含 $12$ 个五边形面）。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 8, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 C.2（Week 8, Exercise 2）：围长平面边数界与 Petersen 图非平面性}{%
+  \kw{围长（Girth）}\;\kw{Euler 公式}\;\kw{面边界含圈性}\;\kw{Petersen 图}\;\kw{非平面性判定}%
+}
+证明下列命题：
+\begin{enumerate}[label=(\alph*)]
+  \item 若 $G$ 是 $n$ 阶连通平面图，其围长 $g\ge 3$（有限，即 $G$ 含圈），则
+  \[
+    e(G) \le \frac{g(n-2)}{g-2};
+  \]
+  \item Petersen 图是非平面图。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 固定 $G$ 的一个平面嵌入（仍记为 $G$），令 $m=e(G)$，$\phi=|F(G)|$。
+
+  由于 $G$ 的围长 $g$ 有限（$3\le g<\infty$），$G$ 至少含有一个圈，故连通图 $G$ 不是树，从而 $m\ge n$。由 Euler 公式 $\phi = m - n + 2 \ge 2$，图 $G$ 至少有两个面。
+
+  \textbf{关键引理：对每个面 $f\in F(G)$，均有 $d_G(f)\ge g$。}
+  \begin{quote}
+  \emph{证明：}因为 $G$ 连通，每个面 $f$ 的边界构成一条闭游走 $W_f$（长为 $d_G(f)$），其中每条边在 $W_f$ 中出现一次（当该边分隔 $f$ 与另一面 $f'\ne f$ 时）或两次（当该边两侧均为面 $f$ 时）。因为 $\phi\ge 2$ 且 $G$ 连通，面 $f$ 的边界不可能所有边两侧均为 $f$（否则沿 $\partial f$ 上任意顶点观察，其周围全部角区域均属于 $f$，由连通性立得 $f$ 为唯一面，与 $\phi\ge 2$ 矛盾）。因此 $W_f$ 中至少存在一条仅出现一次的边。
+
+  记 $H_f$ 为由 $W_f$ 中\textbf{恰出现一次}的所有边组成的子图。由于 $W_f$ 是闭游走，每个顶点在 $W_f$ 中按重数计的关联次数均为偶数；删去所有出现两次的边后，每个顶点在 $H_f$ 中的度减少偶数，故仍为偶数。于是 $H_f$ 是一个非空（含边）的各点均为偶度的有限图，因而 $H_f$ 必含至少一个圈 $C$。从而
+  \[
+    d_G(f) = |E(W_f)| \ge |E(H_f)| \ge |E(C)| \ge g.
+  \]
+  \end{quote}
+
+  利用上述引理、面握手引理以及 Euler 公式 $\phi = m - n + 2$，得
+  \[
+    2m = \sum_{f\in F(G)} d_G(f) \ge g\phi = g(m - n + 2).
+  \]
+  整理即得 $(g-2)m \le g(n-2)$。因 $g\ge 3$ 有 $g-2>0$，两边同除 $g-2$ 便得
+  \[
+    e(G) = m \le \frac{g(n-2)}{g-2}.
+  \]
+
+  \item 记 Petersen 图为 $P$。用 Kneser 图模型 $P\cong KG(5,2)$ 描述其结构：顶点集为 $\{1,2,3,4,5\}$ 的全部 $\binom{5}{2}=10$ 个 $2$-元子集，两顶点相邻当且仅当对应子集不相交。由此易见：
+  \begin{itemize}
+    \item $P$ 连通，阶数 $n=10$，每个顶点恰与 $\binom{3}{2}=3$ 个子集不相交，故 $P$ 是 $3$-正则图，边数 $e(P)=\frac{10\times 3}{2}=15$。
+    \item \textbf{围长 $g(P)=5$}：任意三个两两不相交的 $2$-元子集需至少 $6>5$ 个元素，故 $P$ 无 $3$-圈；若 $A_1 A_2 A_3 A_4 A_1$ 是 $4$-圈，则 $A_1,A_3$ 为不同 $2$-元子集，故 $|A_1\cup A_3|\ge 3$，其在 $\{1,2,3,4,5\}$ 中的补集至多含 $2$ 个元素，至多包含一个 $2$-元子集，与 $A_2\ne A_4$ 均与之不相交矛盾，故 $P$ 无 $4$-圈；又 $\{1,2\}\text{-}\{3,4\}\text{-}\{5,1\}\text{-}\{2,3\}\text{-}\{4,5\}\text{-}\{1,2\}$ 给出一个 $5$-圈，因此 $g(P)=5$。
+  \end{itemize}
+  反设 $P$ 是平面图，由第 (a) 问得
+  \[
+    15 = e(P) \le \frac{5(10-2)}{5-2} = \frac{40}{3} = 13.\overline{3},
+  \]
+  矛盾！故 Petersen 图是非平面图。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+\begin{enumerate}
+  \item \textbf{隐含假设“$G$ 含圈（$g<\infty$）”不可省略}：若 $G$ 是 $n\ge 3$ 阶树（无圈，常约定 $g=\infty$），则 $e(G)=n-1$，而 $\lim_{g\to\infty}\frac{g(n-2)}{g-2}=n-2 < n-1$，不等式失效！这正是因为树仅有 $\phi=1$ 个面，面边界不含任何圈。
+  \item \textbf{补全“每个面度 $\ge g$”的严格性}：许多简略证明直接声称“每个面边界含圈，故 $d(f)\ge g$”，但在含有割边或割点的连通平面图中，面边界可能只是带“树枝”的闭游走而非简单圈。上面通过提取闭游走中\textbf{奇重数边子图 $H_f$}（每点偶度且非空）来找到圈，简明而彻底地弥补了这一逻辑缝隙。
+  \item \textbf{推广至非连通图}：事实上，若非连通平面图 $G$ 有有限围长 $g\ge 3$，只需在各连通分支间逐一添边使之连通（不产生新圈、不破坏平面性），边数严格增加而 $n,g$ 不变，故该上界对所有有限围长 $g\ge 3$ 的平面图均成立。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 8, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 C.3（Week 8, Exercise 3）：最大度为 $n-1$ 的简单平面图含两不相邻 $\le 3$ 度点}{%
+  \kw{极大平面图}\;\kw{外平面三角剖分}\;\kw{弱对偶树}\;\kw{权转移法（Discharging）}%
+}
+设 $G$ 是 $n\;(n\ge 5)$ 阶简单平面图，且 $\Delta(G)=n-1$。证明：$G$ 中存在两个不相邻的顶点，它们的度均不超过 $3$。
+\end{hwproblem}
+
+\begin{hwsolution}
+选取顶点 $v\in V(G)$ 使得 $d_G(v)=n-1$（即 $v$ 与其余全部 $n-1$ 个顶点均相邻）。在不增加顶点的前提下，向简单平面图 $G$ 中不断添加不引起交叉与重边的新边，直至得到一个 $n$ 阶极大简单平面图（三角剖分）$H$。由于 $G$ 是 $H$ 的支撑子图且 $H$ 简单，$v$ 在 $H$ 中无法再增加新邻边，故仍有 $d_H(v)=n-1$。
+
+取 $H$ 的一个平面嵌入，并通过球极投影使顶点 $v$ 位于外部面的边界上。设在 $H$ 的该平面嵌入中，按顺时针围绕 $v$ 排列的邻点依次为 $u_1,u_2,\dots,u_{n-1}$。因为 $H$ 是三角剖分，围绕 $v$ 的每对相邻边 $vu_i, vu_{i+1}$（下标模 $n-1$）所夹的面必为一个三角形面 $vu_i u_{i+1}$，其第三条边界边为 $u_i u_{i+1}\in E(H)$。因此，这些边连成一个长为 $n-1$ 的简单圈
+\[
+  C = u_1 u_2 \cdots u_{n-1} u_1.
+\]
+从 $H$ 中删去顶点 $v$ 及其全部 $n-1$ 条关联边，则原本围绕 $v$ 的 $n-1$ 个三角形面（包含 $H$ 的外部面）合并为 $H-v$ 的唯一一个包含无穷远点的外部面 $f_{\mathrm{out}}$，其边界恰为圈 $C$；而 $H$ 中其余不与 $v$ 关联的面均完整保留为位于 $C$ 内部的三角形面。由此，$H-v$ 是一个将 $(n-1)$-边形 $C$ 用若干不相交内部对角线完全三角剖分而成的平图（即极大外平面图，且 $k:=n-1\ge 4$）。
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  % Left panel: H with v on outer face
+  \begin{scope}[shift={(-4.3,0)}]
+    \node[font=\small\sffamily\bfseries, color=NavyPrimary] at (0, 2.35) {三角剖分 $H$（$v$ 在外部面边界）};
+    % 6-gon vertices u1..u6
+    \coordinate (u1) at (90:1.35);
+    \coordinate (u2) at (30:1.35);
+    \coordinate (u3) at (-30:1.35);
+    \coordinate (u4) at (-90:1.35);
+    \coordinate (u5) at (-150:1.35);
+    \coordinate (u6) at (150:1.35);
+    \coordinate (v)  at (0, -2.25);
+
+    % Outer curved edges from v to all u_i
+    \draw[gedge, color=MutedGray!85!black] (v) to[out=162, in=-120, looseness=1.0] (u5);
+    \draw[gedge, color=MutedGray!85!black] (v) .. controls (-1.75,-2.15) and (-2.05,-0.55) .. (u6);
+    \draw[gedge, color=MutedGray!85!black] (v) .. controls (-2.35,-2.25) and (-2.75,1.25) .. (u1);
+    \draw[gedge, color=MutedGray!85!black] (v) to[out=18, in=-60, looseness=1.0] (u3);
+    \draw[gedge, color=MutedGray!85!black] (v) .. controls (1.75,-2.15) and (2.05,-0.55) .. (u2);
+    \draw[gedge, color=MutedGray!85!black] (v) -- (u4);
+
+    % Polygon C and diagonals
+    \draw[gedge, very thick, color=NavyPrimary] (u1)--(u2)--(u3)--(u4)--(u5)--(u6)--cycle;
+    \draw[gedge, color=DefColor] (u2)--(u6);
+    \draw[gedge, color=DefColor] (u2)--(u5);
+    \draw[gedge, color=DefColor] (u3)--(u5);
+
+    % Vertices
+    \node[gnodered, minimum size=13pt] at (u1) {$x$};
+    \node[gnodefilled] at (u2) {};
+    \node[gnodefilled] at (u3) {};
+    \node[gnodered, minimum size=13pt] at (u4) {$y$};
+    \node[gnodefilled] at (u5) {};
+    \node[gnodefilled] at (u6) {};
+    \node[gnodeblue, minimum size=13pt] at (v) {$v$};
+  \end{scope}
+
+  % Arrow between panels
+  \draw[-{Stealth[length=6pt]}, very thick, color=NavyPrimary] (-0.95, 0) -- (0.35, 0)
+    node[midway, above, font=\footnotesize\sffamily, color=NavyPrimary] {删去 $v$};
+
+  % Right panel: H-v and weak dual tree T
+  \begin{scope}[shift={(3.5,0)}]
+    \node[font=\small\sffamily\bfseries, color=NavyPrimary] at (0, 2.35) {多边形三角剖分 $H-v$ 与弱对偶树 $T$};
+    \coordinate (p1) at (90:1.55);
+    \coordinate (p2) at (30:1.55);
+    \coordinate (p3) at (-30:1.55);
+    \coordinate (p4) at (-90:1.55);
+    \coordinate (p5) at (-150:1.55);
+    \coordinate (p6) at (150:1.55);
+
+    % Shade the two leaf triangles
+    \fill[ConjBg!85!white] (p1)--(p2)--(p6)--cycle;
+    \fill[ConjBg!85!white] (p3)--(p4)--(p5)--cycle;
+
+    % Polygon C and diagonals
+    \draw[gedge, very thick, color=NavyPrimary] (p1)--(p2)--(p3)--(p4)--(p5)--(p6)--cycle;
+    \draw[gedge, color=DefColor, thick] (p2)--(p6);
+    \draw[gedge, color=DefColor, thick] (p2)--(p5);
+    \draw[gedge, color=DefColor, thick] (p3)--(p5);
+
+    % Weak dual tree T centroids
+    \coordinate (t1) at ($(p1)!0.333!(p2)!0.5!(p6)$);
+    \coordinate (t2) at ($0.333*(p2)+0.333*(p5)+0.333*(p6)$);
+    \coordinate (t3) at ($0.333*(p2)+0.333*(p3)+0.333*(p5)$);
+    \coordinate (t4) at ($0.333*(p3)+0.333*(p4)+0.333*(p5)$);
+    % Better exact centroids:
+    \coordinate (c1) at (0, 1.03);
+    \coordinate (c2) at (-0.45, 0.26);
+    \coordinate (c3) at (0.45, -0.26);
+    \coordinate (c4) at (0, -1.03);
+
+    \draw[color=AuditColor, very thick, dashed] (c1)--(c2)--(c3)--(c4);
+    \node[circle, draw=AuditColor, fill=AuditColor, minimum size=5pt, inner sep=0pt, label={[color=AuditColor, font=\footnotesize\sffamily]right:叶}] at (c1) {};
+    \node[circle, draw=AuditColor, fill=white, thick, minimum size=5pt, inner sep=0pt] at (c2) {};
+    \node[circle, draw=AuditColor, fill=white, thick, minimum size=5pt, inner sep=0pt] at (c3) {};
+    \node[circle, draw=AuditColor, fill=AuditColor, minimum size=5pt, inner sep=0pt, label={[color=AuditColor, font=\footnotesize\sffamily]right:叶}] at (c4) {};
+
+    % Vertices of H-v
+    \node[gnodered, minimum size=13pt] at (p1) {$x$};
+    \node[gnodefilled] at (p2) {};
+    \node[gnodefilled] at (p3) {};
+    \node[gnodered, minimum size=13pt] at (p4) {$y$};
+    \node[gnodefilled] at (p5) {};
+    \node[gnodefilled] at (p6) {};
+
+    \node[font=\footnotesize\sffamily, color=SlateInk] at (0, -2.08) {$d_{H-v}(x)=d_{H-v}(y)=2,\; xy\notin E(H)$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+下面我们先计算 $H-v$ 的内部三角形面数 $f_{\mathrm{in}}$ 与内部对角线数。设 $H-v$ 共有 $m'$ 条边，由连通平图 $H-v$ 的 Euler 公式有
+\[
+  (n-1) - m' + (f_{\mathrm{in}} + 1) = 2 \implies m' = n + f_{\mathrm{in}} - 2.
+\]
+又外部面度为 $n-1$、每个内部面度为 $3$，由面握手引理得 $3f_{\mathrm{in}} + (n-1) = 2m'$。联立两式消去 $m'$，解得
+\[
+  f_{\mathrm{in}} = n - 3 \ge 2, \qquad m' - (n-1) = n - 4 = f_{\mathrm{in}} - 1.
+\]
+下面给出两种方法，证明 $H-v$ 中必存在两个不同的 $2$ 度顶点 $x,y$：
+
+\textbf{方法一（弱对偶树法）：}构造 $H-v$ 的\textbf{弱对偶图}（weak dual）$T$：以 $H-v$ 的 $n-3$ 个内部三角形面为顶点，两个面之间连边当且仅当它们共享一条内部对角线。
+\begin{itemize}
+  \item $T$ 连通：圈 $C$ 的内部为连通开区域（不包含任何顶点），任意两个内部三角形面内各取一点，均可用一条位于 $C$ 内部且横截穿过有限条对角线的曲线相连，所依次经过的面即构成 $T$ 中的一条游走。
+  \item $T$ 是树：由前述计数，$|V(T)|=f_{\mathrm{in}}=n-3\ge 2$，$|E(T)|=n-4=|V(T)|-1$（亦可直接看出每条对角线均将 $C$ 的内部一分为二，故 $T$ 的每条边均为割边，从而 $T$ 无圈）。因此 $T$ 是一棵至少有 $2$ 个顶点的树。
+\end{itemize}
+每棵至少 $2$ 阶的树至少有两个叶顶点。在 $T$ 中，每个叶顶点对应一个仅有一条边为对角线、其余两条边均落在外部边界圈 $C$ 上的内部三角形面 $\Delta$。设 $\Delta$ 在 $C$ 上的两条连续边交于顶点 $w\in V(C)$，则围绕 $w$ 的这两条 $C$ 边一侧是外部面 $f_{\mathrm{out}}$、另一侧直接是无内部边的三角形面 $\Delta$，故 $w$ 不可能关联任何内部对角线，即 $d_{H-v}(w)=2$。又每个 $2$ 度顶点仅关联唯一一个内部面，因此 $T$ 的两个不同叶顶点必然对应 $H-v$ 中两个不同的 $2$ 度顶点 $x,y$。
+
+\textbf{方法二（权转移法 / Discharging）：}为外部面 $f_{\mathrm{out}}$ 赋予初始权 $\operatorname{ch}(f_{\mathrm{out}})=n-1$，为每个内部三角形面 $f$ 赋予初始权 $\operatorname{ch}(f)=-1$。总权为
+\[
+  (n-1) - f_{\mathrm{in}} = (n-1) - (n-3) = 2.
+\]
+\textbf{权转移规则}：沿外部圈 $C$ 的每条边，将 $1$ 单位权从 $f_{\mathrm{out}}$ 转移给该边内侧所关联的唯一内部三角形面。转移后，外部面终权为 $\operatorname{ch}'(f_{\mathrm{out}})=0$；对每个内部面 $f$，记 $b(f)$ 为其落在 $C$ 上的边数，则其终权为 $\operatorname{ch}'(f)=b(f)-1$。因 $|V(C)|=n-1\ge 4$，没有任何内部三角形的三条边全部落在 $C$ 上，故对所有内部面均有 $b(f)\le 2$，即 $\operatorname{ch}'(f)\le 1$。由于总权守恒为 $2$，必至少存在两个不同的内部三角形面终权为 $1$（即 $b(f)=2$）。如方法一所述，这两个面各自两条 $C$ 边的公共顶点即为 $H-v$ 中两个不同的 $2$ 度顶点 $x,y$。
+
+\textbf{最后验证 $x,y$ 不相邻且在 $G$ 中度均 $\le 3$：}
+\begin{itemize}
+  \item \textbf{不相邻性（$xy\notin E(H)$）}：反设 $xy\in E(H-v)$。由于 $d_{H-v}(x)=2$，顶点 $x$ 在 $H-v$ 中的两条关联边恰为它在圈 $C$ 上的两条边，故 $xy$ 必为圈 $C$ 上的一条边。考察与边 $xy$ 关联的内部三角形面 $xyw$，其中 $w\in V(C)\setminus\{x,y\}$。则 $xw, yw\in E(H-v)$。由 $d_{H-v}(x)=2$ 知 $w$ 必是 $x$ 在 $C$ 上的另一邻点；由 $d_{H-v}(y)=2$ 知 $w$ 同时必是 $y$ 在 $C$ 上的另一邻点。从而圈 $C$ 仅由三个顶点 $x,y,w$ 组成，即 $n-1=|V(C)|=3\implies n=4$，与题设 $n\ge 5$ 矛盾！故 $xy\notin E(H)$。
+  \item \textbf{度上界}：恢复顶点 $v$ 后，有 $d_H(x)=d_{H-v}(x)+1=3$，$d_H(y)=d_{H-v}(y)+1=3$。由于 $G$ 是 $H$ 的支撑子图，立得 $xy\notin E(G)$，且
+  \[
+    d_G(x)\le d_H(x)=3, \qquad d_G(y)\le d_H(y)=3.
+  \]
+\end{itemize}
+证毕。
+\end{hwsolution}
+
+\begin{auditnote}
+\begin{enumerate}
+  \item \textbf{补全“$x,y$ 不相邻”的严格论证}：官方解答在找到 $H-v$ 中两个 $2$ 度顶点 $x,y$ 后直接断言“从而 $x,y$ 在 $H$ 中不相邻”，略去了证明。上述解答补齐了反证推理，精准揭示了条件 $n\ge 5$ 的用武之地。
+  \item \textbf{条件 $n\ge 5$ 不可削弱}：当 $n=4$ 时，完全图 $K_4$ 是简单平面图且 $\Delta(K_4)=3=n-1$，虽然所有顶点度均为 $3$，但任意两个顶点均相邻，不存在不相邻顶点对！
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 8, Exercise 4
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 C.4（Week 8, Exercise 4）：平面图的细分、子图与 Kuratowski 必要条件}{%
+  \kw{图细分（Subdivision）}\;\kw{平面图遗传性}\;\kw{Kuratowski 定理}\;\kw{$K_5$ 与 $K_{3,3}$}%
+}
+证明下列命题：
+\begin{enumerate}[label=(\alph*)]
+  \item 若 $G$ 是非平面图，则 $G$ 的每个细分（subdivision）都是非平面图；
+  \item 若 $G$ 是平面图，则 $G$ 不包含 $K_5$ 或 $K_{3,3}$ 的细分作为子图；
+  \item 若 $G$ 是平面图，则 $G$ 的每个子图都是平面图。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 采用反证法。设 $H$ 是 $G$ 的一个细分，且假设 $H$ 是平面图。取 $H$ 的一个平面嵌入 $\widetilde{H}$。按照细分的定义，$H$ 是通过将 $G$ 的每条边 $e\in E(G)$ 替换为一条以 $e$ 的端点为端点的内部不相交路 $P_e$（当 $e$ 是自环时，$P_e$ 为经过该端点的圈；且 $P_e$ 的所有内部顶点在 $H$ 中度均为 $2$）得到的。
+
+  在平面嵌入 $\widetilde{H}$ 中，对 $G$ 的每条边 $e$，将对应路 $P_e$ 上所有内部细分支点（$2$ 度点）的顶点标记擦除，使 $P_e$ 所对应的若干段首尾相接的 Jordan 弧合并为一条单一的 Jordan 弧（若 $e$ 为自环，则为单一简单闭曲线）。因为不同边对应的路 $P_e$ 在 $\widetilde{H}$ 中除端点外互不相交，合并后所得的各条边曲线仍然仅可能在公共端点（均属于 $V(G)$）处相交。由此得到 $G$ 的一个平面嵌入，说明 $G$ 是平面图，与题设矛盾。故 $G$ 的每个细分都是非平面图。
+
+  \item 先证明 (c)（无循环依赖）：若 $G$ 是平面图且 $H\subseteq G$ 是其任意子图，取 $G$ 的一个平面嵌入 $\widetilde{G}$，从中删去所有属于 $V(G)\setminus V(H)$ 的顶点以及所有属于 $E(G)\setminus E(H)$ 的开边弧。由于 $H$ 是子图，$E(H)$ 中每条边的端点都在 $V(H)$ 中而被保留，余下的边弧仍互不交叉，即构成 $H$ 的平面嵌入，故 $H$ 是平面图。
+
+  现在回到 (b)。反设平面图 $G$ 包含某个子图 $H$，使得 $H$ 是 $K_5$ 或 $K_{3,3}$ 的细分。一方面，由 (c) 知 $H$ 必是平面图。另一方面，$K_5$ 与 $K_{3,3}$ 均为非平面图（例如由习题 C.2(a)：$K_5$ 围长 $3$ 但 $e(K_5)=10>3(5-2)=9$；$K_{3,3}$ 围长 $4$ 但 $e(K_{3,3})=9>\frac{4(6-2)}{4-2}=8$），于是按 (a) 知 $K_5$ 与 $K_{3,3}$ 的任何细分均是非平面图，从而 $H$ 非平面，矛盾！故平面图 $G$ 不含 $K_5$ 或 $K_{3,3}$ 的细分。
+
+  \item 证明已在 (b) 开头给出：从 $G$ 的平面嵌入中直接删去 $V(G)\setminus V(H)$ 的顶点与 $E(G)\setminus E(H)$ 的开弧，即得任意子图 $H\subseteq G$ 的平面嵌入，因此 $H$ 是平面图。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+本题第 (a)--(c) 问正是著名的 \textbf{Kuratowski 定理}（“图是平面图当且仅当不含 $K_5$ 与 $K_{3,3}$ 的细分”）中“必要性”方向的完整证明链条；且上述拓扑删点与合并弧论证对含自环、平行边的一般重图同样严格成立。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 8, Exercise 5
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 C.5（Week 8, Exercise 5）：奇阶 Hamilton 平图的奇度面计数}{%
+  \kw{Hamilton 圈}\;\kw{Jordan 曲线定理}\;\kw{面度奇偶性}\;\kw{内外区域双计数}%
+}
+设 $G$ 是奇数阶平图。证明：若 $G$ 存在 Hamilton 圈，则 $G$ 恰有偶数个（且至少 $2$ 个）奇度面。
+\end{hwproblem}
+
+\begin{hwsolution}
+设 $n=|V(G)|$ 为奇数，$C$ 是平图 $G$ 的一个 Hamilton 圈（长度为 $n$）。在平图 $G$ 中，圈 $C$ 是一条平面上的简单闭曲线（Jordan 曲线）。由 \textbf{Jordan 曲线定理}，$\R^2\setminus C$ 被划分为两个互不相交的连通开区域：有界内部区域 $\operatorname{int}(C)$ 与无界外部区域 $\operatorname{ext}(C)$，二者的公共边界均为 $C$。
+
+因为 $C$ 是 Hamilton 圈，它经过 $G$ 的\textbf{全部顶点}（$V(C)=V(G)$），所以 $\operatorname{int}(C)$ 与 $\operatorname{ext}(C)$ 内部均不含 $G$ 的任何顶点。进而，由于 $G$ 是平图（边不交叉）：
+\begin{itemize}
+  \item $E(G)\setminus E(C)$ 中的每条边（无论是圈 $C$ 的弦、与 $C$ 边平行的重边，还是顶点处的自环），其内部开弧必完全落在 $\operatorname{int}(C)$ 或完全落在 $\operatorname{ext}(C)$ 中。分别记落入 $\operatorname{int}(C)$ 与 $\operatorname{ext}(C)$ 的非圈边数为 $m_{\mathrm{in}}$ 与 $m_{\mathrm{out}}$。
+  \item $G$ 的每个面 $f\in F(G)$ 是 $\R^2\setminus G\subseteq \R^2\setminus C$ 的连通分支，故必完全包含于 $\operatorname{int}(C)$ 或 $\operatorname{ext}(C)$ 之一。因此面集 $F(G)$ 划分为不相交并 $F(G)=F_{\mathrm{in}}\sqcup F_{\mathrm{out}}$，分别表示位于 $C$ 内部与外部的面之集。
+\end{itemize}
+
+现在分别对 $F_{\mathrm{in}}$ 与 $F_{\mathrm{out}}$ 中的面度求和：
+\begin{itemize}
+  \item 圈 $C$ 的每条边 $e\in E(C)$ 一侧紧邻 $F_{\mathrm{in}}$ 中的某个面、另一侧紧邻 $F_{\mathrm{out}}$ 中的某个面，因此对 $\sum_{f\in F_{\mathrm{in}}} d_G(f)$ 与 $\sum_{f\in F_{\mathrm{out}}} d_G(f)$ 各贡献恰好 $1$；
+  \item 每条位于 $\operatorname{int}(C)$ 内的边 $e\in E_{\mathrm{in}}$ 的两侧均属于 $F_{\mathrm{in}}$ 中的面（无论两侧是同一面还是不同面），因此对 $\sum_{f\in F_{\mathrm{in}}} d_G(f)$ 贡献 $2$，对 $\sum_{f\in F_{\mathrm{out}}} d_G(f)$ 贡献 $0$；
+  \item 对称地，每条位于 $\operatorname{ext}(C)$ 内的边 $e\in E_{\mathrm{out}}$ 对 $\sum_{f\in F_{\mathrm{out}}} d_G(f)$ 贡献 $2$，对 $\sum_{f\in F_{\mathrm{in}}} d_G(f)$ 贡献 $0$。
+\end{itemize}
+由此得到两个精确恒等式：
+\[
+  \sum_{f\in F_{\mathrm{in}}} d_G(f) = |E(C)| + 2m_{\mathrm{in}} = n + 2m_{\mathrm{in}}, \qquad
+  \sum_{f\in F_{\mathrm{out}}} d_G(f) = |E(C)| + 2m_{\mathrm{out}} = n + 2m_{\mathrm{out}}.
+\]
+因为 $n$ 是奇数，所以 $n+2m_{\mathrm{in}}$ 与 $n+2m_{\mathrm{out}}$ 均为\textbf{奇数}。记 $k_{\mathrm{in}}$ 与 $k_{\mathrm{out}}$ 分别为 $F_{\mathrm{in}}$ 与 $F_{\mathrm{out}}$ 中奇度面的个数，则 $k_{\mathrm{in}}$ 与 $k_{\mathrm{out}}$ 必同为奇数，特别地 $k_{\mathrm{in}}\ge 1$ 且 $k_{\mathrm{out}}\ge 1$。
+
+由于 $F(G)=F_{\mathrm{in}}\sqcup F_{\mathrm{out}}$，$G$ 中奇度面的总数为 $k_{\mathrm{in}}+k_{\mathrm{out}}$，它是两个正奇数之和，因此必为\textbf{偶数且至少为 $2$}。
+\end{hwsolution}
+
+\begin{auditnote}
+单纯由全局面握手引理 $\sum_{f\in F(G)} d_G(f)=2|E(G)|$ 只能推出任何平图的奇度面个数必为偶数（允许为 $0$，例如偶圈 $C_{2k}$ 或所有二部平图均无奇度面）。本题的精髓在于借助\textbf{奇阶 Hamilton 圈的 Jordan 曲线分离}，把全局偶数分解为内部与外部两个正奇数之和，从而排除了 $0$ 个奇度面的可能（顺带一提：若一个平面图的所有面度均为偶数，则它是二部图，从而不可能有奇数阶的 Hamilton 圈——本题可视为该事实的局部定量强化）。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 8, Exercise 6
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 C.6（Week 8, Exercise 6）：外平面图的 Kuratowski 型禁用细分刻画}{%
+  \kw{外平面图（Outerplanar Graph）}\;\kw{Kuratowski 定理}\;\kw{辅助顶点联图 $G\vee K_1$}\;\kw{$K_4$ 与 $K_{2,3}$ 细分}%
+}
+若图 $G$ 存在一个平面画法，使得 $G$ 的所有顶点均位于外部面的边界上，则称 $G$ 为\textbf{外平面图}（outerplanar graph）。证明：图 $G$ 是外平面图，当且仅当 $G$ 不包含 $K_4$ 或 $K_{2,3}$ 的细分作为子图。
+\end{hwproblem}
+
+\begin{hwsolution}
+构造辅助图 $H = G \vee K_1$：向图 $G$ 中加入一个新顶点 $v^*$，并将 $v^*$ 与 $V(G)$ 中的每一个顶点各连一条单边。
+
+\textbf{第一步：建立等价桥梁——$G$ 是外平面图 $\iff$ $H$ 是平面图。}
+\begin{itemize}
+  \item \textbf{（$\Rightarrow$）}设 $G$ 是外平面图，取其一个外平面嵌入，使得全部顶点 $u\in V(G)$ 均落在外部面 $f_0$ 的边界 $\partial f_0$ 上。在无界连通开区域 $f_0$ 中任取一点放置新顶点 $v^*$。由于每个 $u\in V(G)$ 均位于 $\partial f_0$ 上（可从 $f_0$ 内部到达），我们可依次在 $f_0$ 内部从 $v^*$ 向各顶点 $u_1,\dots,u_n$ 引出两两内部不相交的 Jordan 弧作为新边 $v^* u_i$（每画完前 $r$ 条弧后，由于所有已画弧仅交于 $v^*$，$f_0$ 减去前 $r$ 条弧所得任一连通分支的边界都包含 $v^*$，故总可在不含先前弧的分支内将 $v^*$ 连至下一个边界顶点 $u_{r+1}$）。由此即得 $H$ 的一个平面嵌入，故 $H$ 是平面图。
+  \item \textbf{（$\Leftarrow$）}设 $H$ 是平面图，取 $H$ 的一个平面嵌入 $\widetilde{H}$。在 $\widetilde{H}$ 中删去顶点 $v^*$ 及与其关联的全部开边弧，得到 $G$ 的一个平面嵌入 $\widetilde{G}$。考虑 $\widetilde{H}$ 中由 $v^*$ 与其全部关联开边弧构成的开星形集合
+  \[
+    U = \{v^*\} \cup \bigcup_{u\in V(G)} \operatorname{int}(v^* u).
+  \]
+  显然 $U$ 是 $\R^2\setminus \widetilde{G}$ 中的一个\textbf{连通子集}，因此 $U$ 必完全包含于 $\widetilde{G}$ 的\textbf{唯一一个面} $f^*$ 内！因为对每个 $u\in V(G)$，边弧 $v^* u$ 都在 $f^*$ 内趋近于 $u$，所以所有顶点 $u\in V(G)$ 均位于该面 $f^*$ 的边界 $\partial f^*$ 上。最后通过球极投影选取 $f^*$ 内部一点作为无穷远点，即得 $G$ 的一个将 $f^*$ 作为外部面的外平面嵌入。故 $G$ 是外平面图。
+\end{itemize}
+
+\textbf{第二步：证明必要性（外平面 $\implies$ 不含 $K_4$ 或 $K_{2,3}$ 的细分）。}
+设 $G$ 是外平面图，则由第一步知 $H=G\vee K_1$ 是平面图。
+\begin{itemize}
+  \item 若 $G$ 含一个 $K_4$ 的细分 $S$（记其 $4$ 个分枝点为 $x_1,x_2,x_3,x_4\in V(G)$），则在 $H$ 中将顶点 $v^*$ 及 $4$ 条边 $v^*x_1,v^*x_2,v^*x_3,v^*x_4$ 并入 $S$，所得子图是以 $\{x_1,x_2,x_3,x_4,v^*\}$ 为分枝点的 $K_5$ 细分。由习题 C.4(b) 知 $H$ 非平面，矛盾！
+  \item 若 $G$ 含一个 $K_{2,3}$ 的细分 $S$（记其分枝点二部划分为 $\{a_1,a_2\}$ 与 $\{b_1,b_2,b_3\}$），则在 $H$ 中将顶点 $v^*$ 及 $3$ 条边 $v^*b_1,v^*b_2,v^*b_3$ 并入 $S$，所得子图是以 $\{a_1,a_2,v^*\}$ 与 $\{b_1,b_2,b_3\}$ 为分枝点二部划分的 $K_{3,3}$ 细分。由习题 C.4(b) 知 $H$ 非平面，矛盾！
+\end{itemize}
+故外平面图 $G$ 不包含 $K_4$ 或 $K_{2,3}$ 的细分。
+
+\textbf{第三步：证明充分性（非外平面 $\implies$ 含 $K_4$ 或 $K_{2,3}$ 的细分）。}
+反设 $G$ 不是外平面图。由第一步知 $H=G\vee K_1$ 是非平面图。根据 \textbf{Kuratowski 定理}，$H$ 包含一个子图 $S$，使得 $S$ 是 $K_5$ 或 $K_{3,3}$ 的细分。称 $S$ 中对应原图 $K_5$（度为 $4$）或 $K_{3,3}$（度为 $3$）顶点的点为\textbf{分枝点}（branch vertices），对应原图各边的两两内部不相交路为\textbf{分枝路}（branch paths）。
+
+按辅助顶点 $v^*$ 在 $S$ 中的位置，我们统一选取一个要删除的分枝点 $w$：
+\begin{enumerate}[label=\textbf{情形 \arabic*.}]
+  \item \textbf{$v^*\notin V(S)$}：任选 $S$ 的一个分枝点作为 $w$；
+  \item \textbf{$v^*$ 是 $S$ 的一个分枝点}：取 $w=v^*$；
+  \item \textbf{$v^*$ 是 $S$ 中某条分枝路 $P$ 的内部（细分）顶点}：因为不同分枝路除端点外互不相交，所以 $v^*$ 仅出现在唯一一条分枝路 $P$ 上；任选路 $P$ 的一个端点（它是分枝点）作为 $w$。
+\end{enumerate}
+
+现从 $S$ 中删去分枝点 $w$ 以及所有与 $w$ 关联的分枝路的边和内部顶点（保留这些分枝路的另一端点），将余下的子图记为 $S'$。
+\begin{itemize}
+  \item 在上述全部三种情形下，顶点 $v^*$ 均不在 $S'$ 中（情形 1 本就 $v^*\notin V(S)$；情形 2 删去了 $w=v^*$；情形 3 删去了含 $v^*$ 的分枝路 $P$ 的全部内部顶点），因此 $S'\subseteq H - v^* = G$。
+  \item 若 $S$ 是 $K_5$ 的细分，则 $S'$ 保留了其余 $4$ 个分枝点及它们之间全部 $\binom{4}{2}=6$ 条内部不相交的分枝路，故 $S'$ 是 $K_5-w\cong K_4$ 的细分。
+  \item 若 $S$ 是 $K_{3,3}$ 的细分，则 $S'$ 保留了其余 $5$ 个分枝点（划分大小变为 $2$ 与 $3$）及它们之间全部 $2\times 3=6$ 条内部不相交的分枝路，故 $S'$ 是 $K_{3,3}-w\cong K_{2,3}$ 的细分。
+\end{itemize}
+无论何种情形，$G$ 均包含 $K_4$ 或 $K_{2,3}$ 的细分作为子图。由逆否命题，充分性得证。
+\end{hwsolution}
+
+\begin{auditnote}
+上述证明的两处亮点值得特别留意：
+\begin{enumerate}
+  \item \textbf{开星形连通性}：在第一步（$\Leftarrow$）中，即使 $G$ 不连通，辅助点 $v^*$ 的开星形 $U=\{v^*\}\cup\bigcup_{u}\operatorname{int}(v^*u)$ 依然是 $\R^2\setminus\widetilde{G}$ 中的连通集合，因此自动落入 $\widetilde{G}$ 的\textbf{单一面} $f^*$ 中，无需对连通性作任何额外假设。
+  \item \textbf{必要性的直接归约}：相较于先单独验证 $K_4, K_{2,3}$ 非外平面再说明细分与子图保持外平面性，直接利用 $K_4\vee K_1=K_5$ 与 $K_{2,3}\vee K_1\supseteq K_{3,3}$ 归约到 $H$ 的非平面性更加简洁对称，且与充分性完全对偶（充分性正是 $K_5-w\cong K_4$ 与 $K_{3,3}-w\cong K_{2,3}$）。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 8, Exercise 7
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 C.7（Week 8, Exercise 7）：几何对偶 $G^*$ 的连通平面性与二次对偶 $G^{**}$}{%
+  \kw{几何对偶（Geometric Dual）}\;\kw{连通平面图}\;\kw{Euler 公式}\;\kw{二次对偶 $G^{**}\cong G$}%
+}
+设 $G$ 是一个平图，$G^*$ 是 $G$ 的几何对偶图。证明与构造：
+\begin{enumerate}[label=(\alph*)]
+  \item 证明 $G^*$ 是一个连通平图；
+  \item 举出反例说明 $G$ 未必是 $G^*$ 的几何对偶（即未必有 $G^{**}\cong G$）；
+  \item 证明：若 $G$ 是连通平图，则 $G^{**}\cong G$。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{平面嵌入（平图性）}：在 $G$ 的每个面 $f\in F(G)$ 内部任选一点作为对偶顶点 $f^*$。对 $G$ 的每条边 $e\in E(G)$，在其内部开弧上选定一个穿越点 $p_e$：
+  \begin{itemize}
+    \item 若 $e$ 分隔两个不同面 $f_1,f_2$，则在 $f_1$ 内连接 $f_1^*$ 与 $p_e$，在 $f_2$ 内连接 $p_e$ 与 $f_2^*$，拼成对偶边 $e^*$，它仅在 $p_e$ 处横截穿过 $e$ 一次而不碰 $G$ 的其他顶点和边；
+    \item 若 $e$ 两侧为同一面 $f$（即 $e$ 是割边），则在 $f$ 内从 $f^*$ 引出两条内部不相交弧，分别从 $e$ 的两侧趋近 $p_e$，拼成 $f^*$ 处的对偶自环 $e^*$，同样仅在 $p_e$ 处横截穿过 $e$ 一次。
+  \end{itemize}
+  在每个面 $f$ 内部，从 $f^*$ 出发到达边界各穿越点（割边两侧分计）的有限条半弧可以选为两两仅交于 $f^*$ 的无交叉弧（与习题 C.6 第一步同理）。因此不同对偶边仅可能在公共端点处相交，所得画法即为平图 $G^*$。
+
+  \textbf{连通性}：任取 $G^*$ 的两个顶点 $f_1^*, f_2^*$。因为 $V(G)$ 是平面上的有限点集，$\R^2\setminus V(G)$ 是道路连通的，从而可在平面上取一条连接 $f_1^*$ 与 $f_2^*$ 的分段光滑（或折线）曲线 $\gamma$，使其完全避开 $V(G)$，且仅在有限个内部点处横截穿过 $G$ 的边，依次记为 $e_1,e_2,\dots,e_k$。沿 $\gamma$ 从 $f_1^*$ 行至 $f_2^*$ 所依次经过的面记为 $f_1=g_0, g_1, \dots, g_k=f_2$，其中对每个 $1\le i\le k$，边 $e_i$ 位于面 $g_{i-1}$ 与 $g_i$ 之间（或两侧均为 $g_{i-1}=g_i$），因而对偶边 $e_i^*$ 恰好连接 $g_{i-1}^*$ 与 $g_i^*$。于是序列 $g_0^* e_1^* g_1^* \cdots e_k^* g_k^*$ 是 $G^*$ 中一条从 $f_1^*$ 到 $f_2^*$ 的游走。故 $G^*$ 连通。
+
+  \item 由第 (a) 问，$G^{**}=(G^*)^*$ \textbf{必为连通平图}，因此任何\textbf{非连通}平图 $G$ 都不可能与 $G^{**}$ 同构（也就不可能是 $G^*$ 的几何对偶）。
+  \begin{itemize}
+    \item \textbf{极简反例}：取 $G=2K_1$（两个孤立顶点，无边）。$G$ 仅有 $1$ 个外部面，故 $G^*\cong K_1$，进而 $G^{**}\cong K_1 \not\cong 2K_1 = G$。
+    \item \textbf{含边几何反例（$G=2K_2$）}：取 $G$ 为两条不相交的边 $e_1=u_1 v_1$ 与 $e_2=u_2 v_2$（共 $4$ 点、$2$ 边、$1$ 个面 $f_0$）。因为 $e_1,e_2$ 均为割边，其对偶 $G^*$ 仅有 $1$ 个顶点 $f_0^*$ 与两个互不嵌套的自环 $e_1^*,e_2^*$，共将平面分为 $3$ 个面：自环 $e_1^*$ 内部面 $F_1$（含 $u_1$）、自环 $e_2^*$ 内部面 $F_2$（含 $u_2$），以及外部面 $F_{\mathrm{out}}$（同时包含不同连通分支的两个顶点 $v_1$ 与 $v_2$！）。再取对偶时，$v_1$ 与 $v_2$ 被合并为同一顶点 $F_{\mathrm{out}}^*$，得到 $G^{**}\cong P_3$（$3$ 阶连通路），显然 $G^{**}\not\cong G$。
+  \end{itemize}
+
+  \begin{center}
+  \begin{tikzpicture}[scale=0.92]
+    % Panel 1: G = 2K2
+    \begin{scope}[shift={(-4.8,0)}]
+      \node[font=\small\sffamily\bfseries, color=NavyPrimary] at (0, 1.85) {原非连通平图 $G=2K_2$};
+      \node[gnodeblue, minimum size=14pt] (u1) at (-1.15, 0.55) {$u_1$};
+      \node[gnodeblue, minimum size=14pt] (v1) at (-0.45, -0.55) {$v_1$};
+      \node[gnodeblue, minimum size=14pt] (u2) at (1.15, 0.55) {$u_2$};
+      \node[gnodeblue, minimum size=14pt] (v2) at (0.45, -0.55) {$v_2$};
+      \draw[gedge, very thick] (u1) -- node[left, font=\footnotesize\sffamily] {$e_1$} (v1);
+      \draw[gedge, very thick] (u2) -- node[right, font=\footnotesize\sffamily] {$e_2$} (v2);
+      \node[font=\footnotesize\sffamily, color=MutedGray] at (0, -1.45) {4 点，2 边，1 个面 $f_0$};
+    \end{scope}
+
+    % Arrow 1
+    \draw[-{Stealth[length=6pt]}, thick, color=NavyPrimary] (-2.95, 0.1) -- (-2.25, 0.1)
+      node[midway, above, font=\footnotesize\sffamily] {对偶};
+
+    % Panel 2: G overlaid with G*
+    \begin{scope}[shift={(0,0)}]
+      \node[font=\small\sffamily\bfseries, color=NavyPrimary] at (0, 1.85) {几何对偶 $G^*$（叠画于 $G$ 上）};
+      % Primal G (faded)
+      \node[gnodeblue, minimum size=13pt, opacity=0.75] (pu1) at (-1.10, 0.72) {$u_1$};
+      \node[gnodeblue, minimum size=13pt, opacity=0.75] (pv1) at (-0.48, -0.58) {$v_1$};
+      \node[gnodeblue, minimum size=13pt, opacity=0.75] (pu2) at (1.10, 0.72) {$u_2$};
+      \node[gnodeblue, minimum size=13pt, opacity=0.75] (pv2) at (0.48, -0.58) {$v_2$};
+      \draw[gedge, opacity=0.45, dashed] (pu1) -- (pv1);
+      \draw[gedge, opacity=0.45, dashed] (pu2) -- (pv2);
+
+      % Dual vertex f0* and two loops enclosing u1 and u2
+      \node[gnodered, minimum size=14pt] (f0) at (0, 0.55) {$f_0^*$};
+      \draw[ghighlight] (f0) .. controls (-0.65, 1.65) and (-2.05, 1.45) .. (-1.92, 0.55)
+        .. controls (-1.80, -0.25) and (-0.65, -0.20) .. (f0);
+      \draw[ghighlight] (f0) .. controls (0.65, 1.65) and (2.05, 1.45) .. (1.92, 0.55)
+        .. controls (1.80, -0.25) and (0.65, -0.20) .. (f0);
+
+      \node[font=\footnotesize\sffamily, color=ConjColor] at (-1.75, 1.38) {$e_1^*$};
+      \node[font=\footnotesize\sffamily, color=ConjColor] at (1.75, 1.38) {$e_2^*$};
+      \node[font=\scriptsize\sffamily, color=DefColor] at (-1.45, 0.22) {$F_1$};
+      \node[font=\scriptsize\sffamily, color=DefColor] at (1.45, 0.22) {$F_2$};
+      \node[font=\scriptsize\sffamily, color=DefColor] at (0, -1.02) {$F_{\mathrm{out}}$（同含 $v_1,v_2$）};
+      \node[font=\footnotesize\sffamily, color=MutedGray] at (0, -1.45) {1 点，2 自环，3 个面};
+    \end{scope}
+
+    % Arrow 2
+    \draw[-{Stealth[length=6pt]}, thick, color=NavyPrimary] (2.25, 0.1) -- (2.95, 0.1)
+      node[midway, above, font=\footnotesize\sffamily] {再对偶};
+
+    % Panel 3: G** = P3
+    \begin{scope}[shift={(4.8,0)}]
+      \node[font=\small\sffamily\bfseries, color=NavyPrimary] at (0, 1.85) {二次对偶 $G^{**}\cong P_3$};
+      \node[gnodeteal, minimum size=15pt] (F1) at (-1.25, 0.45) {$F_1^*$};
+      \node[gnodeteal, minimum size=15pt] (Fo) at (0, -0.55) {$F_{\mathrm{out}}^*$};
+      \node[gnodeteal, minimum size=15pt] (F2) at (1.25, 0.45) {$F_2^*$};
+      \draw[gedge, very thick, color=DefColor] (F1) -- node[below left, font=\footnotesize\sffamily] {$e_1^{**}$} (Fo);
+      \draw[gedge, very thick, color=DefColor] (F2) -- node[below right, font=\footnotesize\sffamily] {$e_2^{**}$} (Fo);
+      \node[font=\footnotesize\sffamily, color=MutedGray] at (0, -1.45) {3 点，2 边，连通（$G^{**}\not\cong G$）};
+    \end{scope}
+  \end{tikzpicture}
+  \end{center}
+
+  \item 设 $G$ 是连通平图，记 $n=|V(G)|$，$m=|E(G)|$，$f=|F(G)|$。若 $m=0$，则由连通性知 $G\cong K_1$，此时 $G^*\cong K_1$ 且 $G^{**}\cong K_1\cong G$，结论平凡成立。
+
+  下设 $m\ge 1$。因为 $G$ 是连通平图，由 Euler 公式得 $n-m+f=2$。由第 (a) 问，$G^*$ 是有 $f$ 个顶点、$m$ 条边的连通平图，再对 $G^*$ 应用 Euler 公式，得 $G^*$ 的面数为
+  \[
+    |F(G^*)| = m - f + 2 = n.
+  \]
+  \textbf{关键断言：$G^*$ 的每个面内都至少包含 $G$ 的一个顶点。}
+  \begin{quote}
+  \emph{证明：}任取 $G^*$ 的一个面 $F\in F(G^*)$。因为 $G^*$ 连通且 $e(G^*)=m\ge 1$，面 $F$ 的边界 $\partial F$ 上必至少含有一条对偶边 $e^*\in E(G^*)$。设 $e\in E(G)$ 是与 $e^*$ 对偶的原图边，则按对偶定义，$e$ 仅在唯一一点 $p_e$ 处横截穿过 $e^*$，且不再与 $G^*$ 的任何顶点或其他边相交。因 $e^*\subseteq\partial F$，必有 $e^*$ 的至少一侧落入面 $F$ 中。从交点 $p_e$ 出发沿边 $e$ 进入面 $F$ 的那一侧前进，由于这条半边不再触及 $G^*$，它必始终保持在连通开区域 $F$ 内直至抵达 $e$ 的一个端点 $v\in V(G)$；又 $V(G)\cap G^*=\emptyset$，故 $v\in F$（注意即使 $e$ 是自环，该推理同样有效）。
+  \end{quote}
+
+  因为 $G$ 的 $n$ 个顶点均落在 $\R^2\setminus G^*$ 中，所以每个顶点 $v\in V(G)$ 落在 $G^*$ 的唯一一个面内。结合 $|F(G^*)|=n$ 以及上述断言，由鸽巢原理可知：\textbf{$G^*$ 的每个面内恰包含 $G$ 的唯一一个顶点}！记包含顶点 $v\in V(G)$ 的唯一 $G^*$-面为 $F_v$，从而 $v\mapsto F_v$ 是 $V(G)$ 到 $F(G^*)$ 的双射。
+
+  构造 $G^{**}$ 时，直接选取每个面 $F_v$ 内部原有的原图顶点 $v$ 作为对偶顶点 $F_v^*$。对 $G$ 的任意一条边 $e\in E(G)$（设其两端点为 $u,w\in V(G)$，允许 $u=w$ 即自环情形），从交点 $p_e$ 沿 $e$ 的两半边分别离开 $e^*$ 的两侧并最终到达 $u$ 与 $w$，途中均不穿越 $G^*$，因此 $e^*$ 两侧所关联的 $G^*$-面恰好是 $F_u$ 与 $F_w$（当且仅当 $u=w$ 时，$e^*$ 是 $G^*$ 的割边且两侧均为 $F_u$）。由此，原图边 $e$ 的曲线恰好就是 $e^*$ 的对偶边 $e^{**}$，连接 $F_u^*=u$ 与 $F_w^*=w$。于是 $G$ 本身就是 $G^*$ 的一个几何对偶画法，特别地 $G^{**}\cong G$。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+第 (c) 问的“Euler 公式 + 鸽巢原理”证明极其优雅，且对含自环与平行边的连通平图完全适用：特别注意当原图边 $e$ 是自环时，$e\setminus\{p_e\}$ 将 $e^*$ 的两侧在 $\R^2\setminus G^*$ 中连通起来，迫使 $e^*$ 自动成为 $G^*$ 的割边，从而 $e^{**}$ 恢复为 $G^{**}$ 中的自环——这正是平面图对偶中“自环 $\leftrightarrow$ 割边”对偶律的几何本质。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 8, Exercise 8
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 C.8（Week 8, Exercise 8）：平图不存在两两共边的五个面}{%
+  \kw{几何对偶}\;\kw{$K_5$ 非平面性}\;\kw{地图相邻模型}\;\kw{子图平面性}%
+}
+证明：不存在这样的平图，它有五个面，其中任意两个面都共享至少一条公共边界边。
+\end{hwproblem}
+
+\begin{hwsolution}
+采用反证法。假设存在一个平图 $G$，它有五个两两不同的面 $f_1,f_2,f_3,f_4,f_5\in F(G)$，使得任意两个面 $f_i,f_j\;(1\le i<j\le 5)$ 均共享至少一条公共边界边 $e_{ij}\in E(G)$。
+
+构造 $G$ 的几何对偶图 $G^*$。由习题 C.7(a) 知，$G^*$ 是一个（连通）平图，因而是平面图。记 $f_1^*,f_2^*,f_3^*,f_4^*,f_5^*\in V(G^*)$ 为对应于这五个面的五个不同对偶顶点。
+
+对每一对下标 $1\le i<j\le 5$，因为 $f_i\ne f_j$ 且边 $e_{ij}$ 同时位于 $\partial f_i$ 与 $\partial f_j$ 上，而平图中每条边至多有两侧，故 $f_i$ 与 $f_j$ 必恰好是边 $e_{ij}$ 两侧所关联的两个面。于是对应的对偶边 $e_{ij}^*\in E(G^*)$ 连接顶点 $f_i^*$ 与 $f_j^*$（注意：若 $f_i$ 与 $f_j$ 共享多条公共边，只任取其中一条对应的对偶边 $e_{ij}^*$，且忽略 $G^*$ 中可能存在的自环与其余平行边）。
+
+令 $H$ 为 $G^*$ 中由顶点集 $\{f_1^*,f_2^*,f_3^*,f_4^*,f_5^*\}$ 与这 $\binom{5}{2}=10$ 条边 $\{e_{ij}^* : 1\le i<j\le 5\}$ 构成的子图，则 $H\cong K_5$。由于 $G^*$ 是平面图，由习题 C.4(c) 知其子图 $H\cong K_5$ 也必须是平面图，这与 $K_5$ 的非平面性矛盾！
+
+因此，不存在具有五个两两共享边界边的面的平图。
+\end{hwsolution}
+
+\begin{auditnote}
+条件中的“共享公共边界\textbf{边}”不可削弱为“共享公共边界\textbf{点}”：例如在平面上从同一中心顶点 $o$ 引出 $k$ 条射线并外接成轮图 $W_k$，围绕顶点 $o$ 的 $k$ 个扇形面两两共享顶点 $o$，这样的面可以有任意多个。这正是地图着色问题（如四色定理）中规定两个国家“相邻”必须共享一段公共边界线而非仅共享一点的原因。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 9, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 C.9（Week 9, Exercise 1）：凸多面体奇棱面数的奇偶性}{%
+  \kw{凸多面体}\;\kw{1-骨架平图}\;\kw{面握手引理}\;\kw{奇偶性}%
+}
+证明：不存在这样的凸多面体，它有奇数个面，且每个面均有奇数条棱（边）。
+\end{hwproblem}
+
+\begin{hwsolution}
+设 $P$ 是任意一个凸多面体，其顶点数、棱数、面数分别为 $n,m,f$。将凸多面体 $P$ 径向投影到外接球面上，再从某个面内部一点作球极投影至平面，即得 $P$ 的 $1$-骨架平图表示 $G$（由 Steinitz 定理，它是 $3$-连通简单平图，其顶点、边、面分别与 $P$ 的顶点、棱、多边形面一一对应）。
+
+在凸多面体 $P$ 中，每一条棱恰为两个相邻多边形面的交线（等价地，平图 $G$ 无割边），因此每条棱在所有面的棱数总和中恰好被计数 $2$ 次。设 $F(P)$ 为 $P$ 的面集，对每个面 $s\in F(P)$ 记 $d(s)$ 为其棱数（即面度），由面握手引理得
+\[
+  \sum_{s\in F(P)} d(s) = 2m.
+\]
+反设 $P$ 有奇数个面（即 $|F(P)|=f$ 为奇数），且每个面均有奇数条棱（即对所有 $s\in F(P)$ 有 $d(s)\equiv 1\pmod{2}$）。对上式两边模 $2$ 取同余，左端为奇数个奇数之和，故
+\[
+  \sum_{s\in F(P)} d(s) \equiv |F(P)| \equiv 1 \pmod{2},
+\]
+而右端 $2m\equiv 0\pmod{2}$，矛盾！
+
+故不存在有奇数个面且每个面均有奇数条棱的凸多面体。
+\end{hwsolution}
+
+\begin{auditnote}
+更一般地，由同余式 $\sum_{s\in F(P)} d(s)=2m\equiv 0\pmod{2}$ 立得：\textbf{任何凸多面体（乃至任何平图）中，棱数为奇数的面之个数必为偶数}。对偶地，由顶点握手引理 $\sum_{v\in V(P)} d(v)=2m$，亦不存在有奇数个顶点且每个顶点均引出奇数条棱的凸多面体。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 9, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 C.10（Week 9, Exercise 2）：凸多面体必含三角形面或三面角顶点}{%
+  \kw{凸多面体}\;\kw{Euler 多面体公式}\;\kw{三面角}\;\kw{点面双计数}%
+}
+证明：每个凸多面体至少有一个三角形面，或者至少有一个顶点是三面角（trihedral angle，即度为 $3$ 的顶点）。
+\end{hwproblem}
+
+\begin{hwsolution}
+设 $P$ 是任意凸多面体，记其 $1$-骨架平图为 $G$，顶点数、棱数、面数分别为 $n,m,f$。在凸多面体中：
+\begin{itemize}
+  \item 每个面都是凸多边形，故至少有 $3$ 条棱，即对任意面 $s\in F(G)$ 有 $d(s)\ge 3$（等号成立当且仅当 $s$ 是三角形面）；
+  \item 每个顶点都是凸多面角，至少由 $3$ 个面（与 $3$ 条棱）汇交而成，即对任意顶点 $v\in V(G)$ 有 $d(v)\ge 3$（等号成立当且仅当 $v$ 是三面角）。
+\end{itemize}
+此外，凸多面体的 $1$-骨架 $G$ 是连通平图，满足 Euler 多面体公式
+\[
+  n - m + f = 2.
+\]
+
+采用反证法。假设 $P$ 既没有三角形面，也没有三面角顶点。则每个面至少有 $4$ 条棱（$d(s)\ge 4$），每个顶点至少关联 $4$ 条棱（$d(v)\ge 4$）。分别应用顶点握手引理与面握手引理：
+\[
+  2m = \sum_{v\in V(G)} d(v) \ge 4n \implies n \le \frac{m}{2},
+\]
+\[
+  2m = \sum_{s\in F(G)} d(s) \ge 4f \implies f \le \frac{m}{2}.
+\]
+将两式相加得 $n+f\le m$，即
+\[
+  n - m + f \le 0,
+\]
+这与 Euler 公式 $n-m+f=2$ 矛盾！
+
+因此，每个凸多面体至少含有一个三角形面或一个三面角顶点。
+\end{hwsolution}
+
+\begin{auditnote}
+借助与习题 C.1(a) 相同的线性组合技巧，上述结论可大幅定量强化：记 $n_i\;(i\ge 3)$ 为度为 $i$ 的顶点数，$f_j\;(j\ge 3)$ 为 $j$-边形面数。利用 $4n-4m+4f=8$ 以及 $2m=\sum_{i\ge 3} i n_i=\sum_{j\ge 3} j f_j$，得
+\[
+  \sum_{i\ge 3} (4-i)n_i + \sum_{j\ge 3} (4-j)f_j = 4(n - m + f) = 8,
+\]
+整理即得著名的\textbf{多面体三度点-三角面恒等式}：
+\[
+  n_3 + f_3 = 8 + \sum_{i\ge 5} (i-4)n_i + \sum_{j\ge 5} (j-4)f_j \ge 8.
+\]
+由此不仅知道 $n_3+f_3\ge 1$，而且知道\textbf{任何凸多面体的三面角顶点数与三角形面数之和至少为 $8$}！例如正四面体（$4+4=8$）、正方体（$8+0=8$）、正八面体（$0+8=8$）、截半立方体（$0+8=8$）与菱形十二面体（$8+0=8$）均恰取等号 $8$，足见下界 $8$ 是紧的。
+\end{auditnote}

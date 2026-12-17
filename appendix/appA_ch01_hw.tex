@@ -1,0 +1,844 @@
+% ============================================================================
+% Appendix A: Chapter 1 Homework Solutions (Weeks 2, 3, 4 & 5)
+% ============================================================================
+\chapter{第 1 章习题讲义：图的基本概念与经典问题}\label{app:ch01}
+
+\begin{chaptersummary}[本附录涵盖范围]
+本附录对应正文\textbf{第 1 章（图的基本概念与经典问题）}，完整收录 2026 秋季学期 \textbf{Week 2}（习题 1--4 与选做开放研究问题 1--3）、\textbf{Week 3}（习题 1--3）以及 \textbf{Week 4 \& Week 5}（习题 1--5）共 \textbf{12 道课后习题}与 \textbf{3 道延伸开放研究问题}。所有解答均在综合核对官方参考解答与提交解答的基础上进行了逐行数学审校，补全了若干隐含假设、边界情形与关键逻辑步骤，并配以 TikZ 图示辅助理解。
+\end{chaptersummary}
+
+% ============================================================================
+\section{第 2 周习题（Week 2）}
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Week 2, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.1（Week 2, Exercise 1）：Ramsey 数 $R(3,4)=9$ 的精确值}{%
+  \kw{Ramsey 数}\;\kw{Wagner 图}\;\kw{握手引理}\;\kw{极值构造}%
+}
+证明：$R(3,4)=9$。
+\end{hwproblem}
+
+\begin{hwsolution}
+证明分为下界 $R(3,4)\ge 9$ 与上界 $R(3,4)\le 9$ 两部分。
+
+\medskip
+\noindent\textbf{第一步：证明下界 $R(3,4)\ge 9$。}
+
+构造 8 阶 3-正则简单图 $G$——即著名的 \textbf{Wagner 图}（又称 M\"obius 梯图 $M_8$ 或循环图 $C_8(1,4)$）：取顶点集 $V(G)=\{v_0,v_1,\dots,v_7\}$（下标均模 $8$），边集由一个 8-圈的边 $\{v_i v_{i+1} : 0\le i\le 7\}$ 以及 4 条主对角线 $\{v_i v_{i+4} : 0\le i\le 3\}$ 组成（见图~\ref{fig:appA_wagner}）。
+
+\begin{center}
+\begin{tikzpicture}[scale=1.05]
+  \def\R{2.0}
+  \foreach \k in {0,...,7} {
+    \pgfmathsetmacro{\ang}{112.5 - 45*\k}
+    \node[gnodeblue] (v\k) at (\ang:\R) {$v_{\k}$};
+  }
+  % Outer 8-cycle
+  \foreach \k in {0,...,7} {
+    \pgfmathtruncatemacro{\kn}{mod(\k+1,8)}
+    \draw[gedge] (v\k) -- (v\kn);
+  }
+  % Four main diagonals
+  \foreach \k in {0,...,3} {
+    \pgfmathtruncatemacro{\ko}{\k+4}
+    \draw[draw=ThmColor, thick] (v\k) -- (v\ko);
+  }
+\end{tikzpicture}
+\captionof{figure}{8 阶 Wagner 图 $M_8=C_8(1,4)$（黑色边构成外圈 $C_8$，蓝色边为 4 条主对角线），满足 $\omega(M_8)=2$ 且 $\alpha(M_8)=3$，给出 $R(3,4)\ge 9$ 的下界构造。}\label{fig:appA_wagner}
+\end{center}
+
+我们验证 $G$ 既不含 $K_3$（三角形），也不含 4 元独立集：
+\begin{itemize}
+  \item \textbf{无三角形（$\omega(G)\le 2$）}：由旋转对称性，$G$ 是点传递的，只需检查顶点 $v_0$ 不在任何三角形中。$v_0$ 的邻域为 $N_G(v_0)=\{v_1,v_4,v_7\}$。三对顶点下标在 $\Z_8$ 中的差分别为 $\pm 3, \pm 2, \pm 3$，均不属于连接集 $\{\pm 1, 4\}$，因此 $N_G(v_0)$ 是独立集。故 $G$ 中不含 $K_3$。
+  \item \textbf{无 4 元独立集（$\alpha(G)\le 3$）}：反设 $I\subseteq V(G)$ 是 4 元独立集。由于外圈 $C_8$ 是 $G$ 的支撑子图，$I$ 在 $C_8$ 中亦必为 4 元独立集。然而 $C_8$ 仅有两个 4 元独立集，即隔点取出的 $\{v_0,v_2,v_4,v_6\}$ 与 $\{v_1,v_3,v_5,v_7\}$；但在 $G$ 中，$v_0 v_4, v_2 v_6\in E(G)$ 且 $v_1 v_5, v_3 v_7\in E(G)$，二者在 $G$ 中都不是独立集，矛盾！故 $\alpha(G)\le 3$。
+\end{itemize}
+由此存在 8 阶图既不含 $K_3$ 又不含 $\compl{K_4}$，所以 $R(3,4)\ge 9$。
+
+\medskip
+\noindent\textbf{第二步：证明上界 $R(3,4)\le 9$。}
+
+设 $G$ 是任意 9 阶简单图，需证 $G$ 含 $K_3$ 或含 4 元独立集。首先简要回顾 $R(3,3)=6$ 的上界证明：对任意 6 阶图 $H$ 任取顶点 $u$，由于 $d_H(u)+|V(H)\setminus N_H[u]|=5$，由抽屉原理二者必有一者至少为 $3$。若 $d_H(u)\ge 3$，则 $N_H(u)$ 中若存在一条边 $xy$ 即得三角形 $\{u,x,y\}$，否则 $N_H(u)$ 本身含 3 元独立集；若 $|V(H)\setminus N_H[u]|\ge 3$，则该集合中若存在一对不相邻顶点 $x,y$ 即得 3 元独立集 $\{u,x,y\}$，否则该集合两两相邻从而含 $K_3$。故 $R(3,3)\le 6$（又 $C_5$ 不含 $K_3$ 与 $\compl{K_3}$，故 $R(3,3)=6$）。
+
+回到 9 阶图 $G$。由握手引理，
+\[
+  \sum_{x\in V(G)} d_G(x) = 2e(G)
+\]
+为偶数。因顶点数 $|V(G)|=9$ 为奇数，不可能所有顶点的度均为奇数（特别地，9 阶图不可能为 3-正则图）。于是 $G$ 中至少存在一个\textbf{偶度顶点} $v\in V(G)$。因为 $d_G(v)$ 为偶数，必有 $d_G(v)\ge 4$ 或 $d_G(v)\le 2$：
+\begin{itemize}
+  \item \textbf{情形 1：$d_G(v)\ge 4$。}考察导出子图 $G[N_G(v)]$，其阶数至少为 $4=R(2,4)$。若 $N_G(v)$ 中存在两个相邻顶点 $x,y$，则 $\{v,x,y\}$ 构成 $G$ 中的一个 $K_3$；否则 $N_G(v)$ 中任意两点均不相邻，从而 $N_G(v)$ 包含一个 4 元独立集。
+  \item \textbf{情形 2：$d_G(v)\le 2$。}令 $H=G-N_G[v]$（其中 $N_G[v]=N_G(v)\cup\{v\}$），则
+  \[
+    |V(H)| = 9 - \bigl(d_G(v)+1\bigr) \ge 9 - 3 = 6 = R(3,3).
+  \]
+  由 $R(3,3)=6$ 知，$H$ 要么含有一个 $K_3$（也是 $G$ 的 $K_3$），要么含有一个 3 元独立集 $I$；在后一情形下，由于 $v$ 与 $V(H)$ 中任何顶点均不相邻，$I\cup\{v\}$ 即为 $G$ 中的一个 4 元独立集。
+\end{itemize}
+两种情形均成立，故 $R(3,4)\le 9$。综合上下界得 $R(3,4)=9$。
+\end{hwsolution}
+
+\begin{auditnote}
+上述上界论证揭示了一个一般性加强不等式：对任意 $k,l\ge 2$，除经典递推 $R(k,l)\le R(k-1,l)+R(k,l-1)$ 外，若 $R(k-1,l)$ 与 $R(k,l-1)$ \textbf{均为偶数}，则严格不等式
+\[
+  R(k,l) \le R(k-1,l) + R(k,l-1) - 1
+\]
+成立（理由完全相同：在奇数阶图上不可能每个顶点的度都等于奇数 $R(k-1,l)-1$）。本题正是 $R(2,4)=4$ 与 $R(3,3)=6$ 均为偶数的典型应用：$R(3,4)\le 4+6-1=9$。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 2, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.2（Week 2, Exercise 2）：国际数学家会议共同语言问题（1978 USAMO）}{%
+  \kw{独立数}\;\kw{最大度}\;\kw{补图}\;\kw{Mantel 定理}\;\kw{握手引理}%
+}
+9 位数学家参加一次国际学术会议。已知其中任意 3 位数学家中，至少有 2 位会讲同一种语言。证明：如果每位数学家至多会讲 3 种语言，那么至少有 3 位数学家能够用同一种语言交流。（第 7 届美国数学奥林匹克，1978 年 5 月 2 日）
+\end{hwproblem}
+
+\begin{hwsolution}
+反设不存在 3 位数学家会讲同一种语言，即\textbf{每种语言至多被 2 位数学家掌握}。
+
+构造 9 阶简单图 $G$：以 9 位数学家为顶点，两个不同顶点相邻当且仅当对应的两位数学家至少会讲一种共同语言。先导出 $G$ 的两个关键参数界：
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{最大度上界 $\Delta(G)\le 3$}：任取顶点 $u\in V(G)$，其对应数学家至多会讲 3 种语言，而每种语言至多还被另外 1 位数学家掌握（即便两人共享多种语言也只会减少邻点数），故 $d_G(u)\le 3\times 1=3$，于是 $\Delta(G)\le 3$。
+  \item \textbf{独立数上界 $\alpha(G)\le 2$}：任意 3 位数学家中至少有 2 位会讲共同语言，等价于 $G$ 中任意 3 个顶点之间至少有一条边，即 $G$ 不含 3 元独立集，故 $\alpha(G)\le 2$。
+\end{enumerate}
+
+以下给出两种独立导出矛盾的证法：
+
+\medskip
+\noindent\textbf{证法一（极大独立集覆盖法，即 $\alpha(G)\ge \frac{|V(G)|}{\Delta(G)+1}$）。}
+
+任取 $G$ 的一个极大独立集 $S$，则 $|S|\le \alpha(G)\le 2$。由极大性，每个顶点 $x\in V(G)\setminus S$ 必在 $S$ 中至少有一个邻点，从而闭邻域覆盖整个顶点集：
+\[
+  V(G) = \bigcup_{v\in S} N_G[v].
+\]
+因为每个顶点满足 $|N_G[v]| = d_G(v)+1 \le \Delta(G)+1 \le 4$，于是
+\[
+  9 = |V(G)| \le \sum_{v\in S} |N_G[v]| \le 4|S| \le 4\times 2 = 8,
+\]
+矛盾！
+
+\medskip
+\noindent\textbf{证法二（补图与 Mantel 定理）。}
+
+由于 $\alpha(G)\le 2$，补图 $\compl{G}$ 中不含三角形 $K_3$。由 Mantel 定理得
+\[
+  e(\compl{G}) \le \floor{\frac{9^2}{4}} = 20.
+\]
+因此原图 $G$ 的边数满足
+\[
+  e(G) = \binom{9}{2} - e(\compl{G}) \ge 36 - 20 = 16.
+\]
+另一方面，由握手引理及 $\Delta(G)\le 3$ 有
+\[
+  e(G) = \frac{1}{2}\sum_{v\in V(G)} d_G(v) \le \frac{1}{2}\cdot 9\cdot 3 = \frac{27}{2} < 16,
+\]
+矛盾！
+
+综上，反设不成立，故必有至少 3 位数学家会讲同一种语言。
+\end{hwsolution}
+
+\begin{auditnote}
+本题还有一个极为简短的\textbf{第三视角}：任取一顶点 $u\in V(G)$，因为 $|N_G[u]|\le 4$，其非邻点集 $W=V(G)\setminus N_G[u]$ 至少有 $9-4=5$ 个顶点；若 $W$ 中有两点 $x,y$ 不相邻，则 $\{u,x,y\}$ 是 3 元独立集，与 $\alpha(G)\le 2$ 矛盾！故 $W$ 必诱导出至少 5 阶的完全图，其内每个顶点度至少为 $4$，立即与 $\Delta(G)\le 3$ 矛盾。
+
+此外，人数 $n=9$ 是\textbf{紧的}：若只有 $8$ 位数学家，令 $G=2K_4$（分成两组各 4 人，每组内部任意两人共享 1 种专属语言，共需 12 种语言），则每人恰会 3 种语言、每种语言恰由 2 人掌握，且任意 3 人中必有 2 人同组从而有共同语言，但不存在 3 人会讲同一种语言。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 2, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.3（Week 2, Exercise 3）：圈图的自同构群 $\Aut(C_n)\cong D_n$}{%
+  \kw{图自同构群}\;\kw{圈图 $C_n$}\;\kw{二面体群 $D_n$}\;\kw{群同构}%
+}
+设 $C_n\;(n\ge 3)$ 为 $n$ 阶圈图，$D_n$ 为 $2n$ 阶二面体群（dihedral group）。证明：$\Aut(C_n)\cong D_n$。
+\end{hwproblem}
+
+\begin{hwsolution}
+记 $V(C_n)=\{v_0,v_1,\dots,v_{n-1}\}$（以下所有顶点下标均在 $\Z_n$ 中模 $n$ 运算），其中边集为 $E(C_n)=\{v_i v_{i+1} : i\in\Z_n\}$。
+
+\medskip
+\noindent\textbf{第一步：确定 $\Aut(C_n)$ 的所有元素并证明 $|\Aut(C_n)|\le 2n$。}
+
+任取自同构 $\varphi\in\Aut(C_n)$，设 $\varphi(v_0)=v_a$（$a\in\Z_n$）。因为 $v_1$ 与 $v_0$ 相邻，且 $v_a$ 在 $C_n$ 中恰有两个邻点 $v_{a+1}$ 与 $v_{a-1}$（注：因 $n\ge 3$，有 $a+1\not\equiv a-1\pmod n$，故两邻点互异），必有 $\varphi(v_1)=v_{a+1}$ 或 $\varphi(v_1)=v_{a-1}$：
+\begin{itemize}
+  \item \textbf{情形 1：$\varphi(v_1)=v_{a+1}$。}我们对 $i=0,1,\dots,n-1$ 归纳证明 $\varphi(v_i)=v_{a+i}$。$i=0,1$ 已知成立；设对某个 $1\le i\le n-2$ 有 $\varphi(v_{i-1})=v_{a+i-1}$ 及 $\varphi(v_i)=v_{a+i}$。由于 $v_{i+1}$ 与 $v_i$ 相邻且 $v_{i+1}\ne v_{i-1}$（再次用到 $n\ge 3$），由 $\varphi$ 的保邻性与单射性，$\varphi(v_{i+1})$ 必是 $v_{a+i}$ 不同于 $\varphi(v_{i-1})=v_{a+i-1}$ 的唯一邻点，即 $\varphi(v_{i+1})=v_{a+i+1}$。故 $\varphi$ 为旋转 $v_i\mapsto v_{a+i}$。
+  \item \textbf{情形 2：$\varphi(v_1)=v_{a-1}$。}完全对称地归纳可得 $\varphi(v_i)=v_{a-i}\;(\forall i\in\Z_n)$，此时 $\varphi$ 为反射。
+\end{itemize}
+由于 $a\in\Z_n$ 有 $n$ 种选择、符号 $\pm$ 有 $2$ 种选择，故 $|\Aut(C_n)|\le 2n$。
+
+\medskip
+\noindent\textbf{第二步：构造生成元并证明群同构 $\Aut(C_n)\cong D_n$。}
+
+定义双射 $r,s:V(C_n)\to V(C_n)$ 为
+\[
+  r(v_i)=v_{i+1}, \qquad s(v_i)=v_{-i} \qquad (i\in\Z_n).
+\]
+直接验证：$v_i v_j\in E(C_n) \iff i-j\equiv\pm 1\pmod n \iff (i+1)-(j+1)\equiv\pm 1\pmod n \iff (-i)-(-j)\equiv\pm 1\pmod n$，故 $r,s\in\Aut(C_n)$。对每个 $a\in\Z_n$ 及 $i\in\Z_n$，有
+\[
+  r^a(v_i) = v_{a+i}, \qquad (r^a s)(v_i) = r^a(v_{-i}) = v_{a-i}.
+\]
+因此第一步所得的全部 $2n$ 个映射恰好是集合 $\{r^a, r^a s : 0\le a\le n-1\}\subseteq \Aut(C_n)$。
+
+进一步验证这 $2n$ 个映射\textbf{两两互异}：考察有序对 $(\varphi(v_0),\varphi(v_1))$，对 $r^a$ 有 $(v_a, v_{a+1})$，对 $r^a s$ 有 $(v_a, v_{a-1})$；因 $n\ge 3$ 保证 $v_{a+1}\ne v_{a-1}$，故不同的 $a$ 或不同类型对应的有序对完全不同。由此 $|\Aut(C_n)|=2n$，且 $\Aut(C_n)=\langle r,s\rangle$。
+
+最后检验生成关系：对任意 $i\in\Z_n$，
+\begin{align*}
+  r^n(v_i) &= v_{i+n} = v_i, \qquad s^2(v_i) = s(v_{-i}) = v_i, \\
+  (srs)(v_i) &= s\bigl(r(v_{-i})\bigr) = s(v_{-i+1}) = v_{i-1} = r^{-1}(v_i),
+\end{align*}
+即 $r^n=s^2=1$ 且 $srs=r^{-1}$。考虑二面体群的标准表示 $D_n=\langle \rho,\sigma \mid \rho^n=\sigma^2=1,\;\sigma\rho\sigma=\rho^{-1}\rangle$（阶数为 $2n$），由群的泛性质，$\rho\mapsto r,\;\sigma\mapsto s$ 诱导出一个满群同态 $\Psi:D_n\to\Aut(C_n)$。因为 $|D_n|=2n=|\Aut(C_n)|$，满同态 $\Psi$ 必为双射，即 $\Aut(C_n)\cong D_n$。
+\end{hwsolution}
+
+\begin{auditnote}
+本解答补全了两处容易忽略的代数细节：
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{$n\ge 3$ 的本质作用}：仅当 $n\ge 3$ 时才有 $2\not\equiv 0\pmod n$，从而保证 $v_{a+1}\ne v_{a-1}$、归纳步骤中 $v_{i+1}\ne v_{i-1}$，以及旋转与反射两类共 $2n$ 个元素互不重合（若允许 2-圈重图 $C_2$，则 $r=s$ 且 $|\Aut(C_2)|=2\ne 4$）。
+  \item \textbf{仅验证关系不足以得出同构}：关系 $r^n=s^2=1, srs=r^{-1}$ 只说明 $\Aut(C_n)$ 是 $D_n$ 的同态像（商群）；必须同时确认 $|\Aut(C_n)|=2n=|D_n|$（上述 $2n$ 个元素两两不同），才能严格推出 $\Aut(C_n)\cong D_n$。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 2, Exercise 4
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.4（Week 2, Exercise 4）：Erd\H{o}s (1970) 逐点度控制定理}{%
+  \kw{无 $K_{r+1}$ 图}\;\kw{完全 $r$-部图}\;\kw{数学归纳法}\;\kw{Tur\'an 定理}%
+}
+证明（P.~Erd\H{o}s, 1970）：设 $G$ 是顶点集为 $V=\{x_1,x_2,\dots,x_n\}$ 的无向简单图，且 $G$ 不含 $K_{r+1}$ 作为子图（$r\ge 1$）。则存在以 $V$ 为顶点集的完全 $r$-部图 $H$（允许部分部集为空集），使得对每个 $i\;(1\le i\le n)$ 均有
+\[
+  d_G(x_i) \le d_H(x_i),
+\]
+且对所有 $i$ 同时取等号当且仅当 $G\cong H$。
+\end{hwproblem}
+
+\begin{hwsolution}
+注：与 Tur\'an 定理的惯例一致，此处“完全 $r$-部图”指顶点集划分为 $r$ 个（允许为空的）独立集，且不同部集间任意两点均有连边。
+
+我们对 $r\ge 1$ 施行数学归纳法，并一并证明：当所有顶点同时取等号时，对我们归纳构造出的 $H$ 甚至有 $G=H$（从而 $G\cong H$）。
+
+\medskip
+\noindent\textbf{归纳基础（$r=1$）：}
+$G$ 不含 $K_2$，故 $G$ 是空图 $\compl{K_n}$。直接取 $H=G$，它是一个完全 $1$-部图，显然对所有 $i$ 有 $d_G(x_i)=0=d_H(x_i)$ 且 $G=H$。
+
+\medskip
+\noindent\textbf{归纳步骤（$r\ge 2$）：}
+假设结论对 $r-1$ 成立（对任意阶数的无 $K_r$ 简单图，包括空顶点集情形）。设 $G$ 是无 $K_{r+1}$ 的简单图。
+
+在 $G$ 中任选一个最大度顶点 $v\in V(G)$（即 $d_G(v)=\Delta(G)$），并作顶点集划分：
+\[
+  A = N_G(v), \qquad B = V(G)\setminus A.
+\]
+注意 $v\in B$，故 $B\ne\emptyset$；若 $A=\emptyset$，则 $\Delta(G)=0$，$G$ 为空图，取 $H=G$（1 个部集为 $V$，其余 $r-1$ 个部集为空）即满足所有要求。以下设 $A\ne\emptyset$。
+
+首先，导出子图 $G[A]$ 不含 $K_r$：否则 $G[A]$ 中的一个 $K_r$ 与顶点 $v$ 一起将在 $G$ 中构成 $K_{r+1}$，矛盾。由归纳假设，存在顶点集为 $A$ 的完全 $(r-1)$-部图 $H_A$，使得对所有 $x\in A$ 有
+\[
+  d_{G[A]}(x) \le d_{H_A}(x),
+\]
+且若对所有 $x\in A$ 取等号，则 $G[A]\cong H_A$（实际上对归纳构造的 $H_A$ 有 $G[A]=H_A$）。
+
+现构造顶点集为 $V=A\cup B$ 的图 $H$：在 $A$ 上保持 $H_A$，将 $B$ 设为独立集 $\compl{K_{|B|}}$，并在 $A$ 与 $B$ 之间连遍所有边，即取联图 $H = H_A \vee \compl{K_{|B|}}$。显然 $H$ 是一个完全 $r$-部图（将 $B$ 作为第 $r$ 个部集）。
+
+\medskip
+\noindent\textbf{验证逐点度不等式 $d_G(x)\le d_H(x)$：}
+\begin{itemize}
+  \item 若 $x\in B$：由 $v$ 的最大度选取及 $H$ 的定义得
+  \[
+    d_G(x) \le \Delta(G) = d_G(v) = |A| = d_H(x).
+  \]
+  \item 若 $x\in A$：按邻点落在 $A$ 或 $B$ 中分解，结合归纳假设得
+  \[
+    d_G(x) = d_{G[A]}(x) + \abs{N_G(x)\cap B} \le d_{H_A}(x) + |B| = d_H(x).
+  \]
+\end{itemize}
+因此对一切 $x\in V(G)$ 均有 $d_G(x)\le d_H(x)$。
+
+\medskip
+\noindent\textbf{验证等号成立的充要条件：}
+\begin{itemize}
+  \item \textbf{必要性（$\forall x\in V,\; d_G(x)=d_H(x) \implies G\cong H$）}：
+  假设对所有 $x\in V$ 均有 $d_G(x)=d_H(x)$。对每个 $x\in A$，上述不等式
+  \[
+    d_G(x) = d_{G[A]}(x) + \abs{N_G(x)\cap B} \le d_{H_A}(x) + |B| = d_H(x)
+  \]
+  必须同时取等，于是 $d_{G[A]}(x)=d_{H_A}(x)$ 且 $\abs{N_G(x)\cap B}=|B|$。由此：
+  \begin{enumerate}[label=(\arabic*)]
+    \item $A$ 与 $B$ 之间在 $G$ 中连遍了所有边；
+    \item 由归纳假设，$G[A]\cong H_A$；
+    \item 对任意 $y\in B$，因 $y$ 已与 $A$ 中全部 $|A|$ 个顶点相邻，而 $d_G(y)=d_H(y)=|A|$，故 $y$ 在 $B$ 中无任何邻点，即 $B$ 在 $G$ 中是独立集 $\compl{K_{|B|}}$。
+  \end{enumerate}
+  因此 $G = G[A]\vee \compl{K_{|B|}} \cong H_A\vee \compl{K_{|B|}} = H$。
+
+  \item \textbf{充分性（$G\cong H \implies \forall x\in V,\; d_G(x)=d_H(x)$）}：
+  若 $G\cong H$，则 $G$ 与 $H$ 具有相同的边数，即
+  \[
+    \sum_{i=1}^{n} \bigl(d_H(x_i) - d_G(x_i)\bigr) = 2e(H) - 2e(G) = 0.
+  \]
+  由于对每个 $i$ 已有非负性 $d_H(x_i)-d_G(x_i)\ge 0$，故必对每个 $i\;(1\le i\le n)$ 均有 $d_G(x_i)=d_H(x_i)$。
+\end{itemize}
+由数学归纳法，定理证毕。
+\end{hwsolution}
+
+\begin{auditnote}
+本解答审校并补全了三处关键细节：
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{允许空部集}：若 $n<r$（如 $G=K_1, r=2$）或 $G$ 为空图，完全 $r$-部图必然存在空部集，题干与归纳过程需明确允许空部集，才能覆盖全部无 $K_{r+1}$ 图。
+  \item \textbf{符号勘误}：联图中的 $B$ 是独立集 $\compl{K_{|B|}}$，而非完全图 $K_{|B|}$；故等号情形写作 $G=G[A]\vee\compl{K_{|B|}}\cong H_A\vee\compl{K_{|B|}}=H$。
+  \item \textbf{充分性的严格证明}：$G\cong H$ 并不能直接推出同一标号顶点 $x_i$ 在两图中度数相等（同构映射不必是恒等映射）；必须借助已经建立的逐点不等式 $d_G(x_i)\le d_H(x_i)$ 与总度数相等 $\sum d_G(x_i)=2e(G)=2e(H)=\sum d_H(x_i)$ 挤压得出。此外，将不等式对所有 $i$ 求和即得 $e(G)\le e(H)\le t_r(n)$，这正是 \textbf{Tur\'an 定理}最简洁的证明之一。
+\end{enumerate}
+\end{auditnote}
+
+% ============================================================================
+\section{第 3 周习题（Week 3）}
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Week 3, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.5（Week 3, Exercise 1）：简单有向图的最长有向路下界}{%
+  \kw{简单有向图}\;\kw{最长有向路}\;\kw{最小出度与入度}\;\kw{极值法}%
+}
+设 $D$ 是非空简单有向图（无环且无同向平行弧），令 $k=\max\{\delta^+(D), \delta^-(D)\}$。证明：$D$ 包含一条长度至少为 $k$ 的有向路。
+\end{hwproblem}
+
+\begin{hwsolution}
+由于 $D$ 为有限非空有向图，必然存在一条最长的有向路，记为
+\[
+  P = v_0 v_1 \cdots v_l,
+\]
+其长度（弧数）为 $l\ge 0$，顶点集为 $V(P)=\{v_0,v_1,\dots,v_l\}$（共 $l+1$ 个互异顶点）。
+
+考察 $P$ 的终点 $v_l$ 的外邻域 $N_D^+(v_l)$ 与起点 $v_0$ 的内邻域 $N_D^-(v_0)$：
+\begin{itemize}
+  \item 若存在顶点 $w\in N_D^+(v_l)\setminus V(P)$，则将弧 $(v_l,w)$ 接在 $P$ 之后得到有向路 $v_0 v_1\cdots v_l w$，其长度为 $l+1>l$，与 $P$ 的最长性矛盾。因此 $N_D^+(v_l)\subseteq V(P)$。又因 $D$ 无环，有 $v_l\notin N_D^+(v_l)$，从而
+  \[
+    N_D^+(v_l) \subseteq V(P)\setminus\{v_l\}.
+  \]
+  因 $D$ 无同向平行弧，出度恰等于外邻点数，故
+  \[
+    \delta^+(D) \le d_D^+(v_l) = \abs{N_D^+(v_l)} \le \abs{V(P)\setminus\{v_l\}} = l.
+  \]
+  \item 对称地，若存在顶点 $u\in N_D^-(v_0)\setminus V(P)$，则 $u v_0 v_1\cdots v_l$ 是长度为 $l+1$ 的有向路，矛盾。结合无环性与无同向平行弧得
+  \[
+    N_D^-(v_0) \subseteq V(P)\setminus\{v_0\} \implies \delta^-(D) \le d_D^-(v_0) = \abs{N_D^-(v_0)} \le \abs{V(P)\setminus\{v_0\}} = l.
+  \]
+\end{itemize}
+综合两式即得 $l \ge \max\{\delta^+(D), \delta^-(D)\} = k$，故 $P$ 即为所求长度至少为 $k$ 的有向路。
+\end{hwsolution}
+
+\begin{auditnote}
+审校发现官方参考解答中有两处微小笔误：
+\begin{enumerate}[label=(\roman*)]
+  \item 官方解答将最长路写作 $P=v_0 v_1\cdots v_l$，但随后误将起点写成了 $v_1$（写作 $N^-(v_1)\subseteq V(P)\setminus\{v_1\}$ 与 $d^-(v_1)$），正确起点应为 $v_0$。
+  \item 题设“简单有向图”（无环且无同向平行弧）不可或缺：若允许同向平行弧，则两点间双向各连 $k$ 条平行弧满足 $\delta^+=\delta^-=k$，但最长有向路长度仅为 $1$。注意反向成对弧 $(u,v),(v,u)$ 在简单有向图中允许同时存在，不影响 $d^+(v_l)=\abs{N^+(v_l)}$。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 3, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.6（Week 3, Exercise 2）：给定连通分支数的边数上界与连通性充分条件}{%
+  \kw{连通分支}\;\kw{边数极值}\;\kw{二项式放缩}\;\kw{连通性判定}%
+}
+设 $G$ 是 $n$ 阶简单图，记 $\omega=\omega(G)$ 为 $G$ 的连通分支数。证明：
+\begin{enumerate}[label=(\alph*)]
+  \item $e(G) \le \dfrac{1}{2}(n-\omega)(n-\omega+1)$；
+  \item 若 $e(G) > \dfrac{1}{2}(n-1)(n-2)$，则 $G$ 是连通图。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 注意 $1\le \omega\le n$。以下给出两种简洁证法：
+
+  \medskip
+  \noindent\textbf{证法一（直接代数放缩）。}
+  设 $G$ 的 $\omega$ 个连通分支为 $G_1,G_2,\dots,G_\omega$，阶数分别为 $n_i=|V(G_i)|\ge 1$，满足 $\sum_{i=1}^{\omega} n_i = n$。因其余 $\omega-1$ 个分支各至少含 $1$ 个顶点，对每个 $i$ 均有
+  \[
+    1 \le n_i = n - \sum_{j\ne i} n_j \le n - \omega + 1.
+  \]
+  又每个 $G_i$ 为简单图，故 $e(G_i)\le \binom{n_i}{2}=\frac{1}{2}n_i(n_i-1)$。由于 $n_i-1\ge 0$，得
+  \begin{align*}
+    e(G) = \sum_{i=1}^{\omega} e(G_i)
+    &\le \frac{1}{2}\sum_{i=1}^{\omega} n_i(n_i-1) \\
+    &\le \frac{1}{2}(n-\omega+1)\sum_{i=1}^{\omega}(n_i-1)
+    = \frac{1}{2}(n-\omega+1)(n-\omega).
+  \end{align*}
+
+  \medskip
+  \noindent\textbf{证法二（代表元拆分法）。}
+  从 $G$ 的每个连通分支中各任取一个顶点，组成集合 $U$（$|U|=\omega$），并令 $W=V(G)\setminus U$（$|W|=n-\omega$）。由于 $U$ 中各顶点分属不同连通分支，有 $e(G[U])=0$；此外，$W$ 中每个顶点仅落于唯一一个连通分支内，至多与该分支在 $U$ 中的那 $1$ 个代表元相邻，故 $e(U,W)\le |W|=n-\omega$。结合简单图边数上界 $e(G[W])\le \binom{|W|}{2}$ 得
+  \[
+    e(G) = e(G[W]) + e(G[U]) + e(U,W)
+    \le \binom{n-\omega}{2} + 0 + (n-\omega)
+    = \frac{1}{2}(n-\omega)(n-\omega+1).
+  \]
+
+  \item 若 $n=1$，则 $G=K_1$ 自动连通（事实上此时 $e(G)=0$ 并不大于 $0$，命题亦平凡成立）。以下设 $n\ge 2$，反设 $G$ 不连通，则 $2\le \omega\le n$。令 $t=n-\omega$，则 $0\le t\le n-2$。因为函数 $f(t)=\frac{1}{2}t(t+1)$ 在 $t\ge 0$ 上严格递增，由 (a) 立得
+  \[
+    e(G) \le \frac{1}{2}t(t+1) \le \frac{1}{2}(n-2)(n-1),
+  \]
+  与已知 $e(G) > \frac{1}{2}(n-1)(n-2)$ 矛盾！因此 $\omega=1$，即 $G$ 连通。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+由证法一中的放缩条件立即可看出 (a) 的\textbf{等号成立条件}：当且仅当每个分支均为完全图，且至多有一个分支阶数大于 $1$（其余分支均为孤立点），即 $G\cong K_{n-\omega+1}\cup(\omega-1)K_1$。特别地，取 $\omega=2$ 得 $K_{n-1}\cup K_1$，它不连通且恰有 $\frac{1}{2}(n-1)(n-2)$ 条边，说明 (b) 中的边数阈值是\textbf{完全紧的}。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 3, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.7（Week 3, Exercise 3）：非二部图的短奇圈存在性}{%
+  \kw{非二部图}\;\kw{最短奇圈}\;\kw{最小度条件}\;\kw{双向计数}%
+}
+设 $G$ 是 $n$ 阶非二部简单图，$k\ge 2$，且满足
+\[
+  \delta(G) > \floor{\frac{2n}{2k+1}}.
+\]
+证明：$G$ 包含一个长度不超过 $2k-1$ 的奇圈。
+\end{hwproblem}
+
+\begin{hwsolution}
+因为 $G$ 是非二部图，由二部图的奇圈刻画定理（K\H{o}nig 定理），$G$ 必含奇圈（且显然 $n\ge 3$）。设 $C$ 是 $G$ 的一个\textbf{最短奇圈}，记其长度 $l=|V(C)|=|E(C)|$（$l\ge 3$ 为奇数）。
+
+若 $l=3$，由 $k\ge 2$ 知 $2k-1\ge 3=l$，结论已然成立。以下假设 $l\ge 5$。我们先建立 $C$ 的两条结构性质：
+
+\begin{enumerate}[label=\textbf{性质 \arabic*.}, leftmargin=4.2em]
+  \item \textbf{$C$ 是无弦圈（诱导子图）。}
+  反设 $C$ 有一条弦 $xy\in E(G)\setminus E(C)$（$x,y\in V(C)$）。则 $x,y$ 将圈 $C$ 分成两条内部不相交的 $xy$-路 $P_1,P_2$，设其长度分别为 $p,q\ge 2$，满足 $p+q=l$（奇数）。于是 $p,q$ 一奇一偶，不妨设 $p$ 为偶数。将 $P_1$ 与弦 $xy$ 拼合即得一个奇圈，其长度为 $p+1 = l - q + 1 \le l - 2 + 1 = l - 1 < l$，与 $C$ 是最短奇圈矛盾！
+
+  \item \textbf{任意圈外顶点 $u\in V(G)\setminus V(C)$ 在 $C$ 上至多有 2 个邻点，即 $|N_G(u)\cap V(C)|\le 2$。}
+  反设某 $u\in V(G)\setminus V(C)$ 在 $C$ 上至少有 3 个邻点 $x_1,x_2,x_3$。按沿圈 $C$ 的顺次，这 3 个顶点将 $C$ 划分为 3 条内部不相交的路 $Q_1,Q_2,Q_3$，设其长度分别为 $a,b,c\ge 1$，满足 $a+b+c=l$（奇数）。按 $a,b,c$ 的奇偶性分两种情形：
+  \begin{itemize}
+    \item \textbf{三者全为奇数}：不妨设 $a=\min\{a,b,c\}$，则 $a\le \frac{l}{3}$。由 $l\ge 5$ 有 $a+2\le \frac{l}{3}+2 < l$（因 $\frac{2l}{3}>2\iff l>3$）。于是 $Q_1$ 与 $u$ 到其两端点的两条边构成长度 $a+2<l$ 的奇圈，矛盾！
+    \item \textbf{一奇两偶}：不妨设 $a$ 为奇数，而 $b,c$ 为正偶数。则 $b\ge 2$ 且 $c\ge 2$，从而
+    \[
+      a = l - b - c \le l - 4 \implies a + 2 \le l - 2 < l.
+    \]
+    于是 $Q_1$ 与 $u$ 到其两端点的两条边构成长度 $a+2<l$ 的奇圈，矛盾！
+  \end{itemize}
+  故对所有 $u\in V(G)\setminus V(C)$ 必有 $|N_G(u)\cap V(C)|\le 2$。
+\end{enumerate}
+
+现在对 $V(C)$ 中所有顶点的度数求和，并利用性质 1（$V(C)$ 内部仅有圈边，贡献 $2l$）与性质 2（圈外 $n-l$ 个点每个至多向 $V(C)$ 连 2 条边）进行双向计数：
+\[
+  l\cdot\delta(G) \le \sum_{v\in V(C)} d_G(v) = 2l + e\bigl(V(C), V(G)\setminus V(C)\bigr) \le 2l + 2(n-l) = 2n.
+\]
+另一方面，由于 $\delta(G)$ 是整数，题设 $\delta(G) > \floor{\frac{2n}{2k+1}}$ 严格等价于 $\delta(G) > \frac{2n}{2k+1}$（对任意整数 $m$ 与实数 $x$，$m>\floor{x}\iff m\ge \floor{x}+1 \iff m>x$）。代入上式得
+\[
+  l\cdot \frac{2n}{2k+1} < l\cdot \delta(G) \le 2n.
+\]
+因 $n\ge 3 > 0$，两边消去 $2n$ 即得 $l < 2k+1$。又 $l$ 为奇数，故必有 $l\le 2k-1$。
+\end{hwsolution}
+
+\begin{auditnote}
+本题审校有两点值得特别留意：
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{补全“3 邻点必生更短奇圈”的奇偶长度验证}：官方解答仅称“取最短的奇长路径加上两条边即得更短奇圈”，但若未区分“三奇”与“一奇两偶”，则没有显式验证该奇路径长度确实严格小于 $l-2$（例如 $l=5$、$(a,b,c)=(3,1,1)$ 时若误选长度为 $3$ 的奇路径则得长度 $5=l$，并不更短；而在“一奇两偶”情形中，恰是因为两偶长均 $\ge 2$ 才迫使唯一奇长 $a\le l-4$）。上述两情形分类使证明严丝合缝。
+  \item \textbf{下界的紧性（极值图构造）}：将奇圈 $C_{2k+1}$ 的每个顶点“吹胀”为大小尽可能均衡的独立集（当 $2k+1\mid n$ 时每部大小 $m=\frac{n}{2k+1}$，相邻部集间连完全二部图），所得图是非二部图、最短奇圈长恰为 $2k+1$，且最小度达到 $\floor{\frac{2n}{2k+1}}$。这表明题设的最小度条件不可再降低 $1$（这一结果属于 Andr\'asfai--Erd\H{o}s--S\'os 型奇围长极值定理）。
+\end{enumerate}
+\end{auditnote}
+
+% ============================================================================
+\section{第 4--5 周习题（Week 4 \& Week 5）}
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Week 4 & 5, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.8（Week 4\&5, Exercise 1）：连通 Euler 图的奇圈计数刻画（Toida--McKee 定理）}{%
+  \kw{Euler 图}\;\kw{奇偶计数}\;\kw{无不动点对合}\;\kw{双向计数}%
+}
+证明：一个有限连通图 $G$ 是 Euler 图，当且仅当 $G$ 的每一条边都包含在奇数个圈中。
+\end{hwproblem}
+
+\begin{hwsolution}
+由 Euler 定理，有限连通图 $G$ 是 Euler 图当且仅当 $G$ 的每个顶点均为偶度顶点。
+
+首先处理\textbf{自环}情形：若 $e$ 是顶点 $v$ 处的自环，则 $e$ 仅包含在唯一的 1-圈 $(v,e,v)$ 中（个数为 $1$，是奇数），且删去自环 $e$ 既不改变连通性，也不改变任何顶点度数的奇偶性（自环对 $d_G(v)$ 贡献 $2$），更不影响任何非自环边所包含于的圈集合。因此，不失一般性只需对\textbf{无环连通图}（允许重边）证明定理。
+
+\medskip
+\noindent\textbf{必要性（$\Rightarrow$）：}设 $G$ 是无环连通 Euler 图（所有顶点度数均为偶数）。任取一边 $e=uv\in E(G)$（因无环，$u\ne v$），令 $H=G-e$。则 $G$ 中包含边 $e$ 的圈与 $H$ 中的 $uv$-路（简单路）之间存在明显的一一对应（删去或补回边 $e$）。故只需证明 $H$ 中 $uv$-路的条数为奇数。
+
+在 $H$ 中，$u$ 和 $v$ 是仅有的两个奇度顶点，其余顶点的度均为偶数。定义集合 $\mathcal{T}$ 为 $H$ 中所有满足如下条件的\textbf{迹}（trail，边不重复的途径）：
+\begin{quote}
+  从 $u$ 出发，在\textbf{首次到达 $v$} 时立即停止（因此 $v$ 仅作为终点出现一次，不作为内部顶点出现）。
+\end{quote}
+
+\textbf{第一步：证明 $|\mathcal{T}|$ 为奇数。}
+考察所有从 $u$ 出发、在到达 $v$ 前（或恰于终点首次到达 $v$）的迹构成的有限根树（决策树），根节点为长度为 $0$ 的平凡迹 $(u)$，每条以某顶点 $x\ne v$ 结尾的迹的子节点是将其沿 $x$ 处一条尚未使用的关联边延伸一步所得的所有迹。检查任意非叶节点（迹 $W$ 结尾于 $x\ne v$）的子节点数：
+\begin{itemize}
+  \item 若 $x=u$：当 $W=(u)$ 时已用关联边数为 $0$（偶数）；当 $W$ 非平凡且重返 $u$ 时，首次离开 $u$ 用去 $1$ 条边，中间每次穿行 $u$ 用去 $2$ 条边，本次抵达 $u$ 用去 $1$ 条边，总已用边数为偶数。而 $d_H(u)$ 为奇数，故 $u$ 处尚未使用的边数为\textbf{奇数}（从而至少为 $1$）。
+  \item 若 $x\notin\{u,v\}$：之前每次穿行 $x$ 用去 $2$ 条边，本次抵达 $x$ 用去 $1$ 条边，总已用边数为奇数。而 $d_H(x)$ 为偶数，故 $x$ 处尚未使用的边数为\textbf{奇数}（从而至少为 $1$）。
+\end{itemize}
+因为 $H$ 是有限图且迹不能重复用边，所有分支必在有限步内终止；又因每个未达 $v$ 的节点至少有 $1$ 个子节点，故\textbf{树的所有叶节点恰为集合 $\mathcal{T}$}。由于从 $1$ 个根节点（奇数）开始，每次把一个非叶节点替换为其奇数个子节点都不改变节点总数的奇偶性（模 $2$ 意义下 $1\equiv 2m+1$），最终得到的叶节点总数 $|\mathcal{T}|$ 必为\textbf{奇数}。
+
+\textbf{第二步：证明 $\mathcal{T}$ 中非路的迹有偶数条。}
+记 $\mathcal{P}\subseteq\mathcal{T}$ 为 $H$ 中所有 $uv$-路，令 $\mathcal{N}=\mathcal{T}\setminus\mathcal{P}$ 为 $\mathcal{T}$ 中至少重复经过某个顶点的迹。对每条 $T\in\mathcal{N}$，沿 $T$ 从起点 $u$ 顺次行进，找到\textbf{首次被重访的顶点} $w$（即其\emph{第二次出现位置}在所有重复顶点中最靠前的顶点）。由此将 $T$ 唯一分解为
+\[
+  T = P \cdot W \cdot Q,
+\]
+其中 $P$ 是从 $u$ 到 $w$ 首次出现的前缀（若 $w=u$ 则 $P$ 为空），$W$ 是 $w$ 首次出现至第二次出现之间的闭子迹，$Q$ 是 $w$ 第二次出现之后至终点 $v$ 的后缀。
+
+由 $w$ 的选取方式，$P\cdot W$ 在 $w$ 第二次出现之前经过的所有顶点两两互异，故 $W$ 是一个圈；因 $H$ 无环且迹不重复用边，$W$ 至少包含 $2$ 条互异的边，从而将 $W$ 反向所得的圈 $W^{-1}$ 满足 $W^{-1}\ne W$。定义映射 $\Phi:\mathcal{N}\to\mathcal{N}$ 为
+\[
+  \Phi(P\cdot W\cdot Q) = P\cdot W^{-1}\cdot Q.
+\]
+检查 $\Phi$ 的性质：
+\begin{enumerate}[label=(\arabic*)]
+  \item $\Phi(T)$ 仍是从 $u$ 出发、首次到达 $v$ 即停止的迹（因 $v$ 不出现在 $P\cdot W$ 中），且仍重复经过 $w$，故 $\Phi(T)\in\mathcal{N}$；
+  \item 因 $W^{-1}\ne W$，有 $\Phi(T)\ne T$（\textbf{无不动点}）；
+  \item 在 $P\cdot W^{-1}$ 中，$w$ 第二次出现之前的所有顶点集合与 $P\cdot W$ 完全相同且依然两两互异，故 $\Phi(T)$ 中首个被重访的顶点仍是同一位置处的 $w$，从而 $\Phi(\Phi(T))=P\cdot (W^{-1})^{-1}\cdot Q = T$（\textbf{对合}）。
+\end{enumerate}
+因此 $\Phi$ 将 $\mathcal{N}$ 两两配对，故 $|\mathcal{N}|$ 为偶数。结合第一步得
+\[
+  |\mathcal{P}| = |\mathcal{T}| - |\mathcal{N}| \equiv 1 - 0 = 1 \pmod 2,
+\]
+即 $H$ 中有奇数条 $uv$-路，从而 $G$ 中包含边 $e$ 的圈数为奇数。
+
+\medskip
+\noindent\textbf{充分性（$\Leftarrow$）：}设无环连通图 $G$ 的每条边均包含在奇数个圈中。任取顶点 $v\in V(G)$，记与 $v$ 关联的边集为 $E(v)=\{e_1,e_2,\dots,e_d\}$（其中 $d=d_G(v)$），并记包含边 $e_i$ 的圈数为 $c_i$。由题设每个 $c_i$ 均为奇数。
+
+另一方面，由于 $G$ 无环，每个经过 $v$ 的圈（长度必 $\ge 2$）恰好包含 $E(v)$ 中的 $2$ 条边。对二元组 $\{(e_i, C) : e_i\in E(v),\; e_i\in E(C)\}$ 作双向计数得
+\[
+  \sum_{i=1}^{d} c_i = 2\,\bigl|\{C : C \text{ 是 } G \text{ 中经过 } v \text{ 的圈}\}\bigr| \equiv 0 \pmod 2.
+\]
+由于左端每一项均满足 $c_i\equiv 1\pmod 2$，有 $d \equiv \sum_{i=1}^d c_i \equiv 0\pmod 2$，即 $d_G(v)$ 为偶数。由 $v$ 的任意性及 $G$ 连通，知 $G$ 是 Euler 图。
+\end{hwsolution}
+
+\begin{auditnote}
+本定理最早由 Toida（1973）给出必要性、McKee（1984）补全充要刻画。审校中特别厘清了两处精微之处：
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{自环的预先剥离}：若 $G$ 含自环，则自环对应的 1-圈在反向对合下为不动点，且充分性中 1-圈在 $v$ 处仅关联 $1$ 条边而非 $2$ 条边。先剥离自环归约到无环图，使定理对\textbf{任意有限连通重图（含自环与重边）}均严格成立。
+  \item \textbf{“首次重复顶点”的精确定义}：务必定义为\emph{第二次出现位置最早的顶点}，如此才能保证前缀至该处之前无任何重复顶点、$W$ 必为长度 $\ge 2$ 的简单圈，且反转后该顶点位置保持不变，从而严格证明 $\Phi$ 是无不动点对合。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 4 & 5, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.9（Week 4\&5, Exercise 2）：Fan 定理（1984）——距离为 2 的度条件与 Hamilton 圈}{%
+  \kw{Hamilton 圈}\;\kw{Fan 条件}\;\kw{Bondy--Chv\'atal 闭包}\;\kw{P\'osa 旋转}\;\kw{2-连通图}%
+}
+设 $G$ 是至少有 $n\ge 3$ 个顶点的\textbf{连通}且无割点的简单图（即 2-连通简单图）。证明（Geng-Hua Fan, 1984）：若对 $G$ 中任意两个距离为 $2$ 的顶点 $x,y$ 均有
+\[
+  \max\{d_G(x), d_G(y)\} \ge \frac{n}{2} \qquad \text{（称为 Fan 条件）},
+\]
+则 $G$ 是 Hamilton 图。
+\end{hwproblem}
+
+\begin{hwsolution}
+以下给出两种完全独立的严格证明：证法一采用固定大度集 $S$ 的 Bondy--Chv\'atal 闭包与 2-连通图拼接法；证法二采用 P\'osa 旋转结合 Ore 交叉配对法。
+
+\medskip
+\noindent\textbf{证法一（Bondy--Chv\'atal 闭包与 2-连通结构拼接）。}
+
+先回顾 Bondy--Chv\'atal 闭包的经典引理：若简单图 $F$ 中不相邻两点 $x,y$ 满足 $d_F(x)+d_F(y)\ge |V(F)|=n$，则 $F$ 是 Hamilton 图当且仅当 $F+xy$ 是 Hamilton 图。
+\begin{quote}
+  \emph{引理简证}：必要性显然。反之，设 $F+xy$ 有 Hamilton 圈而 $F$ 无 Hamilton 圈，则 $F$ 含以 $x,y$ 为端点的 Hamilton 路 $v_1 v_2\cdots v_n$（$v_1=x, v_n=y$）。令 $I_1=\{i\in\{1,\dots,n-1\} : v_1 v_{i+1}\in E(F)\}$，$I_2=\{i\in\{1,\dots,n-1\} : v_i v_n\in E(F)\}$。因 $v_1 v_n\notin E(F)$，有 $|I_1|=d_F(x)$ 与 $|I_2|=d_F(y)$。若存在 $i\in I_1\cap I_2$，则 $v_1 v_{i+1}v_{i+2}\cdots v_n v_i v_{i-1}\cdots v_1$ 为 $F$ 的 Hamilton 圈，矛盾！故 $I_1\cap I_2=\emptyset$，得 $d_F(x)+d_F(y)=|I_1\cup I_2|\le n-1$，与条件矛盾。
+\end{quote}
+
+现在对原图 $G$ 固定大度顶点集
+\[
+  S = \set{v\in V(G) : d_G(v)\ge \frac{n}{2}},
+\]
+并在 $S$ 内部将所有尚未相连的顶点对逐一加边，得到新图 $G^*$（即 $G^*[S]$ 为完全图，而 $G^*$ 在 $V\setminus S$ 内部及 $S$ 与 $V\setminus S$ 之间的边与 $G$ 完全相同）。在逐一加边过程中，所加每条边两端点均属于 $S$，故度数之和恒不小于 $n/2+n/2=n$。反复应用上述引理知：$G$ 是 Hamilton 图当且仅当 $G^*$ 是 Hamilton 图。同时，加边保持 2-连通性，故 $G^*$ 仍无割点且连通。
+
+若 $V(G)\setminus S=\emptyset$，则 $G^*=K_n\;(n\ge 3)$ 显然是 Hamilton 图。以下设 $G-S=G^*-S$ 非空，并设其连通分支为 $C_1,C_2,\dots,C_t\;(t\ge 1)$。利用原图 $G$ 满足的 Fan 条件立即得到三条结构性质：
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{每个分支 $C_i$ 都是完全图（团）}：若某 $C_i$ 非团，则在连通图 $C_i$ 中存在一对不相邻顶点 $u,w\in V(C_i)$ 满足 $d_{C_i}(u,w)=2$；由于 $C_i$ 是 $G$ 的导出子图，$u,w$ 在 $G$ 中亦不相邻且有公共邻点，故 $d_G(u,w)=2$。但 $u,w\notin S$ 意味着 $\max\{d_G(u),d_G(w)\}<n/2$，与 Fan 条件矛盾！
+  \item \textbf{不同分支在 $S$ 中的邻域两两不交}：记 $N_i = N_G(C_i)\cap S = N_{G^*}(C_i)\cap S$。若某 $s\in N_i\cap N_j\;(i\ne j)$，则分别存在 $u\in V(C_i), w\in V(C_j)$ 与 $s$ 相邻；由于 $u,w$ 分属 $G-S$ 的不同分支，故 $uw\notin E(G)$，从而 $d_G(u,w)=2$，与 $u,w\notin S$ 矛盾！
+  \item \textbf{每个分支满足 $|N_i|\ge 2$，且存在 $a_i\ne b_i\in N_i$ 以及连接 $a_i,b_i$ 且内部恰好遍历 $V(C_i)$ 的路 $P_i$}：
+  \begin{itemize}
+    \item 先证 $|S|\ge 2$：若 $|S|=0$，则 $G=C_1=K_n$，但 $n\ge 3$ 时 $K_n$ 中每点度为 $n-1\ge n/2$，应有 $S=V(G)$，矛盾；若 $|S|=1$，由于 $G$ 无割点故 $t=1$，从而 $C_1=K_{n-1}$，此时 $C_1$ 中每点在 $G$ 中度至少为 $n-2$——当 $n\ge 4$ 时 $n-2\ge n/2$ 迫使 $C_1\subseteq S$（矛盾），当 $n=3$ 时 2-连通迫使 $G=K_3$ 从而 $|S|=3$（矛盾）。故必有 $|S|\ge 2$。
+    \item 若对某个 $i$ 有 $|N_i|\le 1$，则因 $|S|\ge 2$，集合 $V(G^*)\setminus(V(C_i)\cup N_i)$ 非空（至少包含 $S\setminus N_i$），于是 $N_i$ 将成为大小不超过 $1$ 的点割集，与 $G^*$ 2-连通矛盾！故对一切 $i$ 均有 $|N_i|\ge 2$。
+    \item 若 $|V(C_i)|=1$，设 $V(C_i)=\{w_i\}$，任取互异的 $a_i,b_i\in N_i$，取路 $P_i = a_i w_i b_i$ 即可。
+    \item 若 $|V(C_i)|\ge 2$，因为 $G^*$ 无割点，$C_i$ 中不可能只有唯一顶点向 $N_i$ 连边（否则该唯一顶点将成为割点）。由此 $C_i$ 中至少有两个不同顶点各自在 $N_i$ 中有邻点，且它们的并覆盖至少 $|N_i|\ge 2$ 个顶点，从而必存在两条\textbf{点不相交的边} $u_i a_i$ 与 $w_i b_i$（$u_i\ne w_i\in V(C_i)$，$a_i\ne b_i\in N_i$）：事实上，任取 $u_i\ne u_i'\in V(C_i)$ 各自在 $N_i$ 中有邻点，若二者的 $N_i$-邻域不同时等于同一个单点集 $\{s\}$，则立得所需匹配；若二者均仅邻接同一 $s\in N_i$，因 $|N_i|\ge 2$ 必有第三点 $w_i\in V(C_i)$ 邻接某 $b_i\in N_i\setminus\{s\}$，取 $u_i s$ 与 $w_i b_i$ 即可。最后，因为 $C_i$ 是完全图，存在从 $u_i$ 到 $w_i$ 遍历 $V(C_i)$ 的 Hamilton 路 $Q_i$，取 $P_i = a_i u_i Q_i w_i b_i$ 即可。
+  \end{itemize}
+\end{enumerate}
+
+由 (2) 与 (3)，$2t$ 个顶点 $a_1,b_1,a_2,b_2,\dots,a_t,b_t\in S$ \textbf{两两互异}。记 $S\setminus\{a_1,b_1,\dots,a_t,b_t\}=\{r_1,\dots,r_q\}\;(q\ge 0)$。因为 $G^*[S]$ 是完全图，顺次连接
+\[
+  a_1 \xrightarrow{P_1} b_1 - a_2 \xrightarrow{P_2} b_2 - \cdots - a_t \xrightarrow{P_t} b_t - r_1 - \cdots - r_q - a_1
+\]
+（当 $q=0$ 时直接连边 $b_t a_1$，注意因 $t\ge 1$ 且 $a_i,b_j$ 两两互异，必有 $b_t\ne a_1$）即得 $G^*$ 的一个 Hamilton 圈！从而 $G$ 是 Hamilton 图。
+
+\medskip
+\noindent\textbf{证法二（P\'osa 旋转与 Ore 交叉配对法）。}
+
+在 $G$ 的所有最长路中，选取一条路 $P=v_1 v_2\cdots v_k$，使其两端点中度数不小于 $n/2$ 的个数尽可能多。
+
+\textbf{情形 1：至少有一个端点的度小于 $n/2$（不妨设 $d_G(v_1)<n/2$）。}
+固定右端点 $v_k$，考虑从 $P$ 出发经过若干次 P\'osa 旋转（保持右端点为 $v_k$）所能得到的全部最长路族 $\mathcal{L}$。对 $\mathcal{L}$ 中任意路径 $X=x_1 x_2\cdots x_k\;(x_k=v_k)$，由 $P$ 的选取极大性，其左端点必满足 $d_G(x_1)<n/2$。
+
+记 $m(X)=\max\{i : x_1 x_i\in E(G)\}$。我们断言：对任意 $X\in\mathcal{L}$，有
+\[
+  x_1 x_i \in E(G) \qquad \text{对一切 } 2\le i\le m(X). \tag{$\ast$}
+\]
+否则存在 $2\le i < m(X)$ 使得 $x_1 x_i\notin E(G)$ 而 $x_1 x_{i+1}\in E(G)$。沿边 $x_1 x_{i+1}$ 对 $X$ 施行 P\'osa 旋转，得新最长路 $X'=x_i x_{i-1}\cdots x_1 x_{i+1}\cdots x_k\in\mathcal{L}$。于是 $d_G(x_i)<n/2$；又 $x_1 x_{i+1}, x_{i+1}x_i\in E(G)$ 且 $x_1 x_i\notin E(G)$，故 $d_G(x_1,x_i)=2$，与 Fan 条件矛盾！故 ($\ast$) 成立。
+
+现从 $\mathcal{L}$ 中选取使 $m=m(X)$ 达到最大的路，仍记为 $P=v_1 v_2\cdots v_k$。由 ($\ast$) 有 $v_1 v_i\in E(G)\;(2\le i\le m)$，且因 $v_1 v_2\in E(G)$ 有 $m\ge 2$。对任意 $1\le j < m$，沿边 $v_1 v_{j+1}$ 旋转 $P$ 得到最长路
+\[
+  P^{(j)} = v_j v_{j-1}\cdots v_1 v_{j+1} v_{j+2}\cdots v_m v_{m+1}\cdots v_k \in \mathcal{L}.
+\]
+因为 $P^{(j)}$ 是最长路，左端点 $v_j$ 在 $V(P)$ 外无邻点；并且注意到 $P^{(j)}$ 中位于 $v_m$ 之后的顶点次序与下标完全保持为 $v_{m+1},\dots,v_k$，若 $v_j$ 与某 $v_s\;(s>m)$ 相邻，则 $m(P^{(j)})\ge s > m$，与 $m$ 的最大性矛盾！由此对一切 $1\le j < m$ 均有
+\[
+  N_G(v_j) \subseteq \{v_1,v_2,\dots,v_m\}.
+\]
+若 $m<k$，则非空集合 $\{v_1,\dots,v_{m-1}\}$ 与非空集合 $\{v_{m+1},\dots,v_k\}$ 之间无任何边，从而 $v_m$ 是 $G$ 的割点，与题设矛盾！因此必有 $m=k$，即 $v_1 v_k\in E(G)$，于是 $C=v_1 v_2\cdots v_k v_1$ 是包含 $V(P)$ 的圈。
+
+\textbf{情形 2：$d_G(v_1)\ge n/2$ 且 $d_G(v_k)\ge n/2$。}
+因 $P$ 是最长路，$N_G(v_1)\subseteq V(P)$ 且 $N_G(v_k)\subseteq V(P)$。定义下标集合
+\[
+  A = \{i\in\{1,\dots,k-1\} : v_1 v_{i+1}\in E(G)\}, \qquad
+  B = \{i\in\{1,\dots,k-1\} : v_i v_k\in E(G)\}.
+\]
+则 $|A|=d_G(v_1)\ge n/2$ 且 $|B|=d_G(v_k)\ge n/2$，从而
+\[
+  |A| + |B| \ge n \ge k > k - 1 = \abs{\{1,\dots,k-1\}}.
+\]
+由抽屉原理存在 $i\in A\cap B$，即 $v_1 v_{i+1}\in E(G)$ 且 $v_i v_k\in E(G)$。于是
+\[
+  C = v_1 v_{i+1} v_{i+2}\cdots v_k v_i v_{i-1}\cdots v_1
+\]
+同样构成一个包含 $V(P)$ 全部顶点的圈。
+
+\medskip
+\noindent\textbf{收尾（两种情形统一）：}
+无论在哪种情形下，均得到一个顶点集为 $V(P)$ 的圈 $C$。若 $V(C)\ne V(G)$，由 $G$ 连通必存在边 $w v_r\in E(G)$（$w\notin V(C), v_r\in V(C)$），从 $w$ 进入 $v_r$ 再沿圈 $C$ 走过全部其余顶点即得一条比 $P$ 更长的路，矛盾！因此 $V(C)=V(G)$，$C$ 是 $G$ 的 Hamilton 圈。
+\end{hwsolution}
+
+\begin{auditnote}
+本题审校发现了原题表述与参考解答中的\textbf{四处关键问题}并已全部修复：
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{连通性假设不可省略}：原作业题干仅写“无割点且至少 $n\ge 3$ 个顶点”，遗漏了“连通”（例如 $G=K_3\cup K_3$ 无割点、不存在距离为 $2$ 的顶点对从而平凡满足 Fan 条件，却非 Hamilton 图）。
+  \item \textbf{证法一中 $|V(C_i)|=1$ 与加边不变性}：当某分支仅含 $1$ 个顶点时，不可能存在两条“点不相交”的边连向 $S$（而只需 $S$ 中两个不同邻点）；此外通过保持 $S=\{v:d_G(v)\ge n/2\}$ 固定，无需验证加边后的 $G^*$ 是否仍满足 Fan 条件，使论证既严格又简练。
+  \item \textbf{官方证法二遗漏了核心情形}：官方参考解答在证法二中假设 $d_G(v_1)<n/2$ 后直接得出了 Hamilton 圈，却完全遗漏了 $d_G(v_1)\ge n/2$ 且 $d_G(v_k)\ge n/2$ 的主情形（即上述情形 2）。
+  \item \textbf{Ore 交叉步的常见笔误}：情形 2 中应使用\emph{移位下标集} $A=\{i:v_1 v_{i+1}\in E\}$ 与 $B=\{i:v_i v_k\in E\}$ 相交来闭合成圈，而不能简单取 $N_G(v_1)\cap N_G(v_k)\ne\emptyset$（后者仅给出公共邻点，无法直接将 $V(P)$ 串成单圈）。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 4 & 5, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.10（Week 4\&5, Exercise 3）：线图的无爪性（Proposition 12.5）}{%
+  \kw{线图 $L(G)$}\;\kw{无爪图}\;\kw{诱导子图}\;\kw{抽屉原理}%
+}
+证明：任意图 $G$ 的线图 $L(G)$ 都是无爪图（claw-free，即不含同构于 $K_{1,3}$ 的诱导子图）。
+\end{hwproblem}
+
+\begin{hwsolution}
+任取线图 $L(G)$ 的一个顶点 $e\in V(L(G))=E(G)$。在原图 $G$ 中，边 $e$ 至多有两个端点，记为 $u$ 与 $v$（若 $e$ 为自环，则 $u=v$ 仅有一个端点）。
+
+按线图定义，$e$ 在 $L(G)$ 中的任意邻点都对应于 $G$ 中与 $e$ 至少共享一个端点的另一条边，即必与 $u$ 或 $v$ 之一相关联。现任取 $e$ 在 $L(G)$ 中的三个互异邻点 $e_1,e_2,e_3\in N_{L(G)}(e)$。由于这三条边各自都至少关联于集合 $\{u,v\}$（大小至多为 $2$）中的一个顶点，由抽屉原理，必有其中至少两条边关联于同一个端点（同时关联于 $u$，或同时关联于 $v$）。
+
+于是这两条边在 $G$ 中有公共端点，因而在 $L(G)$ 中相邻。这表明 $N_{L(G)}(e)$ 中不存在 3 个两两不相邻的顶点，即 $e$ 不可能作为 $L(G)$ 中任何诱导 $K_{1,3}$ 的中心顶点。由 $e$ 的任意性，$L(G)$ 不含诱导子图 $K_{1,3}$，故 $L(G)$ 是无爪图。
+\end{hwsolution}
+
+\begin{auditnote}
+需注意两点概念辨析：
+\begin{enumerate}[label=(\roman*)]
+  \item “无爪图”指不含\textbf{诱导}子图 $K_{1,3}$，而非不含普通子图 $K_{1,3}$——例如 $L(K_{1,4})\cong K_4$ 显然包含 $K_{1,3}$ 作为生成子图，但它是无爪图。
+  \item \textbf{逆命题不成立}：无爪图未必是线图。例如 5-轮图 $W_5$（中心 $c$ 连接 5-圈 $C_5$ 的全部顶点）显然是无爪图；但若 $W_5=L(G)$，则 $N_{W_5}(c)\cong C_5$ 必须能被至多 $2$ 个团（对应中心边两端点各自关联的边集）覆盖，然而 $C_5$ 中每个团至多含 $2$ 个顶点，$2$ 个团至多覆盖 $4<5$ 个顶点，矛盾！故 $W_5$ 不是任何图（哪怕允许重边与自环）的线图。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 4 & 5, Exercise 4
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.11（Week 4\&5, Exercise 4）：强连通有向图距离的三角不等式}{%
+  \kw{强连通有向图}\;\kw{有向距离}\;\kw{有向途径截短}\;\kw{三角不等式}%
+}
+设 $x,y,z$ 是强连通有向图 $D$ 中的三个互异顶点。证明：
+\[
+  d_D(x,z) \le d_D(x,y) + d_D(y,z).
+\]
+\end{hwproblem}
+
+\begin{hwsolution}
+因为 $D$ 是强连通有向图，存在从 $x$ 到 $y$ 的有向路以及从 $y$ 到 $z$ 的有向路，故有向距离 $d_D(x,y)$ 与 $d_D(y,z)$ 均为有限正整数。
+
+分别取 $D$ 中一条最短有向 $xy$-路 $P_1$（长度为 $d_D(x,y)$）与一条最短有向 $yz$-路 $P_2$（长度为 $d_D(y,z)$）。在顶点 $y$ 处将 $P_1$ 与 $P_2$ 首尾拼接，得到一条从 $x$ 到 $z$ 的有向途径（directed walk）$W$，其长度为
+\[
+  l(W) = l(P_1) + l(P_2) = d_D(x,y) + d_D(y,z).
+\]
+
+现从所有从 $x$ 到 $z$ 的有向途径中（由于 $W$ 存在，该集合非空）选取一条长度最短的途径 $W^* = w_0 w_1\cdots w_m$（$w_0=x, w_m=z$），显然 $l(W^*)\le l(W)$。我们断言 $W^*$ 必为有向路：若 $W^*$ 重复经过某个顶点，即存在 $0\le i < j \le m$ 满足 $w_i = w_j$，则删去中间闭子途径 $w_i w_{i+1}\cdots w_j$ 后得到有向 $xz$-途径 $w_0\cdots w_i w_{j+1}\cdots w_m$，其长度为 $m-(j-i) < m$，与 $W^*$ 的最短性矛盾！
+
+因此 $W^*$ 是一条有向 $xz$-路，故
+\[
+  d_D(x,z) \le l(W^*) \le l(W) = d_D(x,y) + d_D(y,z).
+\]
+\end{hwsolution}
+
+\begin{auditnote}
+与无向图不同，强连通有向图中的距离一般\textbf{不满足对称性}（即允许 $d_D(x,y)\ne d_D(y,x)$），因此 $(V(D), d_D)$ 构成一个\emph{拟度量空间}（quasimetric space）而非度量空间。此外，若约定不可达时距离为 $+\infty$ 且 $d_D(x,x)=0$，则该三角不等式对任意有向图的任意三个（不必互异的）顶点均成立。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 4 & 5, Exercise 5
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 A.12（Week 4\&5, Exercise 5）：同谱有向图的特征多项式与特征根}{%
+  \kw{邻接矩阵}\;\kw{特征多项式}\;\kw{图谱与同谱图}\;\kw{有向无圈图（DAG）}\;\kw{拓扑排序}%
+}
+设 $A$ 是（有向或无向）图 $D$ 的邻接矩阵，$I$ 为 $n\times n$ 单位矩阵。多项式
+\[
+  P_D(\lambda) = \det(\lambda I - A) = \lambda^n + c_1\lambda^{n-1} + \cdots + c_{n-1}\lambda + c_n
+\]
+称为 $D$ 的\textbf{特征多项式}（characteristic polynomial）；$P_D(\lambda)$ 的根称为 $D$ 的\textbf{特征根}（characteristic roots），所有特征根连同它们的重数称为 $D$ 的\textbf{谱}（spectrum）。
+
+\begin{enumerate}[label=(\alph*)]
+  \item 求图~\ref{fig:appA_cospectral} 中两个 6 阶有向图 $D_1$ 与 $D_2$ 的特征多项式（次数均为 6）及特征根（注：具有相同谱的非同构图称为\textbf{同谱图}，cospectral graphs）。
+\end{enumerate}
+
+\begin{center}
+\begin{minipage}[b]{0.47\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.92]
+  \node[gnodeblue] (v4) at (-2.5, 0)    {$v_4$};
+  \node[gnodeblue] (v2) at (-1.2, 0)    {$v_2$};
+  \node[gnodeblue] (v5) at (0,    1.15) {$v_5$};
+  \node[gnodeblue] (v1) at (0,   -1.15) {$v_1$};
+  \node[gnodeblue] (v3) at (1.2,  0)    {$v_3$};
+  \node[gnodeblue] (v6) at (2.5,  0)    {$v_6$};
+  \draw[gdir] (v1) -- (v2);
+  \draw[gdir] (v1) -- (v3);
+  \draw[gdir] (v2) -- (v4);
+  \draw[gdir] (v2) -- (v5);
+  \draw[gdir] (v3) -- (v5);
+  \draw[gdir] (v3) -- (v6);
+\end{tikzpicture}
+\par\smallskip{\small\sffamily (i) 有向图 $D_1$（6 点 6 弧，按拓扑序标号）}
+\end{minipage}
+\hfill
+\begin{minipage}[b]{0.47\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.92]
+  \node[gnodeblue] (v3) at (0,   1.8) {$v_3$};
+  \node[gnodeblue] (v4) at (1.8, 1.8) {$v_4$};
+  \node[gnodeblue] (v5) at (3.6, 1.8) {$v_5$};
+  \node[gnodeblue] (v6) at (0,   0)   {$v_6$};
+  \node[gnodeblue] (v2) at (1.8, 0)   {$v_2$};
+  \node[gnodeblue] (v1) at (3.6, 0)   {$v_1$};
+  \draw[gdir] (v1) -- (v2);
+  \draw[gdir] (v1) -- (v5);
+  \draw[gdir] (v2) -- (v3);
+  \draw[gdir] (v2) -- (v4);
+  \draw[gdir] (v2) -- (v5);
+  \draw[gdir] (v2) -- (v6);
+  \draw[gdir] (v3) -- (v6);
+\end{tikzpicture}
+\par\smallskip{\small\sffamily (ii) 有向图 $D_2$（6 点 7 弧，按拓扑序标号）}
+\end{minipage}
+\captionof{figure}{习题 A.12(a) 中的两个 6 阶同谱有向图（图中标号 $v_1,\dots,v_6$ 为拓扑序）。}\label{fig:appA_cospectral}
+\end{center}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 按照图~\ref{fig:appA_cospectral} 所示的拓扑标号 $v_1,v_2,\dots,v_6$（每条有向弧 $(v_i,v_j)$ 均满足 $i<j$），分别写出 $D_1$ 与 $D_2$ 的邻接矩阵并直接计算特征多项式。
+
+  \medskip
+  \noindent\textbf{1. 有向图 $D_1$：}弧集为 $\{(v_1,v_2),(v_1,v_3),(v_2,v_4),(v_2,v_5),(v_3,v_5),(v_3,v_6)\}$（共 6 条弧）。其邻接矩阵与特征矩阵分别为
+  \[
+    A_1 = \begin{pmatrix}
+      0 & 1 & 1 & 0 & 0 & 0 \\
+      0 & 0 & 0 & 1 & 1 & 0 \\
+      0 & 0 & 0 & 0 & 1 & 1 \\
+      0 & 0 & 0 & 0 & 0 & 0 \\
+      0 & 0 & 0 & 0 & 0 & 0 \\
+      0 & 0 & 0 & 0 & 0 & 0
+    \end{pmatrix}, \qquad
+    \lambda I - A_1 = \begin{pmatrix}
+      \lambda & -1 & -1 & 0 & 0 & 0 \\
+      0 & \lambda & 0 & -1 & -1 & 0 \\
+      0 & 0 & \lambda & 0 & -1 & -1 \\
+      0 & 0 & 0 & \lambda & 0 & 0 \\
+      0 & 0 & 0 & 0 & \lambda & 0 \\
+      0 & 0 & 0 & 0 & 0 & \lambda
+    \end{pmatrix}.
+  \]
+  由于 $\lambda I - A_1$ 是主对角元全为 $\lambda$ 的上三角矩阵，直接展开行列式得
+  \[
+    P_{D_1}(\lambda) = \det(\lambda I - A_1) = \lambda^6.
+  \]
+  故 $D_1$ 的唯一特征根为 $\lambda=0$（重数为 $6$）。
+
+  \medskip
+  \noindent\textbf{2. 有向图 $D_2$：}弧集为 $\{(v_1,v_2),(v_1,v_5),(v_2,v_3),(v_2,v_4),(v_2,v_5),(v_2,v_6),(v_3,v_6)\}$（共 7 条弧）。其邻接矩阵与特征矩阵分别为
+  \[
+    A_2 = \begin{pmatrix}
+      0 & 1 & 0 & 0 & 1 & 0 \\
+      0 & 0 & 1 & 1 & 1 & 1 \\
+      0 & 0 & 0 & 0 & 0 & 1 \\
+      0 & 0 & 0 & 0 & 0 & 0 \\
+      0 & 0 & 0 & 0 & 0 & 0 \\
+      0 & 0 & 0 & 0 & 0 & 0
+    \end{pmatrix}, \qquad
+    \lambda I - A_2 = \begin{pmatrix}
+      \lambda & -1 & 0 & 0 & -1 & 0 \\
+      0 & \lambda & -1 & -1 & -1 & -1 \\
+      0 & 0 & \lambda & 0 & 0 & -1 \\
+      0 & 0 & 0 & \lambda & 0 & 0 \\
+      0 & 0 & 0 & 0 & \lambda & 0 \\
+      0 & 0 & 0 & 0 & 0 & \lambda
+    \end{pmatrix}.
+  \]
+  同样，$\lambda I - A_2$ 是主对角元全为 $\lambda$ 的上三角矩阵，故
+  \[
+    P_{D_2}(\lambda) = \det(\lambda I - A_2) = \lambda^6.
+  \]
+  故 $D_2$ 的唯一特征根亦为 $\lambda=0$（重数为 $6$）。
+
+  \medskip
+  综上，$D_1$ 与 $D_2$ 具有完全相同的特征多项式 $P_{D_1}(\lambda)=P_{D_2}(\lambda)=\lambda^6$ 及相同的谱 $\{0^{(6)}\}$，二者是一对非同构的同谱有向图。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+本题背后的线性代数与图论本质极为优美：
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{DAG 的谱刻画}：$n$ 阶有向图 $D$ 的特征多项式为 $\lambda^n$，\textbf{当且仅当} $D$ 是有向无圈图（DAG）。充分性即如上利用拓扑排序将 $A$ 化为严格上三角阵；必要性在于若 $P_D(\lambda)=\lambda^n$，则所有特征根为 $0$，从而对一切 $k\ge 1$ 有 $\tr(A^k)=0$，而 $(A^k)_{ii}$ 计数从 $v_i$ 出发长度为 $k$ 的闭有向途径数，故 $D$ 不含任何有向圈。特别地，\emph{任意两个同阶 DAG 都是同谱的}，哪怕弧数不同（如 $|E(D_1)|=6\ne 7=|E(D_2)|$）。
+  \item \textbf{最小多项式与幂零指数的区别}：尽管 $A_1,A_2$ 具有相同的特征多项式 $\lambda^6$，但二者甚至\textbf{不相似}！这是因为 $(A^k)_{ij}$ 计数 $v_i$ 到 $v_j$ 长度为 $k$ 的有向途径数：在 $D_1$ 中最长有向路长为 $2$（如 $v_1\to v_2\to v_4$），故 $A_1^2\ne 0$ 而 $A_1^3=0$，最小多项式为 $m_{A_1}(\lambda)=\lambda^3$；而在 $D_2$ 中存在唯一长度为 $3$ 的有向路 $v_1\to v_2\to v_3\to v_6$，故 $A_2^3\ne 0$ 而 $A_2^4=0$，最小多项式为 $m_{A_2}(\lambda)=\lambda^4$。
+\end{enumerate}
+\end{auditnote}
+
+% ============================================================================
+\section{延伸开放研究问题（Week 2 选做思考题）}
+% ============================================================================
+
+本节收录第 2 周作业末尾附带的 3 道\textbf{选做开放研究问题}（均为图论前沿尚未完全解决的著名难题）。遵照讲义规范，此处仅准确陈述问题并附以简要研究背景，不给出证明。
+
+\begin{openproblem}{小 Ramsey 数的精确值（Week 2, Problem 1）}{appA_ramsey}
+确定下列小 Ramsey 数的精确值：
+\begin{itemize}
+  \item $R(5,5) \in [43, 46]$：下界 $43$ 由 Exoo（1989）构造给出；上界由 Angeltveit 与 McKay（2023 预印本，\emph{Journal of Graph Theory}, 2026）从 $48$ 改进至 $46$。
+  \item $R(3,t)$ 系列：$R(3,10) \in [40, 41]$，$R(3,11) \in [47, 50]$。
+  \item $R(4,t)$ 系列：$R(4,6) \in [36, 40]$，$R(4,7) \in [49, 58]$。
+\end{itemize}
+\end{openproblem}
+
+\begin{remark}[背景注记]
+截至目前，经典双色 Ramsey 数 $R(s,t)$（$s,t\ge 3$）已完全确定的精确值寥寥无几（例如 $R(3,t)$ 仅确定至 $t=9$，其中 $R(3,9)=36$；对角情形仅知 $R(3,3)=6$ 与 $R(4,4)=18$）。最新上下界可查阅 S.~P.~Radziszowski 持续更新的综述 \emph{Small Ramsey Numbers}（\emph{Electronic Journal of Combinatorics} Dynamic Survey DS1）。
+\end{remark}
+
+\begin{openproblem}{立方图的均衡低度二划分（Week 2, Problem 2）}{appA_cubic_part}
+对任意给定的立方图（3-正则图）$G=(V,E)$，是否存在顶点集划分 $V = X \cup Y$（$X\cap Y=\emptyset$），使得
+\[
+  \Delta(G[X]) \le 1, \qquad \Delta(G[Y]) \le 1, \qquad \bigl|\,|X| - |Y|\,\bigr| \le 2\,?
+\]
+\end{openproblem}
+
+\begin{remark}[背景注记]
+若不要求规模均衡条件 $\bigl|\,|X|-|Y|\,\bigr|\le 2$，则由 Lov\'asz（1966）的经典最大割分解定理立得对任意最大度 $\Delta\le 3$ 的图均存在划分 $V=X\cup Y$ 满足 $\Delta(G[X])\le 1$ 且 $\Delta(G[Y])\le 1$（只需取割边数最大的二划分即可）。然而加入均衡约束后（与 Ban--Linial 2016 提出的立方图均衡割 / 匹配森林划分猜想紧密相关），问题变得极具挑战性，目前尚无完全解决。
+\end{remark}
+
+\begin{openproblem}{正则图的内部划分（Week 2, Problem 3）}{appA_internal_part}
+对任意（充分大的）$d$-正则图 $G=(V,E)$，是否存在非空顶点集划分 $V = X \cup Y$（$X,Y\ne\emptyset$，$X\cap Y=\emptyset$），使得
+\[
+  \delta(G[X]) \ge \frac{d}{2}, \qquad \delta(G[Y]) \ge \frac{d}{2}\,?
+\]
+\end{openproblem}
+
+\begin{remark}[背景注记]
+此类划分在文献中称为\textbf{内部划分}（internal partition）或\textbf{满意划分}（satisfactory partition），直观上要求每个顶点留在自己所在部集内的邻居数不少于跨部集的邻居数。注意对于极小的 $d$-正则图存在有限个例外（例如对任意 $d\ge 1$，完全图 $K_{d+1}$ 的任一非空二划分中较小部集的大小至多为 $\floor{(d+1)/2}$，其内部度至多为 $\floor{(d+1)/2}-1 < d/2$；又如 $d=3$ 时的 $K_{3,3}$ 亦不存在内部划分）。关于“除有限个例外之外，所有 $d$-正则图是否均存在内部划分”是 Gerber--Kobler、Stiebitz 与 Ban--Linial 等学者研究的核心公开问题；目前仅对部分小 $d$（如 $d\in\{3,4,6\}$ 等）或附加围长/大阶数条件下取得了突破。
+\end{remark}

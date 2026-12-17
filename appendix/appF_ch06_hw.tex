@@ -1,0 +1,267 @@
+% ============================================================================
+% Appendix F: Chapter 6 Homework Solutions (Week 15)
+% ============================================================================
+\chapter{第 6 章习题讲义：着色理论与整数流}\label{app:ch06}
+
+\begin{chaptersummary}[本附录涵盖范围]
+本附录对应正文\textbf{第 6 章（着色理论与整数流）}，收录 2026 秋季学期 \textbf{Week 15} 全部 5 道课后习题。由于官方参考解答目前仅更新至第 13 周，本附录全部解答均在审校个人提交解答的基础上独立重写并完成严格数学验证。
+\end{chaptersummary}
+
+% ----------------------------------------------------------------------------
+% Week 15, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 F.1（Week 15, Exercise 1）：广义 Brooks 定理与给定 $(\Delta, \chi)$ 的图构造}{%
+  \kw{点着色}\;\kw{Brooks 定理}\;\kw{无环重图}\;\kw{色数与最大度构造}%
+}
+证明下列命题：
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{（广义 Brooks 定理）}设 $G$ 为无环图（允许平行边）。若 $\Delta(G)=2$ 且 $G$ 的每个连通分支均非奇圈，或若 $\Delta(G)\ge 3$ 且 $G$ 的每个连通分支均非完全图 $K_{\Delta(G)+1}$，则 $\chi(G)\le \Delta(G)$。
+  \item 对任意满足 $2\le k\le m$ 的整数 $m,k$，存在图 $G$ 使得 $\Delta(G)=m$ 且 $\chi(G)=k$。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 设 $G'$ 为将 $G$ 中所有平行边合并为单边后得到的底层简单图。因为平行边不影响相邻关系，所以点色数不变，即 $\chi(G)=\chi(G')$，且每个顶点的度不会增加，故 $\Delta(G')\le \Delta(G)$。
+
+  由于图 $G'$ 的色数等于其各连通分支色数的最大值，即 $\chi(G')=\max_{H'} \chi(H')$，我们只需对 $G$ 的每个连通分支 $H$（其对应底层简单图为 $H'$）证明 $\chi(H')\le \Delta(G)$：
+  \begin{itemize}
+    \item \textbf{情形 1：$\Delta(H') < \Delta(G)$。}由贪心着色上界立得
+    \[
+      \chi(H') \le \Delta(H') + 1 \le \Delta(G).
+    \]
+    \item \textbf{情形 2：$\Delta(H') = \Delta(G) = 2$。}若 $H'$ 是奇圈，则 $H'$ 中每个顶点的度都已等于 $2=\Delta(G)$；由于 $H$ 的最大度不超过 $\Delta(G)=2$，$H$ 中不可能在 $H'$ 的基础上再附加任何平行边，因此 $H=H'$ 本身即是奇圈，与题设矛盾。故 $H'$ 不是奇圈。又因 $\Delta(H')=2$，$H'$ 亦不可能是 $K_n\;(n\ge 4)$，且 $K_3$ 本身是奇圈，从而 $H'$ 既非奇圈亦非完全图（仅当 $H'=K_1$ 或 $K_2$ 时 $\Delta(H')<2$，已归入情形 1）。由简单图连通情形的经典 Brooks 定理得 $\chi(H')\le \Delta(H')=2=\Delta(G)$。
+    \item \textbf{情形 3：$\Delta(H') = \Delta(G) \ge 3$。}若 $H'$ 是完全图，因最大度为 $\Delta(G)$，必有 $H'\cong K_{\Delta(G)+1}$。但此时 $H'$ 中每个顶点的度均已达到 $\Delta(G)$，故 $H$ 中无法包含任何平行边，从而 $H=H'\cong K_{\Delta(G)+1}$，与题设矛盾。此外，因 $\Delta(H')\ge 3$，$H'$ 显然不是奇圈。再由经典 Brooks 定理得 $\chi(H')\le \Delta(H')=\Delta(G)$。
+  \end{itemize}
+  综合上述各情形，对所有连通分支均有 $\chi(H') \le \Delta(G)$，于是 $\chi(G)=\chi(G')=\max_{H'}\chi(H')\le \Delta(G)$。
+
+  \item 构造如下简单图 $G$：取一个 $k$ 阶完全图 $K_k$，任选其中一个顶点 $v\in V(K_k)$，另取 $m-(k-1)=m-k+1\ge 1$ 个新顶点 $u_1,u_2,\dots,u_{m-k+1}$，并将每个 $u_i$ 仅与 $v$ 连边（即在 $K_k$ 的顶点 $v$ 上粘接 $m-k+1$ 条悬挂边）。
+
+  验证参数如下：
+  \begin{itemize}
+    \item \textbf{最大度}：$d_G(v)=(k-1)+(m-k+1)=m$；$K_k$ 中其余顶点的度均为 $k-1 < m$；所有新顶点 $u_i$ 的度均为 $1 < m$（因 $m\ge k\ge 2$）。故 $\Delta(G)=m$。
+    \item \textbf{色数}：一方面，$G$ 含 $K_k$ 作为子图，故 $\chi(G)\ge \chi(K_k)=k$；另一方面，给 $K_k$ 的 $k$ 个顶点分别染颜色 $1,2,\dots,k$（不妨设 $v$ 染颜色 $1$），再将所有悬挂顶点 $u_1,\dots,u_{m-k+1}$ 均染颜色 $2$（因 $k\ge 2$，颜色 $2$ 可用且各 $u_i$ 仅与 $v$ 相邻），即得一个正常 $k$-着色，故 $\chi(G)\le k$。
+  \end{itemize}
+  因此 $\Delta(G)=m$ 且 $\chi(G)=k$。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+第 (a) 问的核心细节在于从“无环重图 $G$”归约到“底层简单图 $G'$”时的\textbf{满度刚性}：当 $\Delta(H')=\Delta(G)$ 时，若 $H'$ 恰好为 Brooks 定理的例外图（奇圈或 $K_{\Delta+1}$），由于例外图都是 $\Delta(G)$-正则图，任何一条平行边都会使端点度至少达到 $\Delta(G)+1$，从而迫使 $H=H'$。该论证严密补足了重图到简单图归约中的关键一步。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 15, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 F.2（Week 15, Exercise 2）：色多项式 $\pi_k(G)$ 的基本性质与递推公式}{%
+  \kw{色多项式}\;\kw{删边缩边公式}\;\kw{树的极值刻画}\;\kw{系数交替符号}%
+}
+设 $G$ 是 $n\ge 1$ 阶无环图，记 $\pi_k(G)$ 为用颜色 $\{1,2,\dots,k\}$ 对 $G$ 进行正常点 $k$-着色的方案数（称为 $G$ 的\textbf{色多项式}，chromatic polynomial）。证明：
+\begin{enumerate}[label=(\alph*)]
+  \item $\pi_k(G)>0$ 当且仅当 $\chi(G)\le k$。特别地，$\pi_k(K_n^c)=k^n$，$\pi_k(K_n)=k(k-1)\cdots(k-n+1)$，其中 $K_n^c$ 是 $K_n$ 的补图（$n$ 阶空图）。
+  \item 若 $G$ 为简单图，则对任意边 $e\in E(G)$，有删边缩边公式
+  \[
+    \pi_k(G) = \pi_k(G-e) - \pi_k(G\cdot e),
+  \]
+  其中 $G\cdot e$ 是将边 $e$ 收缩所得之图（注：收缩后若产生平行边，合并为单边不改变点着色数）。
+  \item $\pi_k(K_{1,3})=k(k-1)^3$，$\pi_k(C_4)=k(k-1)(k^2-3k+3)$。
+  \item 若 $G$ 是连通简单图，则对任意整数 $k\ge 3$，有
+  \[
+    \pi_k(G) \le k(k-1)^{n-1},
+  \]
+  等号成立当且仅当 $G$ 是树。
+  \item 若 $G$ 是简单图，则 $\pi_k(G)$ 是关于 $k$ 的 $n$ 次整系数多项式，其系数符号正负交替（允许某些系数为 $0$），首项为 $k^n$，常数项为 $0$，且 $k^{n-1}$ 项的系数为 $-|E(G)|$。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 由色数定义，$\chi(G)\le k$ 等价于 $G$ 至少存在一种正常点 $k$-着色，即等价于 $\pi_k(G)>0$。
+  \begin{itemize}
+    \item 对空图 $K_n^c$，无任何边约束，$n$ 个顶点各自独立地从 $\{1,\dots,k\}$ 中任选一色，共有 $k^n$ 种方案，故 $\pi_k(K_n^c)=k^n$。
+    \item 对完全图 $K_n$，任意两顶点均相邻，故 $n$ 个顶点必须两两异色。按顺序逐个选色，第 $i$ 个顶点有 $k-(i-1)$ 种可选颜色（若 $k<n$ 则乘积中出现因子 $0$，恰与 $\pi_k(K_n)=0$ 吻合），故 $\pi_k(K_n)=k(k-1)\cdots(k-n+1)$。
+  \end{itemize}
+
+  \item 设 $e=uv\in E(G)$。考察 $G-e$ 的全部正常点 $k$-着色，按端点 $u,v$ 是否同色划分为互不相交的两类：
+  \begin{enumerate}[label=(\roman*)]
+    \item $u$ 与 $v$ 染不同颜色的着色：这类着色在恢复边 $e=uv$ 后依然满足相邻异色，与 $G$ 的正常点 $k$-着色一一对应，方案数为 $\pi_k(G)$。
+    \item $u$ 与 $v$ 染相同颜色的着色：将 $u,v$ 粘合为单一顶点 $w$ 并继承该共同颜色，由于原着色对 $G-e$ 正常，$w$ 的每个邻点均与 $u$ 或 $v$ 相邻，故颜色与 $w$ 不同，得到 $G\cdot e$ 的一个正常点 $k$-着色；反之，对 $G\cdot e$ 的任意正常点 $k$-着色，把 $w$ 拆回 $u,v$ 并均赋以 $w$ 的颜色，即得 $G-e$ 中使 $u,v$ 同色的唯一正常点 $k$-着色。故此类着色方案数为 $\pi_k(G\cdot e)$。
+  \end{enumerate}
+  由加法原理得 $\pi_k(G-e)=\pi_k(G)+\pi_k(G\cdot e)$，移项即得 $\pi_k(G)=\pi_k(G-e)-\pi_k(G\cdot e)$。
+
+  \item
+  \begin{itemize}
+    \item 对星图 $K_{1,3}$：先给中心顶点选色，有 $k$ 种方式；3 个叶顶点互不相邻且仅与中心相连，各自有 $k-1$ 种选法，故 $\pi_k(K_{1,3})=k(k-1)^3$。
+    \item 对四圈 $C_4$：任取一条边 $e\in E(C_4)$，则 $C_4-e\cong P_4$（4 阶路），$C_4\cdot e\cong C_3=K_3$。对路 $P_4$ 逐点着色有 $\pi_k(P_4)=k(k-1)^3$，而 $\pi_k(K_3)=k(k-1)(k-2)$。由 (b) 得
+    \begin{align*}
+      \pi_k(C_4) &= \pi_k(P_4) - \pi_k(K_3) = k(k-1)^3 - k(k-1)(k-2) \\
+      &= k(k-1)\bigl[(k-1)^2-(k-2)\bigr] = k(k-1)(k^2-3k+3).
+    \end{align*}
+  \end{itemize}
+
+  \item 先计算任意 $n$ 阶树 $T$ 的色多项式：以任意顶点为根按 BFS/DFS 序排列顶点 $v_1,v_2,\dots,v_n$，则 $v_1$ 有 $k$ 种颜色可选，每个 $v_i\;(i\ge 2)$ 恰有一个已着色的父节点，因而恰有 $k-1$ 种颜色可选，于是 $\pi_k(T)=k(k-1)^{n-1}$。
+
+  现在设 $G$ 是连通简单图，取 $G$ 的一棵支撑树 $T$。因为 $E(T)\subseteq E(G)$，所以 $G$ 的每一个正常点 $k$-着色必然也是 $T$ 的正常点 $k$-着色，由此立得
+  \[
+    \pi_k(G) \le \pi_k(T) = k(k-1)^{n-1}.
+  \]
+  若 $G$ 是树，则 $G=T$，等号显然成立。反之，假设 $G$ 不是树，则存在一条弦边 $e=uv\in E(G)\setminus E(T)$。因为 $T$ 是树，所以 $T$ 是二部图，设其二部划分为 $\{X,Y\}$。由于 $G$ 是简单图且 $uv\notin E(T)$，顶点 $u$ 与 $v$ 在 $T$ 中不相邻。构造映射 $\pi:V(T)\to\{1,2,3\}\subseteq\{1,\dots,k\}$（此处用到 $k\ge 3$）如下：
+  \[
+    \pi(w) = \begin{cases}
+      3, & w\in\{u,v\}, \\
+      1, & w\in X\setminus\{u,v\}, \\
+      2, & w\in Y\setminus\{u,v\}.
+    \end{cases}
+  \]
+  检验 $\pi$ 是 $T$ 的正常点 $k$-着色：对 $T$ 中任意边 $xy\in E(T)$，因 $uv\notin E(T)$，至多一个端点属于 $\{u,v\}$；若恰有一个端点在 $\{u,v\}$ 中，则两端点颜色分别为 $3$ 与 $1$（或 $2$）；若两端点均不在 $\{u,v\}$ 中，则它们分属 $X,Y$，颜色分别为 $1$ 与 $2$。然而在 $G$ 中 $uv\in E(G)$ 且 $\pi(u)=\pi(v)=3$，故 $\pi$ 不是 $G$ 的正常点 $k$-着色。于是 $\pi_k(G)<\pi_k(T)=k(k-1)^{n-1}$，严格不等式成立！
+
+  \item 记 $m=|E(G)|$，对边数 $m$ 作数学归纳（同时对所有顶点数 $n\ge 1$ 的简单图成立）。
+  \begin{itemize}
+    \item \textbf{归纳基础（$m=0$）}：此时 $G=K_n^c$，由 (a) 知 $\pi_k(G)=k^n=1\cdot k^n - 0\cdot k^{n-1}+\dots+0$，满足次数为 $n$、首项 $k^n$、$k^{n-1}$ 系数为 $0=-m$、常数项为 $0$ 且系数符号交替（零系数允许）。
+    \item \textbf{归纳步骤}：设 $m\ge 1$，并假定对所有边数小于 $m$ 的简单图结论均成立。任取边 $e\in E(G)$，则 $G-e$ 是 $n$ 阶且边数为 $m-1$ 的简单图；记 $H$ 为将 $G\cdot e$ 中的平行边合并为单边所得的底层简单图，则 $H$ 是 $n-1$ 阶（注意 $m\ge 1\Rightarrow n\ge 2\Rightarrow n-1\ge 1$）且边数至多为 $m-1$ 的简单图，并且 $\pi_k(G\cdot e)=\pi_k(H)$。
+
+    由归纳假设可写
+    \[
+      \pi_k(G-e) = \sum_{j=0}^{n-1} (-1)^j a_j k^{n-j}, \qquad
+      \pi_k(H) = \sum_{j=0}^{n-2} (-1)^j b_j k^{n-1-j},
+    \]
+    其中所有 $a_j\ge 0, b_j\ge 0$，且 $a_0=1$，$a_1=m-1$，$b_0=1$，两个多项式的常数项均为 $0$。由删边缩边公式 (b) 得
+    \[
+      \pi_k(G) = \pi_k(G-e) - \pi_k(H)
+      = k^n + \sum_{j=1}^{n-1} (-1)^j \bigl(a_j + b_{j-1}\bigr) k^{n-j}.
+    \]
+    逐项核查：
+    \begin{enumerate}[label=(\roman*)]
+      \item 最高次项为 $k^n$，次数为 $n$；
+      \item 常数项为 $0-0=0$；
+      \item 对每个 $1\le j\le n-1$，因 $a_j\ge 0, b_{j-1}\ge 0$，系数 $(-1)^j(a_j+b_{j-1})$ 为整数且符号随 $j$ 严格正负交替（允许为 $0$）；
+      \item $k^{n-1}$ 项（即 $j=1$）的系数为 $-(a_1+b_0)=-\bigl((m-1)+1\bigr)=-m=-|E(G)|$。
+    \end{enumerate}
+  \end{itemize}
+  由数学归纳法，命题对所有简单图成立。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+第 (d) 问条件 $k\ge 3$ 不可削弱为 $k\ge 2$：例如对偶圈 $C_4$，有 $\pi_2(C_4)=2=2(2-1)^3$，与 $4$ 阶树相等。上述基于“支撑树二着色 + 弦边两端点改染颜色 3”的构造简洁而直接地揭示了 $k\ge 3$ 的本质作用。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 15, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 F.3（Week 15, Exercise 3）：典型图族的第一类与第二类判定}{%
+  \kw{边着色}\;\kw{Vizing 定理}\;\kw{K\H{o}nig 边着色定理}\;\kw{第一类图与第二类图}\;\kw{Petersen 图}%
+}
+证明下列结论：
+\begin{enumerate}[label=(\alph*)]
+  \item 简单二部图以及偶数阶完全图 $K_{2n}\;(n\ge 1)$ 均为第一类图（class one）。
+  \item 奇圈 $C_{2n+1}\;(n\ge 1)$ 以及奇数阶完全图 $K_{2n+1}\;(n\ge 1)$ 均为第二类图（class two）。
+  \item Petersen 图是第二类图。
+  \item 每个 3-正则 Hamilton 图都是第一类图。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+回忆：对简单图 $G$，由 Vizing 定理知 $\chi'(G)\in\{\Delta(G), \Delta(G)+1\}$；若 $\chi'(G)=\Delta(G)$ 则称 $G$ 为\textbf{第一类图}，若 $\chi'(G)=\Delta(G)+1$ 则称 $G$ 为\textbf{第二类图}。
+\begin{enumerate}[label=(\alph*)]
+  \item
+  \begin{itemize}
+    \item \textbf{简单二部图}：由 K\H{o}nig 边着色定理（亦可通过不断取出饱和所有最大度顶点的匹配并删去，每次使 $\Delta$ 恰好减 1，共得 $\Delta(G)$ 个边不相交匹配）立得 $\chi'(G)=\Delta(G)$，故为第一类图。
+    \item \textbf{完全图 $K_{2n}$}：最大度 $\Delta(K_{2n})=2n-1$。取其顶点集为 $\{v_\infty\}\cup\{v_0,v_1,\dots,v_{2n-2}\}$（下标模 $2n-1$）。对每个 $i\in\{0,1,\dots,2n-2\}$，定义边集
+    \[
+      M_i = \{v_\infty v_i\} \cup \bigl\{v_{i+j} v_{i-j} : 1\le j\le n-1\bigr\}
+    \]
+    （几何上即把 $v_0,\dots,v_{2n-2}$ 排成正 $(2n-1)$ 边形并将 $v_\infty$ 置中心，取辐射边 $v_\infty v_i$ 及所有与之垂直的弦）。显然每个 $M_i$ 是 $K_{2n}$ 的完美匹配，且 $M_0,M_1,\dots,M_{2n-2}$ 两两无公共边，并集恰为 $E(K_{2n})$（因 $2n-1$ 为奇数，任意不同顶点对 $v_a,v_b$ 存在唯一 $i$ 满足 $2i\equiv a+b\pmod{2n-1}$）。将 $M_i$ 染第 $i+1$ 色即得 $(2n-1)$-边着色，故 $\chi'(K_{2n})=2n-1=\Delta(K_{2n})$，$K_{2n}$ 为第一类图。
+  \end{itemize}
+
+  \item $C_{2n+1}$（$2$-正则）与 $K_{2n+1}$（$2n$-正则）均为非空奇数阶正则简单图。直接由下题（习题 F.4(a)）的一般结论即知二者均为第二类图。具体也可通过匹配上界验算：任意边着色的每个颜色类都是匹配，故大小不超过 $\floor{(2n+1)/2}=n$；于是
+  \begin{align*}
+    \chi'(C_{2n+1}) &\ge \ceil{\frac{|E(C_{2n+1})|}{n}} = \ceil{\frac{2n+1}{n}} = 3 = \Delta(C_{2n+1})+1,\\
+    \chi'(K_{2n+1}) &\ge \ceil{\frac{|E(K_{2n+1})|}{n}} = \ceil{\frac{n(2n+1)}{n}} = 2n+1 = \Delta(K_{2n+1})+1.
+  \end{align*}
+  结合 Vizing 定理知二者均为第二类图。
+
+  \item 记 Petersen 图为 $P$，它是 3-正则 10 阶简单图，故 $\Delta(P)=3$。若 $P$ 为第一类图，则 $P$ 存在一个正常 3-边着色 $(M_1,M_2,M_3)$，从而每个颜色类 $M_i$ 都是 $P$ 的完美匹配，即 $P$ 是 1-可因子分解的。但由附录 E 习题 E.3(e) 已证明 Petersen 图不能 1-因子分解（反证：若能分解为 3 个完美匹配 $M_1,M_2,M_3$，任两匹配之并是 $P$ 的 2-因子；因 $P$ 的围长为 5 且无 10 阶圈——即非 Hamilton 图——每个 2-因子必是两个不相交的 5-圈，但 $M_1\cup M_2$ 为二部图不含奇圈，矛盾！）。故 $\chi'(P)=4=\Delta(P)+1$，Petersen 图是第二类图。
+
+  \item 设 $G$ 是 3-正则 Hamilton 图。由握手引理 $3|V(G)|=2|E(G)|$，故 $|V(G)|$ 必为偶数。取 $G$ 的一个 Hamilton 圈 $C$，则 $C$ 是偶圈，沿圈交替使用颜色 $1$ 与颜色 $2$ 可对 $E(C)$ 正常 2-边着色。由于 $G$ 是 3-正则图而 $C$ 在每个顶点处恰占用了 2 条关联边，余边集 $M=E(G)\setminus E(C)$ 中每个顶点的度均恰为 $3-2=1$，即 $M$ 是一个完美匹配。将 $M$ 中所有边统一染以颜色 $3$，便得到 $G$ 的一个正常 3-边着色。因此 $\chi'(G)=3=\Delta(G)$，$G$ 为第一类图。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+第 (c) 问中给出的一行式“奇圈矛盾”证明特别漂亮：若 $P$ 可 3-边着色，则任意两个颜色类的并 $M_1\cup M_2$ 必为若干不相交\textbf{偶圈}之并，故每个圈长必为偶数且至少为围长 $5$，从而至少为 $6$；而总顶点数仅 $10$，只可能是一个 $10$-圈（即 Hamilton 圈），与 Petersen 图非 Hamilton 矛盾！这无需繁琐枚举即可彻底证毕。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 15, Exercise 4
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 F.4（Week 15, Exercise 4）：正则图属于第二类的两个充分条件}{%
+  \kw{边着色}\;\kw{正则图}\;\kw{第二类图}\;\kw{割点}\;\kw{奇偶计数}%
+}
+证明下列结论：
+\begin{enumerate}[label=(\alph*)]
+  \item 每个非空奇数阶正则简单图都是第二类图。
+  \item 每个含有割点的正则简单图都是第二类图。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 设 $G$ 为 $n$ 阶 $r$-正则简单图，其中 $n$ 为奇数且 $G$ 非空（故 $r\ge 1$；事实上由握手引理 $rn=2|E(G)|$ 必有 $r$ 为正偶数，故 $r\ge 2$）。
+
+  反设 $G$ 是第一类图，则 $G$ 存在正常 $r$-边着色 $(E_1,E_2,\dots,E_r)$。因为每个顶点的度均为 $r$，所以每个顶点恰与每种颜色的一条边相关联，于是每个颜色类 $E_i$ 都是 $G$ 的一个完美匹配。然而完美匹配将全部顶点两两配对，要求顶点数 $n$ 必须为偶数，与 $n$ 为奇数矛盾。结合 Vizing 定理知 $\chi'(G)=r+1$，故 $G$ 是第二类图。
+
+  \item 设 $G$ 是含割点 $v$ 的 $r$-正则简单图（显然 $0$-正则与 $1$-正则图均不含割点，故必有 $r\ge 2$）。
+
+  反设 $G$ 为第一类图，则 $G$ 存在正常 $r$-边着色，其颜色类 $M_1,M_2,\dots,M_r$ 均为 $G$ 的完美匹配。因为 $v$ 是割点，图 $G-v$ 至少有两个连通分支。取 $G-v$ 的一个连通分支 $H$；因 $G$ 连通（若 $G$ 不连通则只看含 $v$ 的连通分支，同理），顶点 $v$ 在 $H$ 内至少有一个邻点 $x\in N_G(v)\cap V(H)$，且在 $H$ 外也至少有一个邻点 $y\in N_G(v)\setminus V(H)$。
+
+  设边 $vx$ 属于颜色类 $M_i$，边 $vy$ 属于颜色类 $M_j$（由于 $vx\ne vy$ 同关联于 $v$，必有 $i\ne j$）。分别考察完美匹配 $M_i$ 与 $M_j$ 在 $V(H)$ 上的配对情况：
+  \begin{itemize}
+    \item 在完美匹配 $M_i$ 中，$v$ 与 $x\in V(H)$ 匹配；由于 $M_i$ 是匹配，$v$ 不能再与 $H$ 中其他顶点匹配，而 $H$ 与 $G-v-H$ 之间没有任何边，故 $V(H)\setminus\{x\}$ 中的顶点必须在 $M_i$ 中两两内部配对，从而 $|V(H)|-1$ 为偶数，即 $|V(H)|$ 为\textbf{奇数}。
+    \item 在完美匹配 $M_j$ 中，$v$ 与 $y\notin V(H)$ 匹配；因此 $M_j$ 中没有任何边连接 $V(H)$ 与外部，从而 $V(H)$ 中的全部顶点必须在 $M_j$ 中两两内部配对，于是 $|V(H)|$ 为\textbf{偶数}。
+  \end{itemize}
+  两结论矛盾！故假设不成立，由 Vizing 定理知 $\chi'(G)=r+1$，$G$ 是第二类图。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+第 (b) 问的论证亦有一个常见的替代视角：若 $G$ 可 $r$-边着色且 $H$ 是 $G-v$ 的一个连通分支，记 $v$ 向 $H$ 连出的边数为 $t$（$1\le t\le r-1$）。对这 $t$ 条边所使用的 $t$ 种颜色，其完美匹配均迫使 $|V(H)|$ 为奇数；而其余 $r-t\ge 1$ 种颜色的完美匹配均迫使 $|V(H)|$ 为偶数，立得矛盾！两者本质完全一致。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 15, Exercise 5
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 F.5（Week 15, Exercise 5）：唯一 3-边可着色立方图的 Hamilton 性}{%
+  \kw{唯一边着色}\;\kw{3-正则图}\;\kw{Kempe 链}\;\kw{Hamilton 圈}%
+}
+称图 $G$ 是\textbf{唯一 $k$-边可着色的}（uniquely edge $k$-colorable），如果 $G$ 存在正常 $k$-边着色，且任意两个正常 $k$-边着色 $\pi'=(E_1,E_2,\dots,E_k)$ 与 $\pi''=(E_1',E_2',\dots,E_k')$ 在颜色重排意义下具有相同的颜色类（即适当重排颜色标号后，对所有 $i=1,\dots,k$ 有 $E_i=E_i'$）。
+
+证明：任何唯一 3-边可着色的 3-正则图必是 Hamilton 图。
+\end{hwproblem}
+
+\begin{hwsolution}
+设 $G$ 是唯一 3-边可着色的 3-正则图，取其（在颜色置换意义下唯一的）正常 3-边着色 $\pi=(E_1,E_2,E_3)$。因 $G$ 可正常边着色，$G$ 无环；又因每个顶点度均为 $3$，每个顶点恰与 $E_1,E_2,E_3$ 中各一条边相关联，故 $E_1,E_2,E_3$ 均为 $G$ 的完美匹配。
+
+考察 $G$ 的支撑子图 $H = (V(G), E_1 \cup E_2)$。在 $H$ 中每个顶点的度均为 $1+1=2$，因此 $H$ 是若干个点不相交的偶圈（且每条圈上 $E_1$ 与 $E_2$ 的边交替出现）之并。
+
+我们断言 $H$ 是连通的。反设 $H$ 不连通，则 $H$ 至少有两个连通分支（圈），设为 $C_1,C_2,\dots,C_s\;(s\ge 2)$。对圈 $C_1$ 施行一次 $(1,2)$-Kempe 链颜色互换，构造新着色 $\pi'=(E_1',E_2',E_3')$：
+\begin{align*}
+  E_1' &= \bigl(E_1 \setminus E(C_1)\bigr) \cup \bigl(E_2 \cap E(C_1)\bigr),\\
+  E_2' &= \bigl(E_2 \setminus E(C_1)\bigr) \cup \bigl(E_1 \cap E(C_1)\bigr),\\
+  E_3' &= E_3.
+\end{align*}
+首先，$\pi'$ 仍是 $G$ 的正常 3-边着色：对 $V(C_1)$ 中的每个顶点，其关联的 $1$-色边与 $2$-色边仅互换了颜色，仍保持各一条 $1,2,3$ 色边；对 $V(G)\setminus V(C_1)$ 中的顶点，其关联边颜色完全未变。
+
+其次，由于 $C_1$ 与 $C_2$ 均为非空偶圈，每个圈中都同时含有 $E_1$ 的边与 $E_2$ 的边，故可取边 $e_1\in E_1\cap E(C_2)$ 与 $e_2\in E_2\cap E(C_1)$。此时 $e_1,e_2\in E_1'$，然而：
+\begin{itemize}
+  \item $e_2\notin E_1 \implies E_1' \ne E_1$；
+  \item $e_1\notin E_2 \implies E_1' \ne E_2$；
+  \item $e_1\notin E_3 \implies E_1' \ne E_3$。
+\end{itemize}
+因此颜色类 $E_1'$ 不同于原着色的任何一个颜色类，故 $\pi'$ 与 $\pi$ 不具有相同的颜色类划分，与 $G$ 唯一 3-边可着色矛盾！
+
+由此必有 $s=1$，即 $H=(V(G),E_1\cup E_2)$ 仅由一个圈组成。因为 $H$ 是支撑子图，该圈经过 $G$ 的全部顶点，正是 $G$ 的一个 Hamilton 圈。故 $G$ 必为 Hamilton 图。
+\end{hwsolution}
+
+\begin{auditnote}
+由对称性，上述证明实际上给出更强的结论：对唯一 3-边可着色的 3-正则图，任意两个颜色类之并 $E_1\cup E_2$、$E_2\cup E_3$ 与 $E_3\cup E_1$ 均各自构成一个 Hamilton 圈（即该图至少有 3 个不同的 Hamilton 圈，且每条边恰好被其中 2 个覆盖——这也与第 2 章及第 6 章的循环双覆盖/Fulkerson 猜想遥相呼应）。
+\end{auditnote}

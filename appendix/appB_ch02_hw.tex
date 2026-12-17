@@ -1,0 +1,864 @@
+% ============================================================================
+% Appendix B: Chapter 2 Homework Solutions (Weeks 6 & 7)
+% ============================================================================
+\chapter{第 2 章习题讲义：树与图空间}\label{app:ch02}
+
+\begin{chaptersummary}[本附录涵盖范围]
+本附录对应正文\textbf{第 2 章（树与图空间）}，完整收录 2026 秋季学期 \textbf{Week 6}（全部 5 题）与 \textbf{Week 7}（全部 4 道必做题及 1 道选做题），共计 10 道习题（编号为\textbf{习题 B.1--B.10}）。内容涵盖：
+\begin{itemize}
+  \item \textbf{树、森林与边割结构}（B.1--B.3）：树的二部性与叶点数下界、子集族并元保持定理（Bondy 定理对偶）、键的对称差与割函数次模性；
+  \item \textbf{图的向量空间与支撑树计数}（B.4--B.7）：圈空间 $\Cspace(D)$ 与割空间 $\Bspace(D)$、连通图关联矩阵的割空间基、基本圈基矩阵 $\mathbf{C}_F$ 的幺模性、删边缩边递推公式 $\tau(D)=\tau(D\cdot a)+\tau(D-a)$；
+  \item \textbf{图论算法与前沿猜想特例}（B.8--B.10）：Kruskal 最小支撑树算法正确性证明与实例求解、六城市最低机票航线表（全源最短路）、Berge--Fulkerson 猜想与 Berge 猜想的特例证明及亚 Hamilton 立方图研究现状。
+\end{itemize}
+全部解答均综合官方参考解答与个人提交解答进行了逐行数学审校，并对所有计算题通过程序独立验算确保零误差。
+\end{chaptersummary}
+
+% ----------------------------------------------------------------------------
+% Week 6, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 B.1（Week 6, Exercise 1）：树的二部性与较大部类的叶点数下界}{%
+  \kw{树}\;\kw{二部图}\;\kw{二部划分}\;\kw{叶点数下界}\;\kw{握手计数}%
+}
+设 $T$ 是一棵非平凡树（$|V(T)|\ge 2$）。证明：
+\begin{enumerate}[label=(\alph*)]
+  \item $T$ 是二部图；
+  \item 设 $\{X,Y\}$ 是 $T$ 的二部划分，则：
+  \begin{enumerate}[label=(\roman*)]
+    \item 若 $|X|\ge |Y|$，则 $X$ 中至少含有一个 $1$ 度顶点（叶点）；
+    \item 若 $|X|=|Y|+k$，则 $X$ 中至少含有 $k+1$ 个 $1$ 度顶点。
+  \end{enumerate}
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 任取一顶点 $v\in V(T)$ 为根，按各顶点到 $v$ 的距离奇偶性将 $V(T)$ 划分为两个不相交子集：
+  \[
+    X = \set{x\in V(T) : d_T(v,x)\text{ 为偶数}}, \qquad
+    Y = \set{x\in V(T) : d_T(v,x)\text{ 为奇数}}.
+  \]
+  因 $T$ 非平凡且连通，$v\in X$ 且 $v$ 至少有一个邻点属于 $Y$，故 $X,Y$ 均非空。对 $T$ 中任意一条边 $uw\in E(T)$，考察 $T$ 中唯一的 $(v,u)$-路 $P$：
+  \begin{itemize}
+    \item 若 $w\in V(P)$，则 $w$ 必为 $u$ 在 $P$ 上的前驱（否则 $P$ 上从 $w$ 到 $u$ 的子路与边 $uw$ 构成圈，与 $T$ 无圈矛盾），此时 $d_T(v,u)=d_T(v,w)+1$；
+    \item 若 $w\notin V(P)$，则 $P+uw$ 是 $T$ 中唯一的 $(v,w)$-路，此时 $d_T(v,w)=d_T(v,u)+1$。
+  \end{itemize}
+  两种情形均有 $|d_T(v,u)-d_T(v,w)|=1$，从而 $d_T(v,u)$ 与 $d_T(v,w)$ 奇偶性相反，即边 $uw$ 的两个端点分属 $X$ 与 $Y$。因此 $T$ 是以 $\{X,Y\}$ 为二部划分的二部图。
+
+  （注：亦可直接利用二部图刻画定理——树不含圈，故不含奇圈，因此必为二部图；且因 $T$ 连通，二部划分在交换 $X,Y$ 意义下唯一。）
+
+  \item 记 $\ell = \abs{\set{x\in X : d_T(x)=1}}$ 为 $X$ 中度为 $1$ 的顶点个数。由于 $T$ 是非平凡树（连通且 $|V(T)|\ge 2$），$T$ 不含孤立点，即每个顶点的度均至少为 $1$。因此，$X$ 中其余 $|X|-\ell$ 个顶点的度均至少为 $2$。
+
+  又因 $\{X,Y\}$ 是 $T$ 的二部划分，$T$ 的每条边恰有一个端点落在 $X$ 中，结合树的边数公式 $|E(T)|=|V(T)|-1=|X|+|Y|-1$，得
+  \[
+    \ell + 2(|X|-\ell) \le \sum_{x\in X} d_T(x) = |E(T)| = |X|+|Y|-1.
+  \]
+  整理即得核心下界：
+  \begin{equation}\label{eq:appB-leaf-bound}
+    \ell \ge |X| - |Y| + 1.
+  \end{equation}
+  \begin{enumerate}[label=(\roman*)]
+    \item 若 $|X|\ge |Y|$，由 \eqref{eq:appB-leaf-bound} 立得 $\ell \ge 1$，即 $X$ 中至少含有一个 $1$ 度顶点；
+    \item 若 $|X|=|Y|+k$，由 \eqref{eq:appB-leaf-bound} 立得 $\ell \ge k+1$，即 $X$ 中至少含有 $k+1$ 个 $1$ 度顶点（即使 $k\le -1$，也有 $\ell \ge 0 \ge k+1$ 平凡成立）。
+  \end{enumerate}
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+下界 $\ell \ge k+1$ 是紧的：对任意 $k\ge 0$，取星图 $K_{1,k+1}$，令 $X$ 为全部 $k+1$ 个叶点、$Y$ 为中心点，则 $|X|-|Y|=k$ 且 $X$ 中恰有 $k+1$ 个叶点。另外，题设中“非平凡连通”不可省略——若允许孤立点（$0$ 度点），则 $\sum_{x\in X}d_T(x)\ge \ell+2(|X|-\ell)$ 不再成立。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 6, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 B.2（Week 6, Exercise 2）：子集族并元保持定理（Bondy 定理对偶形式）}{%
+  \kw{树与森林}\;\kw{对称差}\;\kw{Bondy 定理}\;\kw{标号图消圈法}%
+}
+设 $\mathcal{A}=\{A_1,A_2,\dots,A_n\}$ 是集合 $X=\{1,2,\dots,n\}$ 的 $n$ 个互不相同的子集构成的族。证明：存在元素 $x\in X$，使得
+\[
+  A_1\cup\{x\},\; A_2\cup\{x\},\; \dots,\; A_n\cup\{x\}
+\]
+仍然两两互不相同。
+\end{hwproblem}
+
+\begin{hwsolution}
+\textbf{证法一（反证法与标号图含圈矛盾）：}假设不存在满足条件的 $x\in X$。则对每一个 $x\in X$，均存在一对不同的集合 $A_i,A_j\in\mathcal{A}\;(i\ne j)$，使得
+\[
+  A_i\cup\{x\} = A_j\cup\{x\}.
+\]
+对于任意元素 $y\in X\setminus\{x\}$，有 $y\in A_i \iff y\in A_i\cup\{x\} = A_j\cup\{x\} \iff y\in A_j$，故对称差满足 $A_i\symdiff A_j \subseteq \{x\}$。又因 $A_i\ne A_j$，对称差非空，从而必有
+\[
+  A_i \symdiff A_j = \{x\}.
+\]
+现在构造边标号图 $G$：令 $V(G)=\mathcal{A}$（共 $n$ 个顶点）；对每个 $x\in X$，任取一对满足 $A_i\symdiff A_j=\{x\}$ 的顶点 $A_i,A_j$，连一条边 $A_iA_j$ 并赋予标号 $x$。
+
+注意 $G$ 是\emphcolor{简单图}且恰好有 $n$ 条边、$n$ 个互异的边标号：事实上，若不同元素 $x\ne x'$ 选到了同一对顶点 $\{A_i,A_j\}$，则 $\{x\}=A_i\symdiff A_j=\{x'\}$，矛盾。
+
+由于 $G$ 有 $n$ 个顶点和 $n$ 条边，满足 $|E(G)|=n > n-\omega(G)$，故 $G$ 不是森林，必含一个圈
+\[
+  C = A_{i_1} A_{i_2} \cdots A_{i_k} A_{i_1} \qquad (k\ge 3).
+\]
+利用对称差运算 $\symdiff$ 的结合律、交换律以及 $A\symdiff A=\emptyset$，有
+\[
+  A_{i_1}\symdiff A_{i_k}
+  = (A_{i_1}\symdiff A_{i_2}) \symdiff (A_{i_2}\symdiff A_{i_3}) \symdiff \cdots \symdiff (A_{i_{k-1}}\symdiff A_{i_k})
+  \subseteq \bigcup_{j=1}^{k-1} (A_{i_j}\symdiff A_{i_{j+1}}).
+\]
+记边 $A_{i_1}A_{i_k}$ 的标号为 $x^*$，边 $A_{i_j}A_{i_{j+1}}$ 的标号为 $x_j\;(1\le j\le k-1)$。上式化为
+\[
+  \{x^*\} \subseteq \{x_1, x_2, \dots, x_{k-1}\},
+\]
+即存在某个 $1\le j\le k-1$ 使得 $x^*=x_j$，这与 $G$ 中所有边的标号两两互异矛盾！故假设不成立，存在所求的 $x\in X$。
+
+\medskip
+\textbf{证法二（取补集归约至 Bondy 定理）：}对每个 $i=1,\dots,n$，令 $B_i = X\setminus A_i$。由于取补运算是 $2^X$ 上的双射，族 $\mathcal{B}=\{B_1,\dots,B_n\}$ 也是 $X$ 的 $n$ 个互不相同的子集。由正文第 2 章的 \textbf{Bondy 定理（1972）}，存在 $x\in X$ 使得 $B_1\setminus\{x\},\dots,B_n\setminus\{x\}$ 两两互不相同。由 De Morgan 律，
+\[
+  A_i \cup \{x\} = X \setminus \bigl((X\setminus A_i)\setminus\{x\}\bigr) = X \setminus (B_i\setminus\{x\}).
+\]
+再次利用取补运算的单射性，即知 $A_1\cup\{x\},A_2\cup\{x\},\dots,A_n\cup\{x\}$ 两两互不相同。
+\end{hwsolution}
+
+\begin{auditnote}
+证法一中需要显式确认“不同元素 $x\ne x'$ 不可能连出重边”，因为标号 $x$ 被端点集合的对称差 $A_i\symdiff A_j=\{x\}$ 唯一确定；从而保证了 $|E(G)|=n$ 且 $G$ 无平行边、无自环，进而由 $e(G)=n>n-\omega(G)$ 直接得到圈的存在性。证法二则优雅地揭示了本题与正文 Bondy 定理之间的完全对偶关系。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 6, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 B.3（Week 6, Exercise 3）：两个键的对称差必为边割集且包含键}{%
+  \kw{边割集}\;\kw{键（极小边割）}\;\kw{对称差}\;\kw{割函数次模性}%
+}
+证明：若 $B_1$ 和 $B_2$ 是图 $G$ 的两个（不同的）键（bond），则它们的对称差 $B_1\symdiff B_2$ 是一个边割集，从而包含一个键。
+\end{hwproblem}
+
+\begin{hwsolution}
+设 $B_1,B_2$ 是 $G$ 的两个不同键（$B_1\ne B_2$）。由边割集与键的定义，存在 $V(G)$ 的非空真子集 $X_1,X_2\subsetneq V(G)$，使得
+\[
+  B_1 = [X_1,\overbar{X}_1], \qquad B_2 = [X_2,\overbar{X}_2],
+\]
+其中 $\overbar{X}_i = V(G)\setminus X_i$（$i=1,2$）。令
+\[
+  S = X_1\symdiff X_2 = (X_1\cap\overbar{X}_2) \cup (\overbar{X}_1\cap X_2),
+\]
+则其补集为
+\[
+  \overbar{S} = V(G)\setminus S = (X_1\cap X_2) \cup (\overbar{X}_1\cap\overbar{X}_2).
+\]
+我们将 $V(G)$ 按 $X_1,X_2$ 划分为四个互不相交的区域，如图~\ref{fig:appB-bond-symdiff} 所示。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  % 2x2 grid regions
+  \fill[ThmBg]   (0,1.6) rectangle (2.6,3.2);
+  \fill[ProbBg]  (2.6,1.6) rectangle (5.2,3.2);
+  \fill[ProbBg]  (0,0) rectangle (2.6,1.6);
+  \fill[ThmBg]   (2.6,0) rectangle (5.2,1.6);
+
+  \draw[NavyPrimary, thick] (0,0) rectangle (5.2,3.2);
+  \draw[NavyPrimary, thick] (2.6,0) -- (2.6,3.2);
+  \draw[NavyPrimary, thick] (0,1.6) -- (5.2,1.6);
+
+  % Outer axis labels
+  \node[above=3pt, font=\sffamily\bfseries\color{NavyPrimary}] at (1.3,3.2) {$X_2$};
+  \node[above=3pt, font=\sffamily\bfseries\color{NavyPrimary}] at (3.9,3.2) {$\overbar{X}_2$};
+  \node[left=4pt,  font=\sffamily\bfseries\color{NavyPrimary}] at (0,2.4) {$X_1$};
+  \node[left=4pt,  font=\sffamily\bfseries\color{NavyPrimary}] at (0,0.8) {$\overbar{X}_1$};
+
+  % Cell labels
+  \node[font=\small] at (0.85,2.75) {$X_1\cap X_2$};
+  \node[font=\small] at (4.35,2.75) {$X_1\cap\overbar{X}_2$};
+  \node[font=\small] at (0.85,0.45) {$\overbar{X}_1\cap X_2$};
+  \node[font=\small] at (4.35,0.45) {$\overbar{X}_1\cap\overbar{X}_2$};
+
+  % S / S-bar badges
+  \node[font=\footnotesize\sffamily\color{ThmColor}] at (0.55,2.05) {$(\overbar{S})$};
+  \node[font=\footnotesize\sffamily\color{ProbColor}] at (4.65,2.05) {$(S)$};
+  \node[font=\footnotesize\sffamily\color{ProbColor}] at (0.55,1.15) {$(S)$};
+  \node[font=\footnotesize\sffamily\color{ThmColor}] at (4.65,1.15) {$(\overbar{S})$};
+
+  % Horizontal & vertical arrows (B1 \symdiff B2)
+  \draw[ConjColor, very thick, {Stealth[length=5pt]}-{Stealth[length=5pt]}] (1.85,2.4) -- (3.35,2.4);
+  \draw[ConjColor, very thick, {Stealth[length=5pt]}-{Stealth[length=5pt]}] (1.85,0.8) -- (3.35,0.8);
+  \draw[ConjColor, very thick, {Stealth[length=5pt]}-{Stealth[length=5pt]}] (1.3,2.05) -- (1.3,1.15);
+  \draw[ConjColor, very thick, {Stealth[length=5pt]}-{Stealth[length=5pt]}] (3.9,2.05) -- (3.9,1.15);
+
+  % Diagonal dashed arrows (B1 \cap B2)
+  \draw[ThmColor, thick, dashed, {Stealth[length=5pt]}-{Stealth[length=5pt]}] (1.75,2.15) -- (3.45,1.05);
+  \draw[ThmColor, thick, dashed, {Stealth[length=5pt]}-{Stealth[length=5pt]}] (1.75,1.05) -- (3.45,2.15);
+
+  % Legend
+  \draw[ConjColor, very thick, {Stealth[length=5pt]}-{Stealth[length=5pt]}] (6.0,2.2) -- (6.9,2.2);
+  \node[right, font=\small] at (7.0,2.2) {$B_1\symdiff B_2 = [S,\overbar{S}]$（平行于坐标轴的边）};
+  \draw[ThmColor, thick, dashed, {Stealth[length=5pt]}-{Stealth[length=5pt]}] (6.0,1.1) -- (6.9,1.1);
+  \node[right, font=\small] at (7.0,1.1) {$B_1\cap B_2$（对角跨区边）};
+\end{tikzpicture}
+\caption{顶点集按 $X_1,X_2$ 的四区划分：$B_1\symdiff B_2$ 恰为连接 $S$（橙色区）与 $\overbar{S}$（蓝色区）的全部边。}
+\label{fig:appB-bond-symdiff}
+\end{figure}
+
+下面给出严格的代数验证。对任意子集 $A\subseteq V(G)$，记其在二元域 $\F_2$ 上的示性函数为 $\chi_A:V(G)\to\F_2$（当 $v\in A$ 时取 $1$，否则取 $0$）。对任意边 $e=uv\in E(G)$，有
+\[
+  e\in B_i = [X_i,\overbar{X}_i] \iff \chi_{X_i}(u)+\chi_{X_i}(v)=1 \pmod{2}\qquad (i=1,2).
+\]
+因而 $e\in B_1\symdiff B_2$ 当且仅当 $e$ 恰属于 $B_1,B_2$ 之一，即
+\begin{align*}
+  e\in B_1\symdiff B_2
+  &\iff \bigl(\chi_{X_1}(u)+\chi_{X_1}(v)\bigr) + \bigl(\chi_{X_2}(u)+\chi_{X_2}(v)\bigr) = 1 \pmod{2} \\
+  &\iff \bigl(\chi_{X_1}(u)+\chi_{X_2}(u)\bigr) + \bigl(\chi_{X_1}(v)+\chi_{X_2}(v)\bigr) = 1 \pmod{2} \\
+  &\iff \chi_S(u) + \chi_S(v) = 1 \pmod{2} \\
+  &\iff e\in [S,\overbar{S}].
+\end{align*}
+因此 $B_1\symdiff B_2 = [S,\overbar{S}]$。
+
+进一步验证非空性：由于 $B_1\ne B_2$，对称差 $B_1\symdiff B_2$ 非空；从而 $[S,\overbar{S}]\ne\emptyset$，这迫使 $S$ 与 $\overbar{S}$ 均非空（即 $\emptyset\ne S\subsetneq V(G)$）。因此 $B_1\symdiff B_2=[S,\overbar{S}]$ 是 $G$ 的一个边割集。
+
+最后，由于 $B_1\symdiff B_2$ 是有限非空边割集，在包含于 $B_1\symdiff B_2$ 的所有边割集中必存在一个在包含关系下极小的元素 $B'\subseteq B_1\symdiff B_2$；由键的定义，$B'$ 是 $G$ 的一个键。证毕。
+\end{hwsolution}
+
+\begin{auditnote}
+\begin{enumerate}
+  \item \textbf{隐含前提 $B_1\ne B_2$}：教材与讲义将边割集定义为\emphcolor{非空}边子集 $B=[S,\overbar{S}]$（$\emptyset\ne S\subsetneq V(G)$），键定义为极小非空边割集。若允许 $B_1=B_2$，则 $B_1\symdiff B_2=\emptyset$，既非边割集亦不含键。故本题默认 $B_1,B_2$ 为两个\emphcolor{不同}的键（在 $\F_2$ 割空间视角下，若将 $\emptyset$ 视为零向量，则全部边割集连同 $\emptyset$ 在对称差 $\symdiff$ 下构成线性空间）。
+  \item \textbf{割函数的次模性}：记 $\partial(X)=[X,\overbar{X}]$。直接利用图~\ref{fig:appB-bond-symdiff} 中 6 类跨区边的计数比较（注意对角边在左端被计算 2 次而在右端被计算 0 次或 2 次），立得经典次模不等式与对称次模不等式：
+  \[
+    |\partial(X)| + |\partial(Y)| \ge |\partial(X\cap Y)| + |\partial(X\cup Y)|, \qquad
+    |\partial(X)| + |\partial(Y)| \ge |\partial(X\setminus Y)| + |\partial(Y\setminus X)|.
+  \]
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 6, Exercise 4
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 B.4（Week 6, Exercise 4）：圈向量、割向量及其构成的线性子空间}{%
+  \kw{边空间 $\E(D)$}\;\kw{圈向量与圈空间 $\Cspace(D)$}\;\kw{割向量与割空间 $\Bspace(D)$}\;\kw{上边缘算子 $\delta$}%
+}
+设 $C$ 是有向图 $D$ 的一个圈，$B$ 是 $D$ 的一个键。证明：
+\begin{enumerate}[label=(\alph*)]
+  \item $f_C\in\E(D)$ 是 $D$ 的圈向量，且 $D$ 的所有圈向量构成 $\E(D)$ 的一个线性子空间；
+  \item $g_B\in\E(D)$ 是 $D$ 的割向量，且 $D$ 的所有割向量构成 $\E(D)$ 的一个线性子空间。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+回忆讲义记号：对 $f\in\E(D)$ 与 $u\in V(D)$，记 $f^+(u)=\sum_{a\in E_D^+(u)}f(a)$、$f^-(u)=\sum_{a\in E_D^-(u)}f(a)$。
+\begin{enumerate}[label=(\alph*)]
+  \item 为圈 $C$ 选定一个正向绕行方向，记 $C^+$ 为与该正向一致的弧集，$C^-$ 为与该正向相反的弧集，则
+  \[
+    f_C(a) = \begin{cases}
+      1, & a\in C^+,\\
+      -1, & a\in C^-,\\
+      0, & a\notin E(C).
+    \end{cases}
+  \]
+  任取顶点 $u\in V(D)$，验证流量守恒条件 $f_C^+(u)-f_C^-(u)=0$：
+  \begin{itemize}
+    \item 若 $u\notin V(C)$，则 $u$ 不关联 $C$ 的任何弧，故 $f_C^+(u)=f_C^-(u)=0$。
+    \item 若 $C$ 是长度为 $1$ 的自环 $a=(u,u)$，则弧 $a$ 对 $f_C^+(u)$ 与 $f_C^-(u)$ 的贡献相同（同为 $1$ 或 $-1$），故 $f_C^+(u)-f_C^-(u)=0$。
+    \item 若 $u\in V(C)$ 且 $|E(C)|\ge 2$，则 $u$ 恰与 $C$ 的两条弧 $e_1,e_2$ 相关联：沿 $C$ 的正向，不妨设 $e_1$ 进入 $u$、$e_2$ 离开 $u$。分别计算二者对 $f_C^+(u)-f_C^-(u)$ 的贡献：
+    \begin{itemize}
+      \item 对 $e_1$：若 $e_1\in C^+$，则 $e_1\in E_D^-(u)$ 且 $f_C(e_1)=+1$，对 $f_C^+(u)-f_C^-(u)$ 贡献 $-1$；若 $e_1\in C^-$，则 $e_1\in E_D^+(u)$ 且 $f_C(e_1)=-1$，对 $f_C^+(u)-f_C^-(u)$ 亦贡献 $-1$。
+      \item 对 $e_2$：若 $e_2\in C^+$，则 $e_2\in E_D^+(u)$ 且 $f_C(e_2)=+1$，对 $f_C^+(u)-f_C^-(u)$ 贡献 $+1$；若 $e_2\in C^-$，则 $e_2\in E_D^-(u)$ 且 $f_C(e_2)=-1$，对 $f_C^+(u)-f_C^-(u)$ 亦贡献 $+1$。
+    \end{itemize}
+    两项相加即得 $f_C^+(u)-f_C^-(u)=(-1)+(+1)=0$，即 $f_C^+(u)=f_C^-(u)$。
+  \end{itemize}
+  由 $u\in V(D)$ 的任意性，$f_C$ 是 $D$ 的圈向量。
+
+  其次证明所有圈向量之集 $\Cspace(D)$ 是 $\E(D)$ 的线性子空间：
+  \begin{itemize}
+    \item \textbf{非空性}：零向量 $\mathbf{0}\in\E(D)$ 满足 $\mathbf{0}^+(u)=0=\mathbf{0}^-(u)$（$\forall u\in V(D)$），故 $\mathbf{0}\in\Cspace(D)$。
+    \item \textbf{线性封闭性}：任取 $f,h\in\Cspace(D)$ 与 $\alpha,\beta\in\R$，对任意 $u\in V(D)$ 有
+    \[
+      (\alpha f+\beta h)^+(u)
+      = \alpha f^+(u) + \beta h^+(u)
+      = \alpha f^-(u) + \beta h^-(u)
+      = (\alpha f+\beta h)^-(u),
+    \]
+    故 $\alpha f+\beta h\in\Cspace(D)$。
+  \end{itemize}
+  因此 $\Cspace(D)$ 是 $\E(D)$ 的线性子空间。
+
+  \item 设键 $B=E_D[S,\overbar{S}]$（$\emptyset\ne S\subsetneq V(D)$），其对应的割向量定义为
+  \[
+    g_B(a) = \begin{cases}
+      1, & a\in (S,\overbar{S}),\\
+      -1, & a\in (\overbar{S},S),\\
+      0, & a\notin B.
+    \end{cases}
+  \]
+  构造顶点空间 $\V(D)$ 中的示性函数 $\chi_S:V(D)\to\R$：
+  \[
+    \chi_S(u) = \begin{cases}
+      1, & u\in S,\\
+      0, & u\in\overbar{S}.
+    \end{cases}
+  \]
+  对 $D$ 中任意一条弧 $a=(x,y)\in E(D)$，逐一核对四种端点位置：
+  \begin{itemize}
+    \item $x\in S, y\in\overbar{S}$（即 $a\in(S,\overbar{S})$）：$\chi_S(x)-\chi_S(y)=1-0=1=g_B(a)$；
+    \item $x\in\overbar{S}, y\in S$（即 $a\in(\overbar{S},S)$）：$\chi_S(x)-\chi_S(y)=0-1=-1=g_B(a)$；
+    \item $x,y\in S$ 或 $x,y\in\overbar{S}$（即 $a\notin B$）：$\chi_S(x)-\chi_S(y)=0=g_B(a)$。
+  \end{itemize}
+  从而 $g_B = \delta\chi_S$，故 $g_B$ 是 $D$ 的割向量。
+
+  其次证明所有割向量之集 $\Bspace(D)$ 是 $\E(D)$ 的线性子空间：
+  \begin{itemize}
+    \item \textbf{非空性}：取零势函数 $0\in\V(D)$，有 $\mathbf{0}=\delta 0\in\Bspace(D)$。
+    \item \textbf{线性封闭性}：任取 $g_1,g_2\in\Bspace(D)$ 与 $\alpha,\beta\in\R$。由定义存在势函数 $\phi,\psi\in\V(D)$ 使得 $g_1=\delta\phi$、$g_2=\delta\psi$。令 $p=\alpha\phi+\beta\psi\in\V(D)$，则对任意弧 $a=(x,y)\in E(D)$ 有
+    \begin{align*}
+      (\alpha g_1+\beta g_2)(a)
+      &= \alpha\bigl(\phi(x)-\phi(y)\bigr) + \beta\bigl(\psi(x)-\psi(y)\bigr) \\
+      &= (\alpha\phi+\beta\psi)(x) - (\alpha\phi+\beta\psi)(y)
+      = (\delta p)(a).
+    \end{align*}
+    因此 $\alpha g_1+\beta g_2 = \delta(\alpha\phi+\beta\psi)\in\Bspace(D)$。
+  \end{itemize}
+  故 $\Bspace(D)$ 是 $\E(D)$ 的线性子空间。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+从线性映射的观点看，上述结论更为一目了然：令 $\mathbf{M}$ 为 $D$ 的关联矩阵，则上边缘算子 $\delta:\V(D)\to\E(D)$ 对应于线性映射 $p\mapsto p\mathbf{M}$（行向量乘法），故 $\Bspace(D)=\operatorname{im}(\delta)$ 是行空间；而圈向量方程组 $f^+(u)-f^-(u)=0$ 恰为 $\mathbf{M}f^\mathsf{T}=\mathbf{0}$，故 $\Cspace(D)=\ker(\mathbf{M})$ 是零空间。由此自动立得二者均为 $\E(D)$ 的子空间且互为正交补 $\E(D)=\Bspace(D)\oplus\Cspace(D)$。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 6, Exercise 5
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 B.5（Week 6, Exercise 5）：连通图关联矩阵删去任意一行构成割空间基矩阵}{%
+  \kw{关联矩阵 $\mathbf{M}$}\;\kw{割空间 $\Bspace(D)$}\;\kw{基矩阵}\;\kw{连通性与线性无关}%
+}
+设 $\mathbf{K}$ 是从连通有向图 $D$ 的关联矩阵 $\mathbf{M}$ 中删去任意一行后所得的矩阵。证明：$\mathbf{K}$ 是割空间 $\Bspace(D)$ 的一个基矩阵。
+\end{hwproblem}
+
+\begin{hwsolution}
+设 $|V(D)|=n$。若 $n=1$，则 $\dim\Bspace(D)=0$，删去唯一一行所得空矩阵平凡成立；以下设 $n\ge 2$。记 $\mathbf{r}_v\in\E(D)$ 为关联矩阵 $\mathbf{M}$ 中对应于顶点 $v\in V(D)$ 的行向量，并设 $\mathbf{K}$ 是从 $\mathbf{M}$ 中删去顶点 $u$ 所在行 $\mathbf{r}_u$ 后得到的 $(n-1)\times m$ 矩阵。我们分别证明 $\mathbf{K}$ 的行向量组张成 $\Bspace(D)$ 且线性无关：
+
+\begin{enumerate}
+  \item \textbf{张成性（$\operatorname{span}\{\mathbf{r}_v : v\in V(D)\setminus\{u\}\} = \Bspace(D)$）}：对每个 $v\in V(D)$，定义单位势函数 $p_v\in\V(D)$ 为
+  \[
+    p_v(x) = \begin{cases}
+      1, & x=v,\\
+      0, & x\ne v.
+    \end{cases}
+  \]
+  直接验证知对任意弧 $a=(x,y)\in E(D)$，
+  \[
+    (\delta p_v)(a) = p_v(x)-p_v(y) = \begin{cases}
+      1, & x=v\text{ 且 }y\ne v,\\
+      -1, & y=v\text{ 且 }x\ne v,\\
+      0, & \text{其他情形},
+    \end{cases}
+    = \mathbf{r}_v(a),
+  \]
+  即 $\mathbf{r}_v = \delta p_v \in \Bspace(D)$。反之，对任意割向量 $g=\delta p\in\Bspace(D)$（$p\in\V(D)$），因为 $p=\sum_{v\in V(D)} p(v)p_v$，由 $\delta$ 的线性性得
+  \[
+    g = \delta p = \sum_{v\in V(D)} p(v)\,\delta p_v = \sum_{v\in V(D)} p(v)\mathbf{r}_v.
+  \]
+  故 $\mathbf{M}$ 的全部行向量张成 $\Bspace(D)$。
+
+  又因 $\mathbf{M}$ 的每一列对应一条弧 $a=(x,y)$，若 $x\ne y$ 则该列恰有一个 $+1$（在行 $x$）和一个 $-1$（在行 $y$），若为自环 $x=y$ 则该列全为 $0$，因此
+  \[
+    \sum_{v\in V(D)} \mathbf{r}_v = \mathbf{0} \implies \mathbf{r}_u = -\sum_{v\in V(D)\setminus\{u\}} \mathbf{r}_v.
+  \]
+  由此立得删去 $\mathbf{r}_u$ 后，余下的 $n-1$ 个行向量 $\set{\mathbf{r}_v : v\in V(D)\setminus\{u\}}$ 依然张成 $\Bspace(D)$。
+
+  \item \textbf{线性无关性}：设存在实数 $\set{c_v : v\in V(D)\setminus\{u\}}$ 使得
+  \[
+    \sum_{v\in V(D)\setminus\{u\}} c_v \mathbf{r}_v = \mathbf{0}.
+  \]
+  \emphcolor{显式补充定义 $c_u = 0$}，并在 $\V(D)$ 中令 $p(v)=c_v\;(\forall v\in V(D))$。于是
+  \[
+    \delta p = \sum_{v\in V(D)} c_v \mathbf{r}_v = \mathbf{0}.
+  \]
+  对 $D$ 中任意一条弧 $a=(x,y)\in E(D)$，比较第 $a$ 个坐标得
+  \[
+    c_x - c_y = (\delta p)(a) = 0 \implies c_x = c_y.
+  \]
+  因为 $D$ 是连通图（其底层无向图连通），对任意顶点 $v\in V(D)$，存在底层无向图中连接 $u$ 与 $v$ 的路 $u=v_0,v_1,\dots,v_t=v$。沿该路逐边传递等式得
+  \[
+    c_v = c_{v_t} = \cdots = c_{v_1} = c_{v_0} = c_u = 0.
+  \]
+  故对所有 $v\in V(D)\setminus\{u\}$ 均有 $c_v=0$，即 $\mathbf{K}$ 的 $n-1$ 个行向量线性无关。
+\end{enumerate}
+
+综上所述，$\mathbf{K}$ 的行向量构成 $\Bspace(D)$ 的一组基，即 $\mathbf{K}$ 是割空间 $\Bspace(D)$ 的基矩阵。
+\end{hwsolution}
+
+\begin{auditnote}
+官方参考解答在线性无关性一步中直接写“因为 $D$ 连通，所有 $c_v$ 相等，故行向量线性无关”，漏写了\emphcolor{“补定义 $c_u=0$，从而所有 $c_v=c_u=0$”}这一关键锚点；若不将 $c_u$ 固定为 $0$，则由 $c_x=c_y$ 仅能推出各系数相等而非为零。此外，若引用正文推论 2.2.3（$\dim\Bspace(D)=n-\omega(D)=n-1$），则在证毕第 1 步（$n-1$ 个行向量张成 $n-1$ 维空间）后即可直接断定其为基，无需再单证线性无关；而本文给出的自包含证明同时顺带验证了连通图情形下 $\dim\Bspace(D)=n-1$。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 7, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 B.6（Week 7, Exercise 1）：基本圈基矩阵 $\mathbf{C}_F$ 的幺模性}{%
+  \kw{圈空间 $\Cspace(D)$}\;\kw{基本圈基矩阵 $\mathbf{C}_F$}\;\kw{幺模矩阵}\;\kw{支撑森林与余森林}%
+}
+设 $D$ 是无环有向图，$F$ 是 $D$ 的一个支撑森林，$\mathbf{C}_F$ 是对应于 $F$ 的圈空间 $\Cspace(D)$ 的基矩阵。证明：$\mathbf{C}_F$ 是幺模矩阵（unimodular matrix）。
+\end{hwproblem}
+
+\begin{hwsolution}
+记 $n=|V(D)|$，$m=|E(D)|$，$\omega=\omega(D)$，则 $\dim\Cspace(D)=r:=m-n+\omega$，$\mathbf{C}_F$ 是 $r\times m$ 的 $(0,1,-1)$ 整数矩阵（若 $r=0$ 即 $D$ 为森林，结论平凡；下设 $r\ge 1$）。按讲义定义，称矩阵为\textbf{幺模矩阵}，是指其每个满阶（此处即 $r\times r$ 阶）方子阵的行列式均属于 $\{0,1,-1\}$。
+
+\textbf{第一步（基本圈基矩阵的过渡公式，即正文命题 2.2.8）：}设 $\mathbf{C}$ 是 $\Cspace(D)$ 的任意一个基矩阵，$F'$ 是 $D$ 的任意一个支撑森林，$\overbar{F}'=D-E(F')$ 为其余森林。由于 $\mathbf{C}$ 与 $\mathbf{C}_{F'}$ 的行向量均为 $\Cspace(D)$ 的基，存在唯一的可逆 $r\times r$ 矩阵 $\mathbf{Q}$ 使得
+\[
+  \mathbf{C} = \mathbf{Q}\mathbf{C}_{F'}.
+\]
+将两边限制到余森林 $\overbar{F}'$ 对应的 $r$ 列上。按基本圈基矩阵的定义，$\mathbf{C}_{F'}|\overbar{F}' = \mathbf{I}_r$（单位阵），故
+\[
+  \mathbf{C}|\overbar{F}' = (\mathbf{Q}\mathbf{C}_{F'})|\overbar{F}' = \mathbf{Q}(\mathbf{C}_{F'}|\overbar{F}') = \mathbf{Q}\mathbf{I}_r = \mathbf{Q}.
+\]
+代回即得过渡恒等式
+\begin{equation}\label{eq:appB-CF-transition}
+  \mathbf{C} = (\mathbf{C}|\overbar{F}')\mathbf{C}_{F'}.
+\end{equation}
+
+\textbf{第二步（计算任意满阶方子阵的行列式）：}设 $\mathbf{P}$ 是 $\mathbf{C}_F$ 的任意一个 $r\times r$ 方子阵，记 $R\subseteq E(D)$ 为 $\mathbf{P}$ 的各列对应的边子集（$|R|=r=m-n+\omega$），则 $\mathbf{P}$ 在列置换意义下等于 $\mathbf{C}_F|R$，因而 $|\det\mathbf{P}|=|\det(\mathbf{C}_F|R)|$。分两种情形讨论：
+\begin{itemize}
+  \item \textbf{情形 1：$D[R]$ 包含 $D$ 的一个键。}由正文定理 2.2.5(ii)，$\mathbf{C}_F|R$ 的列向量线性相关，故 $\det\mathbf{P}=0$。
+  \item \textbf{情形 2：$D[R]$ 不包含 $D$ 的任何键。}因为每个非空边割集必包含一个键，所以 $R$ 不包含 $D$ 的任何边割集，从而从 $D$ 中删去 $R$ 不会增加连通分支数，即 $\omega(D-R)=\omega(D)$。因此生成子图 $D-R$ 必包含 $D$ 的一个支撑森林 $F_1$（对 $D-R$ 的每个连通分支取一棵支撑树即得）。于是 $E(F_1)\subseteq E(D)\setminus R$，等价于
+  \[
+    R \subseteq E(D)\setminus E(F_1) = E(\overbar{F}_1).
+  \]
+  比较基数：$|R|=m-n+\omega=|E(\overbar{F}_1)|$，从而必有 $R=E(\overbar{F}_1)$。
+
+  在过渡公式 \eqref{eq:appB-CF-transition} 中取 $\mathbf{C}=\mathbf{C}_F$ 与 $F'=F_1$，得
+  \[
+    \mathbf{C}_F = (\mathbf{C}_F|\overbar{F}_1)\mathbf{C}_{F_1}.
+  \]
+  将等式两端同时限制到 $\overbar{F}$ 对应的列上，注意到 $\mathbf{C}_F|\overbar{F}=\mathbf{I}_r$，得
+  \[
+    \mathbf{I}_r = \mathbf{C}_F|\overbar{F} = (\mathbf{C}_F|\overbar{F}_1)(\mathbf{C}_{F_1}|\overbar{F}).
+  \]
+  两边取行列式，有
+  \[
+    \det(\mathbf{C}_F|\overbar{F}_1)\cdot \det(\mathbf{C}_{F_1}|\overbar{F}) = \det\mathbf{I}_r = 1.
+  \]
+  由于 $\mathbf{C}_F$ 与 $\mathbf{C}_{F_1}$ 均为 $(0,1,-1)$ 整数矩阵，上述两个行列式都是整数，且乘积为 $1$，故必有
+  \[
+    \det(\mathbf{C}_F|\overbar{F}_1) \in \{1,-1\}.
+  \]
+  由于 $\mathbf{P}$ 至多与 $\mathbf{C}_F|R=\mathbf{C}_F|\overbar{F}_1$ 相差一次列置换，故 $\det\mathbf{P}=\pm\det(\mathbf{C}_F|\overbar{F}_1)\in\{1,-1\}$。
+\end{itemize}
+
+综合两种情形，$\mathbf{C}_F$ 的每个满阶方子阵的行列式均属于 $\{0,1,-1\}$，故 $\mathbf{C}_F$ 是幺模矩阵。
+\end{hwsolution}
+
+\begin{auditnote}
+上述证明在官方解答基础上补全了两处易被略过的逻辑细节：（1）阐明了“$R$ 不含键 $\implies R$ 不含边割集 $\implies \omega(D-R)=\omega(D) \implies D-R$ 含支撑森林 $F_1 \implies R=E(\overbar{F}_1)$”的完整推导链条；（2）显式说明 $\mathbf{P}$ 与 $\mathbf{C}_F|\overbar{F}_1$ 的列序可能相差一个置换（至多改变行列式符号，不影响属于 $\{1,-1\}$）。此外值得指出，由网络矩阵（network matrix）理论，基本圈基矩阵 $\mathbf{C}_F$ 与基本割基矩阵 $\mathbf{B}_F$ 实际上不仅是幺模的，而且是\textbf{全幺模（totally unimodular）}的。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 7, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 B.7（Week 7, Exercise 2）：支撑树计数的删边缩边递推公式}{%
+  \kw{支撑树计数 $\tau(D)$}\;\kw{删边与缩边}\;\kw{双射证明}\;\kw{平行边与自环处理}%
+}
+设 $D$ 是非平凡连通无环有向图，$a$ 是 $D$ 的任意一条边。证明：
+\[
+  \tau(D) = \tau(D\cdot a) + \tau(D-a).
+\]
+这里 $D\cdot a$ 表示将边 $a$ 收缩（contraction）所得的有向图：删去 $a$，将其两个端点 $u,v$ 粘合为一个新顶点 $w$，并保留其余所有边及其方向不变。
+\end{hwproblem}
+
+\begin{hwsolution}
+记 $\mathcal{T}(H)$ 为图 $H$ 的全部支撑树的集合，因而 $\tau(H)=|\mathcal{T}(H)|$（每棵支撑树由其边集唯一决定）。将 $\mathcal{T}(D)$ 按是否包含边 $a$ 划分为互不相交的两部分：
+\[
+  \mathcal{T}(D) = \mathcal{T}_1 \sqcup \mathcal{T}_2,
+\]
+其中
+\[
+  \mathcal{T}_1 = \set{T\in\mathcal{T}(D) : a\notin E(T)}, \qquad
+  \mathcal{T}_2 = \set{T\in\mathcal{T}(D) : a\in E(T)}.
+\]
+
+\textbf{第一部分（$|\mathcal{T}_1|=\tau(D-a)$）：}由于 $V(D-a)=V(D)$ 且 $E(D-a)=E(D)\setminus\{a\}$，不含边 $a$ 的生成子图 $T$ 是 $D$ 的支撑树当且仅当它是 $D-a$ 的支撑树（特别地，若 $a$ 是割边，则 $D-a$ 不连通，此时 $\mathcal{T}_1=\emptyset$ 且 $\tau(D-a)=0$，依然相等）。因此
+\[
+  |\mathcal{T}_1| = \tau(D-a).
+\]
+
+\textbf{第二部分（$|\mathcal{T}_2|=\tau(D\cdot a)$）：}设 $n=|V(D)|\ge 2$，$a$ 的两个端点为 $u,v$。因为 $D$ 无环，所以 $u\ne v$，粘合后 $|V(D\cdot a)|=n-1$。此外，收缩操作在 $E(D)\setminus\{a\}$ 与 $E(D\cdot a)$ 之间诱导了一个自然的保边名双射（注意：若 $D$ 中原有与 $a$ 具有相同端点的平行边，则在 $D\cdot a$ 中变为顶点 $w$ 处的自环，仍作为边保留在 $E(D\cdot a)$ 中）。
+
+我们只需证明：对任意边子集 $S\subseteq E(D)\setminus\{a\}$，
+\[
+  T=(V(D), S\cup\{a\})\text{ 是 }D\text{ 的支撑树}
+  \iff
+  T'=(V(D\cdot a), S)\text{ 是 }D\cdot a\text{ 的支撑树}.
+\]
+首先注意边数条件等价：$|S\cup\{a\}|=n-1 \iff |S|=n-2=|V(D\cdot a)|-1$。下面依据树的等价刻画（正文定理 2.1.2：$k$ 阶图是树当且仅当连通且恰有 $k-1$ 条边），对满足 $|S|=n-2$ 的边集 $S$ 证明连通性等价：
+\begin{itemize}
+  \item[$(\Rightarrow)$] 设 $T=(V(D),S\cup\{a\})$ 是 $D$ 的支撑树。任取 $D\cdot a$ 中两顶点 $\bar{x},\bar{y}\in V(D\cdot a)$，分别取其在 $V(D)$ 中的原像 $x,y$。由于 $T$ 连通，存在 $T$ 中的 $(x,y)$-路 $P$。将 $u,v$ 粘合为 $w$ 并把可能出现的边 $a$ 坍缩为顶点 $w$，路 $P$ 变为 $T'=(V(D\cdot a),S)$ 中的一条 $(\bar{x},\bar{y})$-途径，从而存在 $(\bar{x},\bar{y})$-路。故 $T'$ 是 $D\cdot a$ 的连通生成子图且有 $|V(D\cdot a)|-1$ 条边，因此 $T'\in\mathcal{T}(D\cdot a)$。
+  \item[$(\Leftarrow)$] 设 $T'=(V(D\cdot a),S)$ 是 $D\cdot a$ 的支撑树（特别地，因树不含圈，$S$ 中自动不含 $D\cdot a$ 中的任何自环，即不含 $D$ 中与 $a$ 平行的任何边）。任取 $D$ 中两顶点 $x,y\in V(D)$，记其在 $V(D\cdot a)$ 中的像为 $\bar{x},\bar{y}$。因为 $T'$ 连通，存在 $T'$ 中连接 $\bar{x}$ 与 $\bar{y}$ 的简单路 $P'$：
+  \begin{itemize}
+    \item 若 $P'$ 不经过粘合点 $w$，则 $P'$ 的全部边在 $T$ 中首尾相连，直接构成 $T$ 中的 $(x,y)$-路；
+    \item 若 $P'$ 经过 $w$（因 $P'$ 是简单路，至多经过一次），在 $w$ 处将 $P'$ 切为前后两段，还原到 $T-a$ 中后分别连接 $x$ 与 $\{u,v\}$ 中某点、以及 $\{u,v\}$ 中某点与 $y$；借助 $T$ 中的边 $a$（连接 $u$ 与 $v$）即可将两段拼接为 $T$ 中的一条 $(x,y)$-途径，进而包含 $(x,y)$-路。
+  \end{itemize}
+  于是 $T$ 是 $D$ 的连通生成子图且有 $n-1$ 条边，因此 $T\in\mathcal{T}(D)$ 且 $a\in E(T)$，即 $T\in\mathcal{T}_2$。
+\end{itemize}
+
+由此映射 $T\mapsto T\cdot a$（边集上即 $E(T)\mapsto E(T)\setminus\{a\}$）是 $\mathcal{T}_2$ 到 $\mathcal{T}(D\cdot a)$ 的双射，从而 $|\mathcal{T}_2|=\tau(D\cdot a)$。最终由加法原理得
+\[
+  \tau(D) = |\mathcal{T}_1| + |\mathcal{T}_2| = \tau(D-a) + \tau(D\cdot a).
+\]
+\end{hwsolution}
+
+\begin{auditnote}
+本题有三个细节值得特别强调：
+\begin{enumerate}
+  \item \textbf{无环条件不可或缺}：若 $a$ 是自环，则 $u=v$，$a$ 不出现在任何支撑树中，此时 $\tau(D)=\tau(D-a)$ 而非 $\tau(D\cdot a)+\tau(D-a)$。
+  \item \textbf{收缩产生自环与重边时的严格性}：当 $D$ 含与 $a$ 平行的边时，$D\cdot a$ 会产生自环；当 $D$ 中存在与 $u,v$ 均相邻的第三点 $z$ 时，$D\cdot a$ 会产生平行边。上述基于定理 2.1.2（连通 $+$ 边数为阶数减 $1$）的双射证明对重图和含自环的 $D\cdot a$ 完全严格成立——自环天然不会入选 $S$，而新产生的平行边必须\emphcolor{全部保留}（不可合并为单边），否则会漏计原图中分别经由 $zu$ 与 $zv$ 的不同支撑树！
+  \item \textbf{递归计算与边界}：配合边界条件“$n=1$ 时 $\tau(D)=1$，不连通时 $\tau(D)=0$，删去自环不改变 $\tau$”，该递推公式给出计算任意小规模图支撑树数的经典删缩法（亦可视为 Tutte 多项式在 $(1,1)$ 处的特化）。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 7, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 B.8（Week 7, Exercise 3）：Kruskal 最小支撑树算法证明与实例计算}{%
+  \kw{Kruskal 算法}\;\kw{最小支撑树}\;\kw{贪心交换论证}\;\kw{基本圈}%
+}
+求连通加权简单图 $(G,w)$ 最小支撑树的 \textbf{Kruskal 算法}步骤如下：
+\begin{enumerate}
+  \item 选取 $e_1\in E(G)$ 使得 $w(e_1)$ 尽可能小；
+  \item 若已选出 $e_1,e_2,\dots,e_i$，则选取 $e_{i+1}\in E(G)\setminus\{e_1,\dots,e_i\}$，使得导出子图 $G[\{e_1,\dots,e_i,e_{i+1}\}]$ 无圈且 $w(e_{i+1})$ 尽可能小；
+  \item 若 $i<n-1$ 则返回步骤 2；若 $i=n-1$ 则终止。
+\end{enumerate}
+\begin{enumerate}[label=(\alph*)]
+  \item 证明由 Kruskal 算法构造出的子图必为 $G$ 的一棵最小支撑树；
+  \item 用 Kruskal 算法分别求出下列两个加权图的一棵最小支撑树。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{第一步（可行性与生成树性）}：设 $|V(G)|=n$。对 $0\le i\le n-1$，记 $F_i=(V(G),\{e_1,\dots,e_i\})$。若当前已选出 $i<n-1$ 条边且 $F_i$ 无圈，则由森林边数公式（正文推论 2.1.3），$F_i$ 的连通分支数为 $\omega(F_i)=n-i\ge 2$。由于 $G$ 连通，必存在至少一条边 $e\in E(G)$ 连接 $F_i$ 的两个不同连通分支；显然 $e\notin E(F_i)$ 且 $F_i+e$ 仍然无圈。这保证步骤 2 对每个 $i<n-1$ 均可顺利选出下一条边。当算法在 $i=n-1$ 终止时，所得生成子图 $T=F_{n-1}$ 无圈且有 $n-1$ 条边，故 $\omega(T)=n-(n-1)=1$，即 $T$ 是 $G$ 的一棵支撑树。
+
+  \textbf{第二步（最优性证明，贪心交换论证）}：记 $E(T)=\{e_1,e_2,\dots,e_{n-1}\}$。对 $G$ 的任意支撑树 $T'\ne T$，定义
+  \[
+    f(T') = \min\set{i\in\{1,\dots,n-1\} : e_i\notin E(T')}.
+  \]
+  反设 $T$ 不是最小支撑树。在 $G$ 的所有最小支撑树中，选取一棵使 $f(T')$ 达到\emphcolor{最大}的最小支撑树 $T'$，记 $k=f(T')$（显然 $1\le k\le n-1$）。则
+  \[
+    \{e_1,e_2,\dots,e_{k-1}\} \subseteq E(T'), \qquad e_k \notin E(T').
+  \]
+  由正文定理 2.1.9，$T'+e_k$ 含唯一基本圈 $C$。断言 $C$ 中必存在一条边 $e\in E(C)\setminus\{e_1,\dots,e_{k-1},e_k\}$：事实上，若 $E(C)\setminus\{e_k\}\subseteq \{e_1,\dots,e_{k-1}\}$，则整个圈 $C$ 均包含在 $G[\{e_1,\dots,e_k\}]\subseteq T$ 中，与 $T$ 无圈矛盾！
+
+  任取这样一条边 $e\in E(C)\setminus\{e_1,\dots,e_{k-1},e_k\}$，注意 $e\in E(T')$。考察边集 $\{e_1,\dots,e_{k-1},e\}$：因为 $\{e_1,\dots,e_{k-1}\}\subseteq E(T')$ 且 $e\in E(T')$，它是树 $T'$ 的边子集，从而\emphcolor{必然无圈}！这说明在 Kruskal 算法第 $k$ 步（已选出 $e_1,\dots,e_{k-1}$）时，$e$ 是一条合法的候选边。根据算法选取最小权边 $e_k$ 的规则，必有
+  \[
+    w(e_k) \le w(e).
+  \]
+  现在构造新图 $T'' = T' + e_k - e$。因 $e$ 位于 $T'+e_k$ 的圈 $C$ 上，$e$ 不是 $T'+e_k$ 的割边，故 $T''$ 仍为连通生成子图且恰有 $n-1$ 条边，即 $T''$ 也是 $G$ 的支撑树。其总权满足
+  \[
+    w(T'') = w(T') + w(e_k) - w(e) \le w(T').
+  \]
+  由 $T'$ 的最优性得 $w(T'')=w(T')$，从而 $T''$ 也是最小支撑树。然而 $\{e_1,\dots,e_{k-1},e_k\}\subseteq E(T'')$，导致 $f(T'') > k = f(T')$（若 $T''=T$ 则直接与“$T$ 非最优”矛盾），与 $T'$ 使 $f(T')$ 最大的选取矛盾！因此 $T$ 必为 $G$ 的最小支撑树。
+
+  \item 为两个加权图分别标注顶点如后图~\ref{fig:appB-kruskal} 所示，并按边权非降序执行 Kruskal 算法（图中\textbf{\color{ConjColor}粗红边}标出所求最小支撑树）：
+
+  \begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[scale=1.05]
+    % --- Left Graph: W_6 (7 vertices) ---
+    \begin{scope}[shift={(0,0)}]
+      \node[gnodeblue] (o) at (0,0) {$o$};
+      \node[gnodeblue] (a) at (120:2.25) {$a$};
+      \node[gnodeblue] (b) at (60:2.25)  {$b$};
+      \node[gnodeblue] (c) at (0:2.25)   {$c$};
+      \node[gnodeblue] (d) at (-60:2.25) {$d$};
+      \node[gnodeblue] (e) at (-120:2.25){$e$};
+      \node[gnodeblue] (f) at (180:2.25) {$f$};
+
+      % Non-MST edges
+      \draw[draw=MutedGray!85!SlateInk, semithick] (c) -- node[gweight, below right=0.5pt] {$3$} (d);
+      \draw[draw=MutedGray!85!SlateInk, semithick] (e) -- node[gweight, below left=0.5pt]  {$8$} (f);
+      \draw[draw=MutedGray!85!SlateInk, semithick] (o) -- node[gweight, pos=0.50] {$6$} (a);
+      \draw[draw=MutedGray!85!SlateInk, semithick] (o) -- node[gweight, pos=0.50] {$3$} (b);
+      \draw[draw=MutedGray!85!SlateInk, semithick] (o) -- node[gweight, pos=0.50] {$3$} (e);
+      \draw[draw=MutedGray!85!SlateInk, semithick] (o) -- node[gweight, pos=0.50] {$7$} (f);
+
+      % MST edges (bold crimson)
+      \draw[ghighlight] (o) -- node[gweight, text=ConjColor, pos=0.50] {\bfseries 1} (d);
+      \draw[ghighlight] (d) -- node[gweight, text=ConjColor, below=1pt] {\bfseries 1} (e);
+      \draw[ghighlight] (o) -- node[gweight, text=ConjColor, pos=0.50] {\bfseries 2} (c);
+      \draw[ghighlight] (b) -- node[gweight, text=ConjColor, above right=0.5pt] {\bfseries 2} (c);
+      \draw[ghighlight] (a) -- node[gweight, text=ConjColor, above=1pt] {\bfseries 6} (b);
+      \draw[ghighlight] (f) -- node[gweight, text=ConjColor, above left=0.5pt] {\bfseries 6} (a);
+
+      \node[font=\small\sffamily\bfseries, color=NavyPrimary] at (0,-2.85) {(1) 图 $G_1$（$n=7$，总权 $w(T_1)=18$）};
+    \end{scope}
+
+    % --- Right Graph (6 vertices) ---
+    \begin{scope}[shift={(6.6,0)}]
+      \node[gnodeblue] (a2) at (-1.7, 0)    {$a$};
+      \node[gnodeblue] (b2) at (0, 1.85)    {$b$};
+      \node[gnodeblue] (c2) at (0, -1.85)   {$c$};
+      \node[gnodeblue] (d2) at (2.7, 1.85)  {$d$};
+      \node[gnodeblue] (e2) at (2.7, 0)     {$e$};
+      \node[gnodeblue] (f2) at (2.7, -1.85) {$f$};
+
+      % Non-MST edges
+      \draw[draw=MutedGray!85!SlateInk, semithick] (a2) -- node[gweight, above left=0.5pt] {$7$} (b2);
+      \draw[draw=MutedGray!85!SlateInk, semithick] (b2) -- node[gweight, pos=0.50] {$5$} (c2);
+      \draw[draw=MutedGray!85!SlateInk, semithick] (d2) -- node[gweight, right=1pt] {$5$} (e2);
+      \draw[draw=MutedGray!85!SlateInk, semithick] (e2) -- node[gweight, right=1pt] {$3$} (f2);
+      \draw[draw=MutedGray!85!SlateInk, semithick] (c2) -- node[gweight, below=1pt] {$7$} (f2);
+
+      % MST edges (bold crimson)
+      \draw[ghighlight] (a2) -- node[gweight, text=ConjColor, below left=0.5pt] {\bfseries 1} (c2);
+      \draw[ghighlight] (b2) -- node[gweight, text=ConjColor, pos=0.36] {\bfseries 1} (f2);
+      \draw[ghighlight] (b2) -- node[gweight, text=ConjColor, pos=0.52] {\bfseries 2} (e2);
+      \draw[ghighlight] (c2) -- node[gweight, text=ConjColor, pos=0.36] {\bfseries 2} (e2);
+      \draw[ghighlight] (b2) -- node[gweight, text=ConjColor, above=1pt] {\bfseries 4} (d2);
+
+      \node[font=\small\sffamily\bfseries, color=NavyPrimary] at (0.6,-2.85) {(2) 图 $G_2$（$n=6$，总权 $w(T_2)=10$）};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{习题 B.8(b) 中两个加权图及 Kruskal 算法求得的最小支撑树（粗红边）。}
+  \label{fig:appB-kruskal}
+  \end{figure}
+
+  \textbf{图 $G_1$ 的 Kruskal 执行过程}（$n=7$，需选 $6$ 条边）：将全部 $12$ 条边按权值递增排列为
+  \[
+    od(1),\; de(1),\; oc(2),\; bc(2),\; cd(3),\; ob(3),\; oe(3),\; ab(6),\; fa(6),\; oa(6),\; of(7),\; ef(8).
+  \]
+  逐步考察：
+  \begin{enumerate}[label=\arabic*.]
+    \item 选 $od\,(1)$、$de\,(1)$、$oc\,(2)$、$bc\,(2)$（均无圈，已选 $4$ 条边，形成连通分量 $\{o,b,c,d,e\}$）；
+    \item 跳过 $cd\,(3)$（形成圈 $o\text{-}c\text{-}d\text{-}o$）、跳过 $ob\,(3)$（形成圈 $o\text{-}c\text{-}b\text{-}o$）、跳过 $oe\,(3)$（形成圈 $o\text{-}d\text{-}e\text{-}o$）；
+    \item 选 $ab\,(6)$（将 $a$ 并入 $\{o,b,c,d,e\}$），再选 $fa\,(6)$（将 $f$ 并入，已选满 $6$ 条边，算法终止）。
+  \end{enumerate}
+  得到最小支撑树 $T_1$ 的边集为 $\{od,de,oc,bc,ab,fa\}$，总权
+  \[
+    w(T_1) = 1+1+2+2+6+6 = 18.
+  \]
+
+  \textbf{图 $G_2$ 的 Kruskal 执行过程}（$n=6$，需选 $5$ 条边）：将全部 $10$ 条边按权值递增排列为
+  \[
+    ac(1),\; bf(1),\; be(2),\; ce(2),\; ef(3),\; bd(4),\; bc(5),\; de(5),\; ab(7),\; cf(7).
+  \]
+  逐步考察：
+  \begin{enumerate}[label=\arabic*.]
+    \item 选 $ac\,(1)$、$bf\,(1)$、$be\,(2)$、$ce\,(2)$（均无圈，已选 $4$ 条边，形成连通分量 $\{a,b,c,e,f\}$）；
+    \item 跳过 $ef\,(3)$（形成圈 $b\text{-}e\text{-}f\text{-}b$）；
+    \item 选 $bd\,(4)$（将 $d$ 并入，已选满 $5$ 条边，算法终止）。
+  \end{enumerate}
+  得到最小支撑树 $T_2$ 的边集为 $\{ac,bf,be,ce,bd\}$，总权
+  \[
+    w(T_2) = 1+1+2+2+4 = 10.
+  \]
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+\begin{enumerate}
+  \item \textbf{第 (a) 问细节补强}：官方解答直接断言 $w(e)\ge w(e_k)$，而未说明为何 $e$ 在第 $k$ 步满足“无圈”候选条件。上述证明补足了关键理由：$\{e_1,\dots,e_{k-1},e\}\subseteq E(T')$，因 $T'$ 无圈故其子集必无圈。
+  \item \textbf{第 (b) 问最小支撑树唯一性验算}：经穷举全部支撑树核验，图 $G_1$ 恰有\textbf{两棵}权为 $18$ 的最小支撑树——除上述 $T_1$ 外，在最后两步改选 $oa\,(6)$ 与 $fa\,(6)$ 得到另一棵最小支撑树 $T_1'=\{od,de,oc,bc,oa,fa\}$；而图 $G_2$ 的最小支撑树 $T_2$ 则是\textbf{唯一}的。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 7, Exercise 4
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 B.9（Week 7, Exercise 4）：六城市最低机票航线表（全源最短路）}{%
+  \kw{最短路问题}\;\kw{Moore--Dijkstra 算法}\;\kw{距离矩阵}\;\kw{全源最短路}%
+}
+某公司在六个城市 $x_1,x_2,\dots,x_6$ 设有分公司。从城市 $x_i$ 直飞 $x_j$ 的机票价格由下述矩阵的第 $(i,j)$ 元给出（$\infty$ 表示无直飞航班）。请为该公司制作一份任意两个城市之间的最便宜航线（及最低票价）表：
+\[
+  \mathbf{W} =
+  \begin{pmatrix}
+    0 & 50 & \infty & 40 & 25 & 10 \\
+    50 & 0 & 15 & 20 & \infty & 25 \\
+    \infty & 15 & 0 & 10 & 20 & \infty \\
+    40 & 20 & 10 & 0 & 10 & 25 \\
+    25 & \infty & 20 & 10 & 0 & 55 \\
+    10 & 25 & \infty & 25 & 55 & 0
+  \end{pmatrix}.
+\]
+\end{hwproblem}
+
+\begin{hwsolution}
+首先观察到票价矩阵 $\mathbf{W}$ 是\emphcolor{对称矩阵}（$w_{ij}=w_{ji}$）且所有非零权均严格为正，因此它对应于一个连通的正权无向简单图 $(G,w)$（图~\ref{fig:appB-airfare} 左），且从 $x_j$ 到 $x_i$ 的最便宜航线恰为从 $x_i$ 到 $x_j$ 最便宜航线的逆序，票价相同。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % --- Left: Original weighted graph ---
+  \begin{scope}[shift={(0,0)}]
+    \node[gnodeblue] (x1) at (90:2.45)   {$x_1$};
+    \node[gnodeblue] (x5) at (30:2.45)   {$x_5$};
+    \node[gnodeblue] (x4) at (-30:2.45)  {$x_4$};
+    \node[gnodeblue] (x3) at (-90:2.45)  {$x_3$};
+    \node[gnodeblue] (x2) at (-150:2.45) {$x_2$};
+    \node[gnodeblue] (x6) at (150:2.45)  {$x_6$};
+
+    % Outer 6-cycle
+    \draw[gedge] (x1) -- node[gweight, above left=0.5pt]  {$10$} (x6);
+    \draw[gedge] (x6) -- node[gweight, left=1pt]          {$25$} (x2);
+    \draw[gedge] (x2) -- node[gweight, below left=0.5pt]  {$15$} (x3);
+    \draw[gedge] (x3) -- node[gweight, below right=0.5pt] {$10$} (x4);
+    \draw[gedge] (x4) -- node[gweight, right=1pt]         {$10$} (x5);
+    \draw[gedge] (x5) -- node[gweight, above right=0.5pt] {$25$} (x1);
+
+    % 6 interior chords
+    \draw[gedge] (x5) -- node[gweight, pos=0.50] {$55$} (x6);
+    \draw[gedge] (x1) -- node[gweight, pos=0.68] {$50$} (x2);
+    \draw[gedge] (x1) -- node[gweight, pos=0.50] {$40$} (x4);
+    \draw[gedge] (x2) -- node[gweight, pos=0.32] {$20$} (x4);
+    \draw[gedge] (x3) -- node[gweight, pos=0.80] {$20$} (x5);
+    \draw[gedge] (x4) -- node[gweight, pos=0.50] {$25$} (x6);
+
+    \node[font=\small\sffamily\bfseries, color=NavyPrimary] at (0,-3.25) {(a) 六城市直飞票价加权图 $(G,w)$};
+  \end{scope}
+
+  % --- Right: Shortest-path tree T_1 rooted at x_1 ---
+  \begin{scope}[shift={(6.8,0)}]
+    \node[gnodered]  (t1) at (90:2.45)   {$x_1$};
+    \node[gnodeblue] (t5) at (30:2.45)   {$x_5$};
+    \node[gnodeblue] (t4) at (-30:2.45)  {$x_4$};
+    \node[gnodeblue] (t3) at (-90:2.45)  {$x_3$};
+    \node[gnodeblue] (t2) at (-150:2.45) {$x_2$};
+    \node[gnodeblue] (t6) at (150:2.45)  {$x_6$};
+
+    % Distance labels
+    \node[above=2pt, font=\footnotesize\sffamily\bfseries, color=ConjColor] at (t1.north) {$0$};
+    \node[above right=1pt, font=\footnotesize\sffamily\bfseries, color=ThmColor] at (t5.north east) {$25$};
+    \node[below right=1pt, font=\footnotesize\sffamily\bfseries, color=ThmColor] at (t4.south east) {$35$};
+    \node[below right=1pt, font=\footnotesize\sffamily\bfseries, color=ThmColor] at (t3.south east) {$45$};
+    \node[below left=1pt, font=\footnotesize\sffamily\bfseries, color=ThmColor] at (t2.south west) {$35$};
+    \node[above left=1pt, font=\footnotesize\sffamily\bfseries, color=ThmColor] at (t6.north west) {$10$};
+
+    % Faint background edges
+    \draw[draw=RuleGray, thin, dashed] (t2) -- (t3) -- (t4) -- (t5) -- (t6);
+    \draw[draw=RuleGray, thin, dashed] (t1) -- (t2) -- (t4) -- (t1);
+
+    % Shortest-path out-tree T_1 edges
+    \draw[ghighlight, -{Stealth[length=6pt]}] (t1) -- node[gweight, text=ConjColor, above left=0.5pt] {\bfseries 10} (t6);
+    \draw[ghighlight, -{Stealth[length=6pt]}] (t1) -- node[gweight, text=ConjColor, above right=0.5pt] {\bfseries 25} (t5);
+    \draw[ghighlight, -{Stealth[length=6pt]}] (t6) -- node[gweight, text=ConjColor, left=1pt] {\bfseries 25} (t2);
+    \draw[ghighlight, -{Stealth[length=6pt]}] (t6) -- node[gweight, text=ConjColor, pos=0.45] {\bfseries 25} (t4);
+    \draw[ghighlight, -{Stealth[length=6pt]}] (t5) -- node[gweight, text=ConjColor, pos=0.32] {\bfseries 20} (t3);
+
+    \node[font=\small\sffamily\bfseries, color=NavyPrimary] at (0,-3.25) {(b) 以 $x_1$ 为根的最短路出树 $T_1$（旁注为 $\ell(x_i)$）};
+  \end{scope}
+\end{tikzpicture}
+\caption{六城市直飞航线图及 Moore--Dijkstra 算法求得的单源最短路树 $T_1$ 示例。}
+\label{fig:appB-airfare}
+\end{figure}
+
+对每个源点 $x_i\;(i=1,\dots,6)$ 分别运行一次 \textbf{Moore--Dijkstra 算法}（以 $x_1$ 为例，逐步松弛过程列于表~\ref{tab:appB-dijkstra-x1}；所得最短路出树 $T_1$ 如图~\ref{fig:appB-airfare}(b) 所示）：
+
+\begin{table}[H]
+\centering
+\caption{以 $x_1$ 为源点的 Moore--Dijkstra 算法迭代标号表（加粗项为当步永久标号顶点）。}
+\label{tab:appB-dijkstra-x1}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}clcccccc@{}}
+\toprule
+步数 $k$ & 已确定集 $S_k$ & $\ell(x_1)$ & $\ell(x_2)$ & $\ell(x_3)$ & $\ell(x_4)$ & $\ell(x_5)$ & $\ell(x_6)$ \\
+\midrule
+$0$ & $\{x_1\}$ & \textbf{0} & $50$ & $\infty$ & $40$ & $25$ & \textbf{10} \\
+$1$ & $\{x_1,x_6\}$ & $0$ & $35\,(x_6)$ & $\infty$ & $35\,(x_6)$ & \textbf{25}\,($x_1$) & $10$ \\
+$2$ & $\{x_1,x_6,x_5\}$ & $0$ & \textbf{35}\,($x_6$) & $45\,(x_5)$ & $35\,(x_6\text{ 或 }x_5)$ & $25$ & $10$ \\
+$3$ & $\{x_1,x_6,x_5,x_2\}$ & $0$ & $35$ & $45\,(x_5)$ & \textbf{35}\,($x_6\text{ 或 }x_5$) & $25$ & $10$ \\
+$4$ & $\{x_1,x_6,x_5,x_2,x_4\}$ & $0$ & $35$ & \textbf{45}\,($x_5\text{ 或 }x_4$) & $35$ & $25$ & $10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+同理对 $x_2,x_3,x_4,x_5,x_6$ 各执行一次 Moore--Dijkstra 算法（或使用 Floyd--Warshall 算法一次求出），得到全部城市间的最短距离矩阵 $\mathbf{D}=(d(x_i,x_j))_{6\times 6}$：
+\[
+  \mathbf{D} =
+  \begin{pmatrix}
+    0 & 35 & 45 & 35 & 25 & 10 \\
+    35 & 0 & 15 & 20 & 30 & 25 \\
+    45 & 15 & 0 & 10 & 20 & 35 \\
+    35 & 20 & 10 & 0 & 10 & 25 \\
+    25 & 30 & 20 & 10 & 0 & 35 \\
+    10 & 25 & 35 & 25 & 35 & 0
+  \end{pmatrix}.
+\]
+由此整理出全部 $\binom{6}{2}=15$ 对城市之间的最便宜航线及最低票价（表~\ref{tab:appB-airfare-all}）；对称方向的航线只需逆序即可。
+
+\begin{table}[H]
+\centering
+\caption{六城市间全源最便宜航线表（含所有同价最优备选航线）。}
+\label{tab:appB-airfare-all}
+\small
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{@{}cclX@{}}
+\toprule
+\textbf{城市对} & \textbf{最低票价} & \textbf{推荐最便宜航线（中转最少）} & \textbf{其余等价最便宜航线} \\
+\midrule
+$(x_1,x_2)$ & $35$ & $x_1\to x_6\to x_2$ & （唯一） \\
+$(x_1,x_3)$ & $45$ & $x_1\to x_5\to x_3$ & $x_1\to x_5\to x_4\to x_3$；\;$x_1\to x_6\to x_4\to x_3$ \\
+$(x_1,x_4)$ & $35$ & $x_1\to x_6\to x_4$ & $x_1\to x_5\to x_4$ \\
+$(x_1,x_5)$ & $25$ & $x_1\to x_5$ & （唯一） \\
+$(x_1,x_6)$ & $10$ & $x_1\to x_6$ & （唯一） \\
+$(x_2,x_3)$ & $15$ & $x_2\to x_3$ & （唯一） \\
+$(x_2,x_4)$ & $20$ & $x_2\to x_4$ & （唯一） \\
+$(x_2,x_5)$ & $30$ & $x_2\to x_4\to x_5$ & （唯一） \\
+$(x_2,x_6)$ & $25$ & $x_2\to x_6$ & （唯一） \\
+$(x_3,x_4)$ & $10$ & $x_3\to x_4$ & （唯一） \\
+$(x_3,x_5)$ & $20$ & $x_3\to x_5$ & $x_3\to x_4\to x_5$ \\
+$(x_3,x_6)$ & $35$ & $x_3\to x_4\to x_6$ & （唯一） \\
+$(x_4,x_5)$ & $10$ & $x_4\to x_5$ & （唯一） \\
+$(x_4,x_6)$ & $25$ & $x_4\to x_6$ & （唯一） \\
+$(x_5,x_6)$ & $35$ & $x_5\to x_4\to x_6$ & $x_5\to x_1\to x_6$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{hwsolution}
+
+\begin{auditnote}
+经 Floyd--Warshall 与全路径搜索程序交叉验证，距离矩阵 $\mathbf{D}$ 与表~\ref{tab:appB-airfare-all} 全部数据均无误，且图 $(G,w)$ 的加权直径为 $\diam(G,w)=45$（在 $x_1,x_3$ 间达到）。值得注意的是，有 4 对城市存在不止一条同价最短航线：如 $(x_1,x_3)$ 的三条最优路线票价均为 $45$，其中 $x_1\to x_5\to x_3$ 仅需中转 1 次，在实际出行中更优；$(x_3,x_5)$ 的直飞与经 $x_4$ 中转同为 $20$，直飞显然更便捷。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 7, Optional Exercise 5
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 B.10（Week 7, Optional Exercise 5）：Berge--Fulkerson 猜想与 Berge 猜想的特例及研究现状}{%
+  \kw{完美匹配}\;\kw{立方图（3-正则图）}\;\kw{Berge--Fulkerson 猜想}\;\kw{Berge 猜想}\;\kw{亚 Hamilton 图}%
+}
+图 $G=(V,E)$ 的一个\textbf{匹配}是指其中任意两条边均不相邻的边子集；恰含 $|V(G)|/2$ 条边的匹配称为 $G$ 的\textbf{完美匹配}。若每个顶点的度均为 $3$，则称 $G$ 为\textbf{立方图}（cubic graph，即 3-正则图）。回忆正文第 2 章第 7 节的两个著名猜想：
+\begin{itemize}
+  \item \textbf{Berge--Fulkerson 猜想（1971）}：每个无桥立方图均存在 $6$ 个完美匹配（允许重复），使得图的每条边恰好被覆盖两次。
+  \item \textbf{Berge 猜想（1979）}：每个无桥立方图均存在 $5$ 个完美匹配，使得图的每条边至少属于其中之一。
+\end{itemize}
+考察下列特殊图类：
+\begin{enumerate}[label=(\arabic*)]
+  \item 证明上述两个猜想对所有 3-边可着色的立方图均成立；
+  \item 证明上述两个猜想对所有 Hamilton 立方图（即含 Hamilton 圈的立方图）均成立；
+  \item 上述两个猜想对\textbf{亚 Hamilton 立方图}（cubic hypohamiltonian graphs）是否成立？（若图 $G$ 本身非 Hamilton，但对任意 $v\in V(G)$ 删去 $v$ 所得图 $G-v$ 均为 Hamilton 图，则称 $G$ 是亚 Hamilton 图。）
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+首先指出两个猜想之间的直接蕴含关系：\emphcolor{对任意图 $G$，若 Berge--Fulkerson 性质成立，则 Berge 性质必成立。}事实上，若 $G$ 有 $6$ 个完美匹配 $M_1,M_2,\dots,M_6$ 使每条边恰被覆盖 $2$ 次，则任意去掉其中一个匹配（例如 $M_6$），其余 $5$ 个完美匹配 $M_1,\dots,M_5$ 对每条边至少覆盖 $2-1=1$ 次，从而构成 $E(G)$ 的 $5$-完美匹配覆盖。
+
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{3-边可着色的立方图}：设 $G$ 是 3-边可着色的立方图，取其一个正常 3-边着色，并记三个颜色类为 $M_1,M_2,M_3$。由于 $G$ 是 3-正则图且每个顶点关联的三条边颜色互异，每个顶点恰与 $M_1,M_2,M_3$ 中各一条边相关联，因此 $M_1,M_2,M_3$ 均为 $G$ 的完美匹配，且构成边集的不交划分：
+  \[
+    E(G) = M_1 \sqcup M_2 \sqcup M_3.
+  \]
+  取由每个颜色类各重复两次构成的 $6$ 个完美匹配：
+  \[
+    (M_1,\; M_1,\; M_2,\; M_2,\; M_3,\; M_3).
+  \]
+  因为每条边恰属于唯一一个 $M_i$，所以每条边在上述 $6$ 个完美匹配中恰好出现 $2$ 次，这就证明了 Berge--Fulkerson 性质。进一步，由前述蕴含关系（删去任一匹配，取 $(M_1,M_1,M_2,M_2,M_3)$），每条边至少出现 $1$ 次，故 Berge 性质亦成立。
+
+  \item \textbf{Hamilton 立方图}：设 $G$ 是含有 Hamilton 圈 $C$ 的立方图。由握手引理 $3|V(G)|=2|E(G)|$，顶点数 $|V(G)|$ 必为偶数，故 Hamilton 圈 $C$ 是一个偶圈。
+
+  沿偶圈 $C$ 用颜色 $1$ 与颜色 $2$ 交替给 $E(C)$ 边着色，所得两颜色类 $M_1,M_2$ 均为完美匹配且 $M_1\sqcup M_2=E(C)$。对于余边集 $M_3 := E(G)\setminus E(C)$，因每个顶点在 $G$ 中度为 $3$、在 $C$ 中度为 $2$，故每个顶点在 $(V(G),M_3)$ 中度均为 $3-2=1$，即 $M_3$ 是 $G$ 的完美匹配。将 $M_3$ 全部染为颜色 $3$，即得 $G$ 的一个正常 3-边着色 $(M_1,M_2,M_3)$。由 (1) 立知两个猜想对 $G$ 均成立。
+
+  \item \textbf{亚 Hamilton 立方图的研究现状}：
+  \begin{itemize}
+    \item 首先注意每个亚 Hamilton 图（顶点数必 $\ge 10$）均自动是 3-连通的，从而必然是无桥图（反证：若存在大小 $\le 2$ 的点割 $\{u,v\}$，则 $G-u$ 含割点 $v$，与 $G-u$ 是 Hamilton 图即 2-连通矛盾）。因此该类图满足两个猜想的“无桥立方图”前提，但其中包含非 3-边可着色的 snark（例如最小亚 Hamilton 立方图 Petersen 图），无法归约至 (1)。
+    \item \textbf{Berge 猜想（5 个完美匹配覆盖）}：对所有亚 Hamilton 立方图\textbf{\color{ExColor}已经成立}（由 Wuyang Sun 于 2017 年证明）。
+    \item \textbf{Berge--Fulkerson 猜想（6 个完美匹配二重覆盖）}：对一般亚 Hamilton 立方图\textbf{\color{ConjColor}目前仍为公开问题（open problem）}，尚未完全解决。
+  \end{itemize}
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+\textbf{最小亚 Hamilton 立方图——Petersen 图的直接检验}：Petersen 图 $P$ 是 10 阶非 Hamilton、非 3-边可着色的亚 Hamilton 立方图（也是最具代表性的 snark）。虽然 $P$ 不能 3-边着色（见附录 F 习题 F.3(c)），但经直接枚举验证，$P$ 恰好共有 $6$ 个不同的完美匹配，且 $P$ 的全部 $15$ 条边中的每一条都\emphcolor{恰好出现在这 $6$ 个完美匹配中的 $2$ 个里面}！因此 Petersen 图本身同时满足 Berge--Fulkerson 猜想（取全部 6 个完美匹配）与 Berge 猜想（任取其中 5 个完美匹配），这正是两猜想中数字“$6$”与“$5$”不可再缩小的经典极值例证。
+\end{auditnote}

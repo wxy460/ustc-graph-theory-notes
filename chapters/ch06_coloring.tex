@@ -1,0 +1,1028 @@
+% ============================================================================
+% Chapter 6: Coloring Theory and Integer Flows
+% Merged Bilingual Lecture Notes (USTC 2022 CN + 2026 EN, Prof. Xinmin Hou)
+% ============================================================================
+
+\chapter{着色理论与整数流}\label{ch:coloring}
+
+\begin{chaptersummary}
+着色理论起源于著名的四色问题，现已成为图论中最具活力与深刻结构联系的核心分支之一。本章围绕\emphcolor{点着色}、\emphcolor{边着色}、\emphcolor{面着色}以及由面着色对偶自然引出的\emphcolor{整数流理论}展开：
+\begin{itemize}
+  \item \textbf{第 6.1 节（点着色）}：引入点 $k$-着色、色数 $\chi(G)$ 与临界 $k$-色图，建立 Dirac 边连通度下界、贪婪算法上界与 Brooks 定理（Lovász 证明）、平面图五色定理（Heawood），并给出色数在有向路与单调子序列（Roy--Gallai、Chvátal--Komlós、Erdős--Szekeres 定理）及色多项式中的应用；
+  \item \textbf{第 6.2 节（边着色）}：定义边色数 $\chi'(G)$，介绍课表编排建模与线图联系，给出简单图 Vizing 定理（通过 Vizing 扇与 Kempe 交错路）的完整证明，并讨论第一类图与第二类图的分类问题及平面图分类的最新进展；
+  \item \textbf{第 6.3 节（面着色与整数流）}：通过几何对偶将面着色与点着色、无割边 $3$-正则平面图 $3$-边着色（Tait 等价定理）联系起来，引入 Tutte 无处为零 $k$-流（全非零 $k$-流），证明面着色与整数流的对偶定理及 $4$-流的偶子图刻画，并系统综述 Tutte 的 $3$-流、$4$-流、$5$-流三大猜想及截至 2026 年的最新研究进展；
+  \item \textbf{第 6.4 节（Fulkerson 猜想与若干基础定理）}：介绍无桥 $3$-正则图的 Berge--Fulkerson 猜想与 Berge 猜想及相关练习，并收录 2022 版讲义末尾作为全课程收束的图论两大基石定理——Turán 定理与 Ramsey 定理。
+\end{itemize}
+\end{chaptersummary}
+
+% ============================================================================
+% Section 6.1: Vertex Coloring
+% ============================================================================
+\section{点着色}\label{sec:vertex-coloring}
+
+\subsection{基本概念与临界 \texorpdfstring{$k$}{k}-色图}
+
+在图论中，“着色”（亦称“染色”）本质上是对图的顶点、边或面按照“相邻元素不同色”的规则进行划分。由于点着色仅依赖于顶点之间是否相邻，而不受重边影响（且含环顶点无法正常着色），因此讨论点着色时只需考虑简单无向图。
+
+\begin{definition}{点 $k$-着色与点色数}{vertex-coloring}
+设 $G=(V,E)$ 为简单无环无向图。$G$ 的一个\term{点 $k$-着色}{vertex $k$-coloring}（简称 $k$-着色，亦称点 $k$-染色）$\pi$ 是用 $k$ 种颜色 $\{1, 2, \dots, k\}$ 对顶点集 $V(G)$ 进行分配，使得任意相邻两顶点所染颜色不同；换言之，$\pi$ 是映射
+\[
+  \pi : V(G) \longrightarrow \{1, 2, \dots, k\},
+\]
+满足对每个 $i \in \{1, 2, \dots, k\}$，色类 $V_i = \pi^{-1}(i) = \{x \in V(G) : \pi(x) = i\}$ 是 $G$ 的独立集或空集。此时常记 $\pi = (V_1, V_2, \dots, V_k)$。
+\begin{itemize}
+  \item 若 $G$ 存在点 $k$-着色，则称 $G$ 是\term{点 $k$-可着色}{vertex $k$-colorable}的（或 $k$-色可染的）。
+  \item 称
+  \[
+    \chi(G) = \min\{k \in \N^+ : G \text{ 是点 } k\text{-可着色的}\}
+  \]
+  为 $G$ 的\term{点色数}{vertex chromatic number}，简称为\term{色数}{chromatic number}。若 $\chi(G) = k$，则称 $G$ 为\term{$k$-色图}{$k$-chromatic graph}。
+\end{itemize}
+\end{definition}
+
+显然，任何 $n$ 阶简单图都是点 $n$-可着色的；且若 $G$ 是点 $k$-可着色的，则对一切 $\ell \ge k$，$G$ 均是点 $\ell$-可着色的。由定义可知，若 $\chi(G) = k$，则在 $G$ 的任意点 $k$-着色 $\pi = (V_1, \dots, V_k)$ 中，每个色类 $V_i$ 都是非空独立集。换言之，\emphcolor{色数 $\chi(G)$ 就是覆盖 $V(G)$ 所需的两两点不交独立集的最小数目}。
+
+\begin{example}{常见图的点色数与 $3$-着色示例}{basic-chromatic}
+由基本性质（参见课后习题）容易验证：
+\begin{enumerate}
+  \item $\chi(G) = 1 \iff G \cong K_n^c$（空图，即 $1$-色图）；
+  \item $\chi(G) = 2 \iff G$ 是非空二部图（即 $2$-色图）；
+  \item 奇圈 $C_{2n+1}$ ($n \ge 1$) 为 $3$-色图；完全图 $K_n$ 为 $n$-色图（且对 $n$ 阶简单图，$\chi(G)=n \iff G \cong K_n$）。
+  \item 图~\ref{fig:ch06-3coloring} 分别给出了 $C_5$ 与 Petersen 图的一个点 $3$-着色，故二者均是点 $3$-可着色的（结合它们均含奇圈 $C_5$，知 $\chi(C_5) = \chi(\text{Petersen}) = 3$）。
+\end{enumerate}
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.0]
+    % --- Left: 3-coloring of C_5 ---
+    \begin{scope}[xshift=-4.2cm]
+      \foreach \i/\col/\lbl in {0/gnodeblue/1, 1/gnodeteal/2, 2/gnodeblue/1, 3/gnodeteal/2, 4/gnodered/3} {
+        \node[\col] (c\i) at ({90 - 72*\i}:1.65) {\lbl};
+      }
+      \draw[gedge] (c0)--(c1)--(c2)--(c3)--(c4)--(c0);
+      \node[font=\small\sffamily, color=NavyPrimary] at (0,-2.25) {(a) $C_5$ 的点 $3$-着色};
+    \end{scope}
+
+    % --- Right: 3-coloring of Petersen graph ---
+    \begin{scope}[xshift=3.2cm]
+      % Outer 5-cycle: 1, 2, 1, 2, 3
+      \foreach \i/\col/\lbl in {0/gnodeblue/1, 1/gnodeteal/2, 2/gnodeblue/1, 3/gnodeteal/2, 4/gnodered/3} {
+        \node[\col] (u\i) at ({90 - 72*\i}:1.85) {\lbl};
+      }
+      % Inner 5-star: w0=2, w1=3, w2=3, w3=1, w4=1
+      \foreach \i/\col/\lbl in {0/gnodeteal/2, 1/gnodered/3, 2/gnodered/3, 3/gnodeblue/1, 4/gnodeblue/1} {
+        \node[\col] (w\i) at ({90 - 72*\i}:0.92) {\lbl};
+      }
+      \draw[gedge] (u0)--(u1)--(u2)--(u3)--(u4)--(u0);
+      \draw[gedge] (w0)--(w2)--(w4)--(w1)--(w3)--(w0);
+      \foreach \i in {0,1,2,3,4} {
+        \draw[gedge] (u\i)--(w\i);
+      }
+      \node[font=\small\sffamily, color=NavyPrimary] at (0,-2.25) {(b) Petersen 图的点 $3$-着色};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{两个点 $3$-着色图：$C_5$ 与 Petersen 图（节点内数字与颜色代表色类 $1, 2, 3$）。}
+  \label{fig:ch06-3coloring}
+\end{figure}
+
+点着色理论中的核心问题是：给定图 $G$，确定 $\chi(G)$ 的值或给出紧致的上下界。为了将问题归约为极小结构，G.~A.~Dirac（1952）引入了临界图的概念。
+
+\begin{definition}{临界 $k$-色图}{critical-graph}
+设 $\chi(G) = k \ge 1$。若对 $G$ 的每一个真子图 $H \subsetneq G$ 均有 $\chi(H) < k$，则称 $G$ 为\term{临界 $k$-色图}{critical $k$-chromatic graph}（简称\term{$k$-临界图}{$k$-critical graph}）。
+\end{definition}
+
+容易验证：$G$ 是临界 $1$-色图 $\iff G \cong K_1$；$G$ 是临界 $2$-色图 $\iff G \cong K_2$；$G$ 是临界 $3$-色图 $\iff G$ 是奇圈。图~\ref{fig:ch06-grotzsch} 所示的 $11$ 阶 $20$ 边无三角形图——\term{Grötzsch 图}{Grötzsch graph}（亦即 Mycielski 图 $M_4$）——是一个经典的临界 $4$-色图。显然，\emphcolor{每个 $k$-色图都包含一个临界 $k$-色子图}（例如取顶点数与边数之和最小的 $k$-色子图），且任何临界 $k$-色图必然连通。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.05]
+    % Outer 5-cycle v0..v4: colors 1, 2, 1, 2, 3
+    \foreach \i/\col/\lbl in {0/gnodeblue/1, 1/gnodeteal/2, 2/gnodeblue/1, 3/gnodeteal/2, 4/gnodered/3} {
+      \node[\col] (v\i) at ({90 - 72*\i}:2.35) {\lbl};
+    }
+    % Inner ring u0..u4: colors 1, 2, 1, 2, 3
+    \foreach \i/\col/\lbl in {0/gnodeblue/1, 1/gnodeteal/2, 2/gnodeblue/1, 3/gnodeteal/2, 4/gnodered/3} {
+      \node[\col] (u\i) at ({90 - 72*\i}:1.22) {\lbl};
+    }
+    % Center vertex w: color 4 (amber/purple)
+    \node[circle, draw=LemColor, fill=LemBg, thick, minimum size=16pt, inner sep=1pt, font=\small\sffamily] (w) at (0,0) {4};
+
+    % Outer cycle edges
+    \draw[gedge] (v0)--(v1)--(v2)--(v3)--(v4)--(v0);
+    % Center spokes
+    \foreach \i in {0,1,2,3,4} {
+      \draw[gedge] (w)--(u\i);
+    }
+    % Mycielski cross edges: u_i adjacent to v_{i-1} and v_{i+1}
+    \draw[gedge] (u0)--(v4) (u0)--(v1);
+    \draw[gedge] (u1)--(v0) (u1)--(v2);
+    \draw[gedge] (u2)--(v1) (u2)--(v3);
+    \draw[gedge] (u3)--(v2) (u3)--(v4);
+    \draw[gedge] (u4)--(v3) (u4)--(v0);
+
+    % Small vertex name tags
+    \node[font=\scriptsize\sffamily, color=MutedGray, above=1pt of v0] {$v_0$};
+    \node[font=\scriptsize\sffamily, color=MutedGray, right=1pt of v1] {$v_1$};
+    \node[font=\scriptsize\sffamily, color=MutedGray, below right=0pt of v2] {$v_2$};
+    \node[font=\scriptsize\sffamily, color=MutedGray, below left=0pt of v3] {$v_3$};
+    \node[font=\scriptsize\sffamily, color=MutedGray, left=1pt of v4] {$v_4$};
+    \node[font=\scriptsize\sffamily, color=MutedGray, above right=-1pt of w] {$w$};
+  \end{tikzpicture}
+  \caption{Grötzsch 图（$11$ 个顶点，$20$ 条边）：不含三角形，但色数为 $4$，是一个临界 $4$-色图（图中标号给出一个点 $4$-着色）。}
+  \label{fig:ch06-grotzsch}
+\end{figure}
+
+\subsection{Dirac 边连通度定理与 Brooks 定理}
+
+下述定理揭示了临界 $k$-色图的色数与边连通度 $\lambda(G)$ 之间的深刻联系，其证明巧妙地借助了第 5 章的 König 定理。
+
+\begin{theorem}{Dirac 定理，1952}{dirac-critical}
+设 $G$ 是临界 $k$-色图（$k \ge 2$），则
+\[
+  \lambda(G) \ge k - 1 \qquad (\text{即 } k \le \lambda(G) + 1).
+\]
+\end{theorem}
+
+\begin{proof}
+若 $k = 2$，则 $G \cong K_2$，故 $\lambda(G) = 1 = k - 1$，结论成立。下设 $k \ge 3$，反设 $\lambda(G) < k - 1$。
+
+由边连通度的定义，存在非空真子集 $S \subsetneq V(G)$ 使得边割集满足 $|E_G(S, \compl{S})| = \lambda(G) < k - 1$（这里 $\compl{S} = V(G) \setminus S$）。因为 $G$ 是临界 $k$-色图，其两个真诱导子图 $G_1 = G[S]$ 与 $G_2 = G[\compl{S}]$ 均是点 $(k-1)$-可着色的。设
+\[
+  \pi_1 = (U_1, U_2, \dots, U_{k-1}), \qquad \pi_2 = (W_1, W_2, \dots, W_{k-1})
+\]
+分别是 $G_1$ 与 $G_2$ 的点 $(k-1)$-着色。
+
+构造简单平衡二部图 $H = (X \cup Y, E)$，其中
+\[
+  X = \{x_1, x_2, \dots, x_{k-1}\}, \qquad Y = \{y_1, y_2, \dots, y_{k-1}\},
+\]
+且连边规则为：$x_i y_j \in E(H) \iff E_G(U_i, W_j) = \emptyset$。由于 $E_G(S, \compl{S})$ 中的每条边至多破坏 $H$ 中一条可能的边 $x_i y_j$，结合 $|E_G(S, \compl{S})| = \lambda(G) < k - 1$，可得
+\[
+  e(H) \ge (k-1)^2 - |E_G(S, \compl{S})| > (k-1)^2 - (k-1) = (k-1)(k-2).
+\]
+由第 5 章 König 定理的推论（若平衡二部图 $H=(X,Y)$ 满足 $e(H) > (\ell - 1)|X|$，则其点覆盖数 $\beta(H) \ge \ell$），取 $\ell = k-1$ 即得匹配数 $\alpha'(H) = \beta(H) \ge k - 1$，从而 $H$ 存在完美匹配 $M$。
+
+不妨设 $M = \{x_i y_{j_i} : i = 1, 2, \dots, k-1\}$，令
+\[
+  V_i = U_i \cup W_{j_i}, \qquad i = 1, 2, \dots, k-1.
+\]
+因为 $x_i y_{j_i} \in E(H)$ 意味着 $U_i$ 与 $W_{j_i}$ 之间在 $G$ 中无边相连，而 $U_i$ 与 $W_{j_i}$ 各自均为独立集，故每个 $V_i$ 均为 $G$ 的独立集。于是 $\pi = (V_1, V_2, \dots, V_{k-1})$ 是 $G$ 的点 $(k-1)$-着色，这与 $\chi(G) = k$ 矛盾！因此 $\lambda(G) \ge k - 1$。
+\end{proof}
+
+\begin{corollary}{临界图的最小度下界}{critical-mindeg}
+设 $G$ 是临界 $k$-色图，则 $\delta(G) \ge k - 1$。
+\end{corollary}
+
+\begin{proof}
+当 $k = 1$ 时显然成立；当 $k \ge 2$ 时，由 Whitney 不等式与定理~\ref{thm:dirac-critical} 立即得 $\delta(G) \ge \lambda(G) \ge k - 1$。
+\end{proof}
+
+\begin{corollary}{色数的最大度上界}{greedy-bound}
+对任意简单图 $G$，均有 $\chi(G) \le \Delta(G) + 1$。
+\end{corollary}
+
+\begin{proof}
+设 $\chi(G) = k$，取 $G$ 的一个临界 $k$-色子图 $H$。由推论~\ref{cor:critical-mindeg} 得 $\delta(H) \ge k - 1$，从而
+\[
+  \Delta(G) \ge \Delta(H) \ge \delta(H) \ge k - 1 = \chi(G) - 1,
+\]
+即 $\chi(G) \le \Delta(G) + 1$。
+\end{proof}
+
+上述上界亦可通过下述\term{点着色贪婪算法}{greedy algorithm for vertex coloring}直接构造性地实现，并且该算法为 Brooks 定理的 Lovász 证明奠定了基础。
+
+\begin{algorithmbox}{点着色贪婪算法（Greedy Algorithm）}{greedy-coloring}
+\textbf{输入}：连通简单图 $G$，以及选定的根节点 $r \in V(G)$。
+\begin{enumerate}
+  \item 取 $G$ 的一棵以 $r$ 为根的支撑树 $T$，将 $V(G)$ 中的顶点从最底层逐层向上至根依次标号为 $x_1, x_2, \dots, x_n$（其中 $x_n = r$）。显然，对每个 $1 \le i < n$，都存在 $j > i$ 使得 $x_i x_j \in E(G)$（即 $x_i$ 在 $T$ 中的父节点排在它之后）。
+  \item 按 $x_1, x_2, \dots, x_n$ 的顺序，依次用正整数颜色 $1, 2, \dots$ 为每个顶点着色，每次为 $x_i$ 赋予\emphcolor{与已着色邻点不冲突的最小正整数颜色}（例如 $x_1$ 染颜色 $1$；若 $x_2$ 与 $x_1$ 不相邻则也染颜色 $1$，否则染颜色 $2$）。
+\end{enumerate}
+\textbf{性质}：对任意 $1 \le i < n$，$x_i$ 至少有一个邻点尚未着色，故其已着色邻点至多 $\Delta(G) - 1$ 个，必然可在 $\{1, \dots, \Delta(G)\}$ 中选到可用颜色；仅在最后一步处理根 $x_n$ 时，可能需要颜色 $\Delta(G) + 1$。因此该算法至多使用 $\Delta(G) + 1$ 种颜色；特别地，\emphcolor{若 $G$ 不是 $\Delta(G)$-正则图，只需取度数小于 $\Delta(G)$ 的顶点作为根 $x_n$，则算法至多使用 $\Delta(G)$ 种颜色}。
+\end{algorithmbox}
+
+R.~L.~Brooks（1941）进一步刻画了何时上界 $\Delta(G) + 1$ 真正达到：连通简单图中仅有奇圈和完全图需要 $\Delta(G) + 1$ 种颜色。下面给出 L.~Lovász（1975）基于贪婪排序的精妙证明。
+
+\begin{theorem}{Brooks 定理，R.~L.~Brooks, 1941}{brooks}
+设 $G$ 是连通简单图，且 $G$ 既不是奇圈也不是完全图，则
+\[
+  \chi(G) \le \Delta(G).
+\]
+\end{theorem}
+
+\begin{proof}[证明（L.~Lovász, 1975）]
+按以下逐步归约的情形进行证明：
+
+\textbf{第一步：归约为 $\Delta(G)$-正则图且 $\Delta(G) \ge 3$。}
+若 $G$ 不是 $\Delta(G)$-正则图，取 $d_G(r) < \Delta(G)$ 的顶点 $r$ 为根运行算法~\ref{alg:greedy-coloring}，立得 $\chi(G) \le \Delta(G)$。故不妨设 $G$ 是 $\Delta(G)$-正则图。若 $\Delta(G) \le 1$，则 $G$ 为 $K_1$ 或 $K_2$（完全图），与假设不符；若 $\Delta(G) = 2$，由于 $G$ 连通且非奇圈，故 $G$ 必为偶圈，从而 $\chi(G) = 2 = \Delta(G)$。因此下设 $\Delta(G) \ge 3$。
+
+\textbf{第二步：归约为 $2$-点连通图。}
+若 $G$ 不是 $2$-连通的，则 $G$ 存在割点 $u$。在割点 $u$ 处将 $G$ 拆分为两个仅在 $u$ 处相交的连通子图 $G_1, G_2$（满足 $V(G_1) \cup V(G_2) = V(G)$，$V(G_1) \cap V(G_2) = \{u\}$，$E(G_1) \cup E(G_2) = E(G)$）。在 $G_1$ 和 $G_2$ 中，顶点 $u$ 的度数均严格小于 $\Delta(G)$，故分别以 $u$ 为根对 $G_1$ 和 $G_2$ 运行贪婪算法，各得一个 $\Delta(G)$-着色。通过置换色号使 $u$ 在两块中所染颜色一致，将二者拼接即得 $G$ 的一个 $\Delta(G)$-着色。因此不妨设 $G$ 是 $2$-连通的。
+
+\textbf{第三步：寻找关键三元组 $(x, y, z)$ 使 $xz, yz \in E(G)$，$xy \notin E(G)$ 且 $G - \{x, y\}$ 连通。}
+若能找到这样的三元组 $(x, y, z)$，则取 $G - \{x, y\}$ 的一棵以 $z$ 为根的支撑树 $T$，将 $V(G)$ 标号为：
+\[
+  x_1 = x, \quad x_2 = y, \quad x_3, x_4, \dots, x_p = z,
+\]
+其中 $x_3, \dots, x_p$ 按 $T$ 的层次从最底层逐层向上标号至根 $x_p = z$。对此标号运行贪婪着色：
+\begin{itemize}
+  \item 因 $x_1 x_2 \notin E(G)$，$x_1$ 与 $x_2$ 均被染成颜色 $1$；
+  \item 对每个 $3 \le i \le p-1$，$x_i$ 在 $T$ 中的父节点下标大于 $i$，故 $x_i$ 至多有 $\Delta(G)-1$ 个已着色邻点，可在 $\{1, \dots, \Delta(G)\}$ 中着色；
+  \item 最后对 $x_p = z$，其 $\Delta(G)$ 个邻点中包含 $x_1, x_2$，且二者同染颜色 $1$，故 $N_G(z)$ 上至多出现 $\Delta(G) - 1$ 种不同颜色，从而 $\{1, \dots, \Delta(G)\}$ 中必有可用颜色赋予 $z$！
+\end{itemize}
+由此便得 $G$ 的一个 $\Delta(G)$-着色。下面分两种情形构造三元组 $(x, y, z)$：
+\begin{itemize}
+  \item \emph{情形 1：$G$ 是 $3$-连通的。}因 $G$ 不是完全图，必存在距离为 $2$ 的顶点对 $x, y$ 及公共邻点 $z$，即 $xy \notin E(G)$ 而 $xz, yz \in E(G)$。由 $3$-连通性，$G - \{x, y\}$ 必连通，满足要求。
+  \item \emph{情形 2：$\kappa(G) = 2$。}取 $2$-点割中的一个顶点 $z$，使得 $G - z$ 是 $1$-连通的（即连通且含割点）。考虑 $G - z$ 的块-割点树，它至少有两个\term{端点块}{end-block}（即仅含一个 $G-z$ 割点的极大 $2$-连通子图）$B_1, B_2$。因为 $G$ 是 $2$-连通的，在每个端点块 $B_i$（$i=1,2$）中，$z$ 必然至少邻接一个非割点（否则该端点块的唯一割点将单独分离 $G$）。分别在 $B_1, B_2$ 中取这样的非割点 $x, y$，则 $xz, yz \in E(G)$ 且 $xy \notin E(G)$（因 $x, y$ 属于 $G-z$ 的不同块且均非割点）。由于从端点块中删去非割点不破坏 $G - z$ 的连通性，$(G - z) - \{x, y\}$ 连通；又因 $d_G(z) = \Delta(G) \ge 3$，$z$ 在 $(G - z) - \{x, y\}$ 中仍有邻点，故 $G - \{x, y\}$ 连通！
+\end{itemize}
+综上，无论何种情形均有 $\chi(G) \le \Delta(G)$。
+\end{proof}
+
+\begin{remark}[关于 Grötzsch 图的贪婪着色理解]
+为了直观理解上述证明中的排序方案，可考察图~\ref{fig:ch06-grotzsch} 中的 Grötzsch 图 $H$。$H$ 既不是完全图也不是奇圈，且 $\Delta(H) = 5$（中心顶点 $w$ 度为 $5$，外圈顶点度为 $4$，内层顶点度为 $3$），故它甚至不是正则图。按算法~\ref{alg:greedy-coloring} 取度数小于 $5$ 的任一顶点作根，即可立得 $\chi(H) \le 5$（事实上其色数为 $4$）。
+\end{remark}
+
+\begin{example}{Petersen 图的色数}{petersen-chromatic}
+考察 Petersen 图 $G$。由于 $G$ 含奇圈 $C_5$，$G$ 不是二部图，故 $\chi(G) \ge 3$。另一方面，$G$ 连通、$3$-正则，且既不是奇圈也不是完全图，由 Brooks 定理（定理~\ref{thm:brooks}）得 $\chi(G) \le \Delta(G) = 3$。因此 Petersen 图是 $3$-色图，即 $\chi(G) = 3$。
+\end{example}
+
+\subsection{平面图五色定理}
+
+对于平面图，最大度可以任意大，但利用平面图的最小度上界 $\delta(G) \le 5$（第 3 章推论）与 Kempe 链换色技巧，P.~J.~Heawood（1890）证明了经典的五色定理。
+
+\begin{theorem}{五色定理（Five Color Theorem），P.~J.~Heawood, 1890}{five-color}
+对任意平面图 $G$，均有 $\chi(G) \le 5$。
+\end{theorem}
+
+\begin{proof}
+用反证法。若存在色数大于 $5$ 的平面图，取其一个临界 $6$-色子图，不妨仍记为 $G$（仍为平面图）。一方面，由平面图性质有 $\delta(G) \le 5$；另一方面，由临界图性质（推论~\ref{cor:critical-mindeg}）有 $\delta(G) \ge 6 - 1 = 5$。故 $\delta(G) = 5$。
+
+取 $G$ 的一个平面嵌入，并任取 $u \in V(G)$ 使得 $d_G(u) = 5$，将其邻点按围绕 $u$ 的顺时针顺序记为 $N_G(u) = \{u_1, u_2, u_3, u_4, u_5\}$。因 $G$ 为临界 $6$-色图，$G - u$ 存在点 $5$-着色 $\pi = (V_1, V_2, V_3, V_4, V_5)$。若 $u_1, \dots, u_5$ 未用尽全部 $5$ 种颜色，则可将缺失的颜色赋给 $u$，与 $\chi(G) = 6$ 矛盾。故不妨设 $u_i \in V_i$（$i = 1, 2, 3, 4, 5$）。
+
+对任意 $1 \le i \neq j \le 5$，考虑由色类 $V_i, V_j$ 诱导的子图 $G_{ij} = G[V_i \cup V_j]$（其中的连通分支称为\term{Kempe 链}{Kempe chain}）。
+\begin{itemize}
+  \item 若存在某对 $i \neq j$ 使得 $u_i$ 与 $u_j$ 位于 $G_{ij}$ 的不同连通分支中，则将 $G_{ij}$ 中含 $u_i$ 的连通分支内颜色 $i$ 与颜色 $j$ 互换，所得仍是 $G - u$ 的正常 $5$-着色 $\pi' = (V'_1, \dots, V'_5)$，且 $\pi'(u_i) = j$，从而 $N_G(u)$ 中不再出现颜色 $i$。不妨设 $i = 1$，则 $\pi'' = (V'_1 \cup \{u\}, V'_2, V'_3, V'_4, V'_5)$ 是 $G$ 的点 $5$-着色，与 $\chi(G) = 6$ 矛盾！
+  \item 因此，对所有 $1 \le i \neq j \le 5$，$G_{ij}$ 中均存在连接 $u_i$ 与 $u_j$ 的路 $P_{ij}$。特别地，考虑由 $u, u_2, u_4$ 与 $P_{24}$ 构成的圈 $C = u u_2 + P_{24} + u_4 u$（如图~\ref{fig:ch06-five-color} 所示）。由于 $u_1, u_2, u_3, u_4, u_5$ 按顺时针排列，$u_1$ 与 $u_3$ 必分别位于闭曲线 $C$ 的内部和外部。由 Jordan 曲线定理，路 $P_{13}$ 必须与圈 $C$（从而与 $P_{24}$）相交于某个公共顶点。然而 $P_{13}$ 上所有顶点仅染颜色 $1$ 或 $3$，而 $P_{24}$ 上所有顶点仅染颜色 $2$ 或 $4$，二者不可能有公共顶点！
+\end{itemize}
+矛盾表明假设不成立，故 $\chi(G) \le 5$。
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.0]
+    \node[gnode, minimum size=16pt, font=\small\sffamily] (u) at (0,0) {$u$};
+    \node[gnodeblue] (u1) at (90:1.5) {$u_1$};
+    \node[gnodeteal] (u2) at (18:1.5) {$u_2$};
+    \node[gnodered]  (u3) at (-54:1.5) {$u_3$};
+    \node[circle, draw=RemColor, fill=RemBg, thick, minimum size=16pt, inner sep=1pt, font=\small\sffamily] (u4) at (-126:1.5) {$u_4$};
+    \node[circle, draw=LemColor, fill=LemBg, thick, minimum size=16pt, inner sep=1pt, font=\small\sffamily] (u5) at (162:1.5) {$u_5$};
+
+    \foreach \i in {1,...,5} {
+      \draw[gedge] (u)--(u\i);
+    }
+
+    % P_{24}: curve connecting u2 and u4 going below u3
+    \draw[draw=DefColor, very thick, decorate, decoration={snake, amplitude=1.4pt, segment length=8pt}]
+      (u2) to[out=-15, in=15, looseness=1.4] (1.6,-1.65)
+      to[out=-165, in=-45] (u4);
+    \node[font=\footnotesize\sffamily, color=DefColor] at (1.55,-2.05) {$P_{24}$（色 $2, 4$）};
+
+    % P_{13}: curve from u1 to u3 forced to cross P_{24}
+    \draw[draw=ConjColor, very thick, dashed, decorate, decoration={snake, amplitude=1.4pt, segment length=8pt}]
+      (u1) to[out=10, in=35, looseness=1.5] (2.4,-0.75)
+      to[out=-145, in=-10] (u3);
+    \node[font=\footnotesize\sffamily, color=ConjColor] at (2.85,0.65) {$P_{13}$（色 $1, 3$）};
+
+    % Crossing highlight
+    \fill[ConjColor] (1.76,-1.31) circle (2.8pt);
+    \node[font=\scriptsize\sffamily, color=ConjColor, right=4pt] at (1.78,-1.35) {矛盾交点！};
+  \end{tikzpicture}
+  \caption{五色定理证明中的 Kempe 链交叉矛盾：圈 $C = u u_2 + P_{24} + u_4 u$ 分离 $u_1$ 与 $u_3$，迫使 $P_{13}$ 与 $P_{24}$ 相交。}
+  \label{fig:ch06-five-color}
+\end{figure}
+
+\subsection{点色数的组合应用与色多项式}
+
+点色数不仅用于刻画图的独立集划分，还可用于简洁而深刻地证明有向图与组合序列中的经典极值定理。对于有向图 $D$，记 $\chi(D)$ 为其基础无向图的点色数。
+
+\begin{theorem}{Roy--Gallai 定理，B.~Roy, 1967; T.~Gallai, 1968}{roy-gallai}
+设 $D$ 为有向图，记 $\chi = \chi(D)$，则 $D$ 中必存在长度至少为 $\chi - 1$ 的有向路。
+\end{theorem}
+
+\begin{proof}
+取极小弧集 $E' \subseteq E(D)$，使得 $D' = D - E'$ 不含有向圈（即对任意弧 $a \in E'$，$D' + a$ 必含有向圈）。设 $D'$ 中最长有向路的长度为 $k$，只需证明 $k \ge \chi - 1$（即 $\chi \le k + 1$）。
+
+对每个 $i \in \{1, 2, \dots, k+1\}$，定义
+\[
+  V_i = \set{x \in V(D) : D' \text{ 中以 } x \text{ 为起点的最长有向路长为 } i - 1}.
+\]
+显然 $V_1, V_2, \dots, V_{k+1}$ 是 $V(D)$ 的一个划分，下面证明 $\pi = (V_1, V_2, \dots, V_{k+1})$ 是 $D$ 的一个点 $(k+1)$-着色。
+
+\textbf{断言 1}：$D'$ 中不存在起点和终点均在同一个 $V_i$（$1 \le i \le k+1$）中的有向路。
+\emph{证明}：反设 $P$ 是 $D'$ 中一条 $(x, y)$-有向路，其中 $x, y \in V_i$（且 $P$ 长 $\ge 1$）。因 $y \in V_i$，$D'$ 中存在以 $y$ 为起点、长为 $i - 1$ 的有向路 $Q$。由于 $D'$ 不含有向圈，$P$ 与 $Q$ 除 $y$ 外无其他公共顶点，从而 $P \cup Q$ 是 $D'$ 中以 $x$ 为起点且长度至少为 $1 + (i - 1) = i$ 的有向路，与 $x \in V_i$ 矛盾。
+
+\textbf{断言 2}：每个 $V_i$（$1 \le i \le k+1$）均是 $D$ 的独立集。
+\emph{证明}：设 $x, y \in V_i$ 在 $D$ 中相邻，不妨设弧 $a = (x, y) \in E(D)$。由断言 1，$D'$ 中不存在 $(x, y)$-有向路，故必有 $a \in E'$。由 $E'$ 的极小性，$D' + a$ 含有向圈 $C$（且 $a \in E(C)$）。于是 $C - a$ 是 $D'$ 中一条 $(y, x)$-有向路，而 $x, y \in V_i$，这再次与断言 1 矛盾！故 $V_i$ 中无相邻顶点，即 $V_i$ 为独立集。
+
+综上，$\pi = (V_1, V_2, \dots, V_{k+1})$ 为 $D$ 的点 $(k+1)$-着色，因此 $\chi \le k + 1$，即 $k \ge \chi - 1$。
+\end{proof}
+
+\begin{theorem}{Chvátal--Komlós 定理，1971}{chvatal-komlos}
+设 $D$ 是简单有向图，满足 $\chi(D) > mn$（$m, n \in \N^+$），$f : V(D) \to \R$ 为顶点集上的任意实值函数。则 $D$ 中或者存在长为 $m$ 的有向路 $(x_0, x_1, \dots, x_m)$ 使得
+\[
+  f(x_0) \le f(x_1) \le \dots \le f(x_m),
+\]
+或者存在长为 $n$ 的有向路 $(y_0, y_1, \dots, y_n)$ 使得
+\[
+  f(y_0) > f(y_1) > \dots > f(y_n).
+\]
+\end{theorem}
+
+\begin{proof}
+将 $D$ 的弧集划分为两个支撑子有向图 $D_1, D_2$（即 $D = D_1 \oplus D_2$）：对每条弧 $(x, y) \in E(D)$，规定
+\[
+  (x, y) \in E(D_1) \iff f(x) \le f(y), \qquad
+  (x, y) \in E(D_2) \iff f(x) > f(y).
+\]
+\textbf{断言}：必有 $\chi(D_1) > m$ 或 $\chi(D_2) > n$。
+若不然，设 $\chi(D_1) \le m$ 且 $\chi(D_2) \le n$，分别取 $D_1$ 的 $m$-着色 $\pi_1 = (V_1, \dots, V_m)$ 和 $D_2$ 的 $n$-着色 $\pi_2 = (V'_1, \dots, V'_n)$。令
+\[
+  V_{ij} = V_i \cap V'_j, \qquad 1 \le i \le m,\; 1 \le j \le n.
+\]
+因 $V_i$ 是 $D_1$ 的独立集、$V'_j$ 是 $D_2$ 的独立集，故 $V_{ij}$ 中任意两点在 $D_1$ 和 $D_2$ 中均不相邻，从而 $V_{ij}$ 是 $D$ 的独立集。于是 $\pi = (V_{ij} : 1 \le i \le m,\, 1 \le j \le n)$ 是 $D$ 的点 $(mn)$-着色，与 $\chi(D) > mn$ 矛盾！断言得证。
+
+若 $\chi(D_1) > m$，由 Roy--Gallai 定理（定理~\ref{thm:roy-gallai}），$D_1$ 含一条长度至少为 $\chi(D_1) - 1 \ge m$ 的有向路 $P$；截取其长为 $m$ 的一段 $(x_0, x_1, \dots, x_m)$，由 $D_1$ 定义立得 $f(x_0) \le f(x_1) \le \dots \le f(x_m)$。若 $\chi(D_2) > n$，同理在 $D_2$ 中存在长为 $n$ 的有向路 $(y_0, y_1, \dots, y_n)$ 满足 $f(y_0) > f(y_1) > \dots > f(y_n)$。
+\end{proof}
+
+由此立得组合数学中极为著名的 Erdős--Szekeres 单调子序列定理。
+
+\begin{theorem}{Erdős--Szekeres 定理，1935}{erdos-szekeres}
+在任意由 $mn + 1$ 个互不相同的实数（或整数）构成的序列中，或者包含长度为 $m + 1$ 的严格递增子序列，或者包含长度为 $n + 1$ 的严格递减子序列。
+\end{theorem}
+
+\begin{proof}
+设序列为 $a_1, a_2, \dots, a_{mn+1}$。构造 $mn+1$ 阶竞赛图 $D = (V, E)$，其中 $V = \{a_1, a_2, \dots, a_{mn+1}\}$，弧由值小的项指向值大的项：
+\[
+  (a_i, a_j) \in E(D) \iff a_i < a_j.
+\]
+因 $D$ 的基础图为完全图 $K_{mn+1}$，故 $\chi(D) = mn + 1 > mn$。定义下标函数 $f : V(D) \to \R$ 为 $f(a_i) = i$（$1 \le i \le mn+1$）。由定理~\ref{thm:chvatal-komlos}：
+\begin{itemize}
+  \item 若 $D$ 含长为 $m$ 的有向路 $(a_{i_0}, a_{i_1}, \dots, a_{i_m})$ 满足 $f(a_{i_0}) \le f(a_{i_1}) \le \dots \le f(a_{i_m})$，因各点互异，实有 $i_0 < i_1 < \dots < i_m$ 且由弧向知 $a_{i_0} < a_{i_1} < \dots < a_{i_m}$，此即长为 $m+1$ 的严格递增子序列；
+  \item 若 $D$ 含长为 $n$ 的有向路 $(a_{j_0}, a_{j_1}, \dots, a_{j_n})$ 满足 $j_0 > j_1 > \dots > j_n$，同时由弧向知 $a_{j_0} < a_{j_1} < \dots < a_{j_n}$，将其逆序读取即得满足 $j_n < \dots < j_1 < j_0$ 且 $a_{j_n} > \dots > a_{j_1} > a_{j_0}$ 的长为 $n+1$ 的严格递减子序列。
+\end{itemize}
+\end{proof}
+
+\begin{remark}[广义 Brooks 定理与色多项式（本节重要习题概念）]
+讲义第 6.1 节的课后练习引入了两个重要拓展概念：
+\begin{enumerate}
+  \item \textbf{广义 Brooks 定理（习题 6.1.8）}：对一般（不必连通的）简单图 $G$，若 $\Delta(G) = 2$ 且 $G$ 不含奇圈连通分支，或 $\Delta(G) \ge 3$ 且 $G$ 不含 $K_{\Delta(G)+1}$ 连通分支，则 $\chi(G) \le \Delta(G)$；此外对任意 $2 \le k \le m$，存在简单图 $G$ 使得 $\Delta(G) = m$ 且 $\chi(G) = k$。
+  \item \textbf{\term{色多项式}{chromatic polynomial}（习题 6.1.11）}：设 $\pi_k(G)$ 表示用 $k$ 种颜色对简单图 $G$ 的顶点进行正常点 $k$-着色的不同方案数。它满足如下基本性质：
+  \begin{itemize}
+    \item $\pi_k(G) > 0 \iff \chi(G) \le k$；$\pi_k(K_n^c) = k^n$；$\pi_k(K_n) = k(k-1)\cdots(k-n+1)$；
+    \item \emphcolor{删边-缩边递推公式}：对简单图 $G$ 的任意边 $e \in E(G)$，有 $\pi_k(G) = \pi_k(G - e) - \pi_k(G \cdot e)$；
+    \item $\pi_k(K_{1,3}) = k(k-1)^3$，$\pi_k(C_4) = k(k-1)(k^2 - 3k + 3)$；
+    \item 若 $G$ 为 $n$ 阶连通图，则对所有正整数 $k$ 有 $\pi_k(G) \le k(k-1)^{n-1}$，等号对 $k \ge 2$ 成立当且仅当 $G$ 是树；
+    \item $\pi_k(G)$ 是关于 $k$ 的 $n$ 次整系数多项式，各项系数正负交错，首项为 $k^n$，常数项为 $0$，$k^{n-1}$ 项的系数为 $-e(G)$。
+  \end{itemize}
+\end{enumerate}
+\end{remark}
+
+% ============================================================================
+% Section 6.2: Edge Coloring
+% ============================================================================
+\section{边着色}\label{sec:edge-coloring}
+
+\subsection{基本概念、课表问题与简单结论}
+
+与点着色对偶的概念是边着色。在边着色中，重边共享同一对端点从而彼此相邻，因此允许重边但要求无环。
+
+\begin{definition}{边 $k$-着色与边色数}{edge-coloring}
+设 $G=(V,E)$ 是无环非空图（允许重边）。$G$ 的一个\term{边 $k$-着色}{edge $k$-coloring}（亦称边 $k$-染色）$\pi'$ 是用 $k$ 种颜色 $\{1, 2, \dots, k\}$ 对边集 $E(G)$ 进行分配，使得任意相邻的两条边（即共享公共端点的边）所染颜色不同；换言之，$\pi'$ 是映射
+\[
+  \pi' : E(G) \longrightarrow \{1, 2, \dots, k\},
+\]
+满足对每个 $i \in \{1, 2, \dots, k\}$，色类 $E_i = {\pi'}^{-1}(i) = \{e \in E(G) : \pi'(e) = i\}$ 是 $G$ 的匹配或空集。常记 $\pi' = (E_1, E_2, \dots, E_k)$。
+\begin{itemize}
+  \item 若 $G$ 存在边 $k$-着色，则称 $G$ 是\term{边 $k$-可着色}{edge $k$-colorable}的（或边 $k$-色可染的）。
+  \item 称
+  \[
+    \chi'(G) = \min\{k \in \N^+ : G \text{ 是边 } k\text{-可着色的}\}
+  \]
+  为 $G$ 的\term{边色数}{edge chromatic number}。
+\end{itemize}
+\end{definition}
+
+显然，每个无环非空图必为边 $e(G)$-可着色的，且若 $G$ 边 $k$-可着色，则对一切 $\ell \ge k$ 均边 $\ell$-可着色。当 $\chi'(G) = k$ 时，每个 $E_i$ 均为非空匹配，即\emphcolor{$\chi'(G)$ 是覆盖 $E(G)$ 所需的两两边不交匹配的最小数目}。由于与最大度顶点关联的 $\Delta(G)$ 条边两两相邻，立即有平凡下界：
+\begin{equation}\label{eq:edge-lower}
+  \chi'(G) \ge \Delta(G).
+\end{equation}
+此外，由线图 $L(G)$ 的定义立即可知点色数与边色数之间的基本联系：
+\begin{equation}\label{eq:line-graph-chromatic}
+  \chi'(G) = \chi(L(G)).
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.05]
+    % --- Left: 3-edge-coloring of C_5 ---
+    \begin{scope}[xshift=-4.3cm]
+      \foreach \i in {0,...,4} {
+        \node[gnodefilled] (c\i) at ({90 - 72*\i}:1.65) {};
+      }
+      \draw[draw=ThmColor, very thick] (c0)--(c1) node[midway, gweight, text=ThmColor] {1};
+      \draw[draw=DefColor, very thick] (c1)--(c2) node[midway, gweight, text=DefColor] {2};
+      \draw[draw=ThmColor, very thick] (c2)--(c3) node[midway, gweight, text=ThmColor] {1};
+      \draw[draw=DefColor, very thick] (c3)--(c4) node[midway, gweight, text=DefColor] {2};
+      \draw[draw=ConjColor, very thick] (c4)--(c0) node[midway, gweight, text=ConjColor] {3};
+      \node[font=\small\sffamily, color=NavyPrimary] at (0,-2.25) {(a) $C_5$ 的边 $3$-着色};
+    \end{scope}
+
+    % --- Right: 4-edge-coloring of Petersen graph ---
+    \begin{scope}[xshift=3.2cm]
+      \foreach \i in {0,...,4} {
+        \node[gnodefilled] (u\i) at ({90 - 72*\i}:1.95) {};
+        \node[gnodefilled] (w\i) at ({90 - 72*\i}:0.98) {};
+      }
+      % Outer cycle: 1, 2, 1, 2, 3
+      \draw[draw=ThmColor, very thick]  (u0)--(u1) node[midway, gweight, text=ThmColor] {1};
+      \draw[draw=DefColor, very thick]  (u1)--(u2) node[midway, gweight, text=DefColor] {2};
+      \draw[draw=ThmColor, very thick]  (u2)--(u3) node[midway, gweight, text=ThmColor] {1};
+      \draw[draw=DefColor, very thick]  (u3)--(u4) node[midway, gweight, text=DefColor] {2};
+      \draw[draw=ConjColor, very thick] (u4)--(u0) node[midway, gweight, text=ConjColor] {3};
+      % Spokes: u0w0=4, u1w1=3, u2w2=4, u3w3=3, u4w4=1
+      \draw[draw=LemColor, very thick]  (u0)--(w0) node[midway, gweight, text=LemColor] {4};
+      \draw[draw=ConjColor, very thick] (u1)--(w1) node[midway, gweight, text=ConjColor] {3};
+      \draw[draw=LemColor, very thick]  (u2)--(w2) node[midway, gweight, text=LemColor] {4};
+      \draw[draw=ConjColor, very thick] (u3)--(w3) node[midway, gweight, text=ConjColor] {3};
+      \draw[draw=ThmColor, very thick]  (u4)--(w4) node[midway, gweight, text=ThmColor] {1};
+      % Inner star: w0w2=1, w2w4=2, w4w1=4, w1w3=1, w3w0=2
+      \draw[draw=ThmColor, very thick]  (w0)--(w2) node[pos=0.33, gweight, text=ThmColor] {1};
+      \draw[draw=DefColor, very thick]  (w2)--(w4) node[pos=0.67, gweight, text=DefColor] {2};
+      \draw[draw=LemColor, very thick]  (w4)--(w1) node[pos=0.35, gweight, text=LemColor] {4};
+      \draw[draw=ThmColor, very thick]  (w1)--(w3) node[pos=0.67, gweight, text=ThmColor] {1};
+      \draw[draw=DefColor, very thick]  (w3)--(w0) node[pos=0.33, gweight, text=DefColor] {2};
+      \node[font=\small\sffamily, color=NavyPrimary] at (0,-2.25) {(b) Petersen 图的边 $4$-着色};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{$C_5$ 的边 $3$-着色与 Petersen 图的边 $4$-着色（边旁数字与颜色表示所染颜色）。}
+  \label{fig:ch06-edge-coloring}
+\end{figure}
+
+\begin{example}{课表编排问题与 König 边着色定理}{timetable}
+许多实际调度问题均可归结为图的边着色。例如，设某学校有 $m$ 位教师 $x_1, \dots, x_m$ 与 $n$ 门课程 $y_1, \dots, y_n$，教师 $x_i$ 每周须讲授课程 $y_j$ 共 $p_{ij}$ 个学时。要以尽可能少的课时段排完所有课程，可构造二部（多重）图 $G = (X \cup Y, E)$，其中 $X = \{x_1, \dots, x_m\}$，$Y = \{y_1, \dots, y_n\}$，在 $x_i$ 与 $y_j$ 之间连 $p_{ij}$ 条平行边。由于同一课时内每位教师至多授一门课、每门课至多由一位教师讲授，一个课时恰好对应 $G$ 的一个匹配，反之亦然。因此最优课表所需的最少课时数正是 $\chi'(G)$。
+
+回顾第 5 章关于匹配分解的推论（推论 5.2.2 与推论 5.3.3，其中后者即著名的 \textbf{König 边着色定理}）：偶数阶完全图 $K_{2n}$ 可分解为 $2n - 1$ 个边不交的完美匹配，且任意二部图（允许重边）$H$ 均可分解为 $\Delta(H)$ 个边不交匹配，因此立即有
+\[
+  \chi'(K_{2n}) = 2n - 1 = \Delta(K_{2n}), \qquad \chi'(H) = \Delta(H) \quad (\text{任意非空二部图 } H).
+\]
+\end{example}
+
+\subsection{Vizing 定理}
+
+对于一般非空图，V.~G.~Vizing（1964）与 R.~P.~Gupta（1966）各自独立发现了边色数的一个惊人紧致上界，文献中统称为 Vizing 定理。记 $\mu_G(x, y)$ 为顶点 $x, y$ 间的平行边重数，并令 $\mu(G) = \max\{\mu_G(x, y) : x, y \in V(G)\}$。
+
+\begin{theorem}{Vizing 定理，V.~G.~Vizing, 1964; R.~P.~Gupta, 1966}{vizing}
+设 $G$ 是无环非空图（允许重边），则
+\begin{equation}\label{eq:vizing-multi}
+  \Delta(G) \le \chi'(G) \le \Delta(G) + \mu(G).
+\end{equation}
+特别地，若 $G$ 是非空简单图（$\mu(G) = 1$），则
+\begin{equation}\label{eq:vizing-simple}
+  \Delta(G) \le \chi'(G) \le \Delta(G) + 1.
+\end{equation}
+\end{theorem}
+
+\begin{proof}[证明（简单图情形~\eqref{eq:vizing-simple}）]
+由~\eqref{eq:edge-lower} 只需证明右端不等式 $\chi'(G) \le \Delta(G) + 1$。用反证法，假设存在简单图 $G'$ 满足 $\chi'(G') > \Delta(G') + 1$。
+
+取 $G'$ 的一个边数极小的支撑子图 $G$ 使得 $\chi'(G) = k = \chi'(G')$。于是对 $G$ 的任意一条边（称为\term{临界边}{critical edge}）$e_0 \in E(G)$，均有 $\chi'(G - e_0) = k - 1$，且
+\begin{equation}\label{eq:vizing-k}
+  k = \chi'(G') > \Delta(G') + 1 \ge \Delta(G) + 1.
+\end{equation}
+
+设 $e_0 = x y_0$，并取 $G - e_0$ 的一个边 $(k-1)$-着色 $\pi' = (E_1, E_2, \dots, E_{k-1})$。对任意顶点 $u \in V(G)$，记 $C_{\pi'}(u)$ 为着色 $\pi'$ 下在 $u$ 处出现的颜色集，记
+\[
+  \overbar{C}_{\pi'}(u) = \{1, 2, \dots, k - 1\} \setminus C_{\pi'}(u)
+\]
+为在 $u$ 处\emphcolor{未出现（缺失）的颜色集}。由~\eqref{eq:vizing-k}，对所有 $u \in V(G)$ 有 $d_{G - e_0}(u) \le \Delta(G) < k - 1$，因此
+\[
+  \overbar{C}_{\pi'}(u) \neq \emptyset, \qquad \forall u \in V(G).
+\]
+
+下面以 $x$ 为中心构造\term{Vizing 扇}{Vizing fan}：
+\begin{itemize}
+  \item 取 $\beta_1 \in \overbar{C}_{\pi'}(y_0)$。若 $\beta_1 \in \overbar{C}_{\pi'}(x)$，则直接将 $e_0$ 染成 $\beta_1$ 即得 $G$ 的边 $(k-1)$-着色，与 $\chi'(G) = k$ 矛盾。故 $\beta_1 \in C_{\pi'}(x)$，存在关联于 $x$ 的边 $e_1 = x y_1$ 使 $\pi'(e_1) = \beta_1$。令 $F_x(1, \pi') = \{e_0, e_1\}$。
+  \item 因 $d_G(y_1) \le \Delta(G) < k - 1$，存在 $\beta_2 \in \overbar{C}_{\pi'}(y_1)$。若 $\beta_2 \in \overbar{C}_{\pi'}(x)$，将 $e_0$ 改染 $\beta_1$、$e_1$ 改染 $\beta_2$ 即得 $G$ 的边 $(k-1)$-着色，矛盾。故 $\beta_2 \in C_{\pi'}(x)$，存在 $e_2 = x y_2$ 使 $\pi'(e_2) = \beta_2$，令 $F_x(2, \pi') = \{e_0, e_1, e_2\}$。
+\end{itemize}
+一般地，定义长度为 $n \ge 1$ 的扇 $F_x(n, \pi') = \{e_0, e_1, \dots, e_n\} \subseteq E_G(x)$，满足：
+\[
+  e_i = x y_i \ (0 \le i \le n), \qquad
+  \pi'(e_i) = \beta_i \in \overbar{C}_{\pi'}(y_{i-1}) \ (1 \le i \le n), \qquad
+  y_i \neq y_j \ (0 \le i \neq j \le n).
+\]
+对 $F_x(n, \pi')$ 进行\emphcolor{重新着色}（扇移操作）是指：依次将 $e_{i-1}$ 染成颜色 $\pi'(e_i) = \beta_i$（$i = 1, 2, \dots, n$），并抹去 $e_n$ 的颜色（如图~\ref{fig:ch06-vizing-fan} 所示）。容易验证，因为 $\beta_i \in \overbar{C}_{\pi'}(y_{i-1})$，重新着色 $F_x(n, \pi')$ 所得仍是 $G - e_n$ 的正常边 $(k-1)$-着色。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.0]
+    % --- Left: Before recoloring ---
+    \begin{scope}[xshift=-4.0cm]
+      \node[gnodeblue] (x) at (0,0) {$x$};
+      \node[gnode, minimum size=15pt, font=\scriptsize\sffamily] (y0) at (150:2.4) {$y_0$};
+      \node[gnode, minimum size=15pt, font=\scriptsize\sffamily] (y1) at (118:2.4) {$y_1$};
+      \node[gnode, minimum size=15pt, font=\scriptsize\sffamily] (y2) at (86:2.4)  {$y_2$};
+      \node[gnode, minimum size=15pt, font=\scriptsize\sffamily] (yn1) at (42:2.4) {$y_{n-1}$};
+      \node[gnode, minimum size=15pt, font=\scriptsize\sffamily] (yn) at (10:2.4)  {$y_n$};
+
+      \draw[gedge, dashed, color=ConjColor] (x)--(y0) node[midway, below left, font=\scriptsize\sffamily, color=ConjColor] {$e_0$（未染）};
+      \draw[gedge] (x)--(y1) node[pos=0.58, left, font=\scriptsize\sffamily] {$\beta_1$};
+      \draw[gedge] (x)--(y2) node[pos=0.58, left, font=\scriptsize\sffamily] {$\beta_2$};
+      \draw[gedge] (x)--(yn1) node[pos=0.58, above left, font=\scriptsize\sffamily] {$\beta_{n-1}$};
+      \draw[gedge] (x)--(yn) node[pos=0.62, below, font=\scriptsize\sffamily] {$\beta_n$};
+      \node[font=\normalsize] at (64:1.8) {$\cdots$};
+
+      % Missing color annotations
+      \node[font=\scriptsize\sffamily, color=DefColor, above=2pt of y0] {$\beta_1 \notin C$};
+      \node[font=\scriptsize\sffamily, color=DefColor, above=2pt of y1] {$\beta_2 \notin C$};
+      \node[font=\scriptsize\sffamily, color=DefColor, above=2pt of yn1] {$\beta_n \notin C$};
+
+      \node[font=\small\sffamily, color=NavyPrimary] at (0,-0.85) {重着色前（$G - e_0$）};
+    \end{scope}
+
+    % Arrow between panels
+    \draw[-{Stealth[length=7pt]}, very thick, color=NavyPrimary] (-0.9, 1.0) -- (0.7, 1.0)
+      node[midway, above, font=\footnotesize\sffamily] {扇移重着色};
+
+    % --- Right: After recoloring ---
+    \begin{scope}[xshift=4.0cm]
+      \node[gnodeblue] (x) at (0,0) {$x$};
+      \node[gnode, minimum size=15pt, font=\scriptsize\sffamily] (y0) at (150:2.4) {$y_0$};
+      \node[gnode, minimum size=15pt, font=\scriptsize\sffamily] (y1) at (118:2.4) {$y_1$};
+      \node[gnode, minimum size=15pt, font=\scriptsize\sffamily] (y2) at (86:2.4)  {$y_2$};
+      \node[gnode, minimum size=15pt, font=\scriptsize\sffamily] (yn1) at (42:2.4) {$y_{n-1}$};
+      \node[gnode, minimum size=15pt, font=\scriptsize\sffamily] (yn) at (10:2.4)  {$y_n$};
+
+      \draw[gedge, color=ThmColor] (x)--(y0) node[pos=0.58, below left, font=\scriptsize\sffamily, color=ThmColor] {$\beta_1$};
+      \draw[gedge, color=ThmColor] (x)--(y1) node[pos=0.58, left, font=\scriptsize\sffamily, color=ThmColor] {$\beta_2$};
+      \draw[gedge, color=ThmColor] (x)--(y2) node[pos=0.58, left, font=\scriptsize\sffamily, color=ThmColor] {$\beta_3$};
+      \draw[gedge, color=ThmColor] (x)--(yn1) node[pos=0.58, above left, font=\scriptsize\sffamily, color=ThmColor] {$\beta_n$};
+      \draw[gedge, dashed, color=ConjColor] (x)--(yn) node[pos=0.62, below, font=\scriptsize\sffamily, color=ConjColor] {$e_n$（未染）};
+      \node[font=\normalsize] at (64:1.8) {$\cdots$};
+
+      \node[font=\small\sffamily, color=NavyPrimary] at (0,-0.85) {重着色后（$G - e_n$）};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Vizing 扇 $F_x(n, \pi')$ 的重新着色过程：将 $\beta_i$ 依次移至 $e_{i-1}$ 上，得到 $G - e_n$ 的边 $(k-1)$-着色。}
+  \label{fig:ch06-vizing-fan}
+\end{figure}
+
+对任意临界边 $e_0$、$G - e_0$ 的边 $(k-1)$-着色 $\pi'$ 以及相应的扇 $F_x(n, \pi')$，必满足下述两条性质：
+
+\textbf{性质 (i)}：$\overbar{C}_{\pi'}(x) \cap \overbar{C}_{\pi'}(y_i) = \emptyset$，对一切 $i = 0, 1, \dots, n$。
+\emph{证明}：若存在 $0 \le i_0 \le n$ 与颜色 $\alpha \in \overbar{C}_{\pi'}(x) \cap \overbar{C}_{\pi'}(y_{i_0})$，则只需重着色子扇 $F_x(i_0, \pi')$ 并将空出的边 $e_{i_0}$ 染成 $\alpha$，便得 $G$ 的边 $(k-1)$-着色，与 $\chi'(G) = k$ 矛盾。
+
+\textbf{性质 (ii)}：$\overbar{C}_{\pi'}(y_i) \cap \overbar{C}_{\pi'}(y_j) = \emptyset$，对一切 $0 \le i < j \le n$。
+\emph{证明}：反设存在 $0 \le i < j \le n$ 使得 $\overbar{C}_{\pi'}(y_i) \cap \overbar{C}_{\pi'}(y_j) \neq \emptyset$。选取 $\beta \in \overbar{C}_{\pi'}(y_i) \cap \overbar{C}_{\pi'}(y_j)$ 使得 $i$ 尽可能小，在此前提下使 $j - i$ 尽可能小。于是对所有满足 $0 \le \ell \le j - 1$ 且 $\ell \neq i$ 的下标 $\ell$，均有 $\beta \in C_{\pi'}(y_\ell)$。
+
+任取 $\alpha \in \overbar{C}_{\pi'}(x)$。由性质 (i) 知 $\alpha \neq \beta$、$\beta \in C_{\pi'}(x)$，且对全部 $0 \le r \le n$ 均有 $\alpha \in C_{\pi'}(y_r)$。考察双色诱导子图 $H = G[E_\alpha \cup E_\beta]$：
+\begin{itemize}
+  \item 在 $H$ 中，$x$ 仅关联色为 $\beta$ 的边，而 $y_i, y_j$ 均仅关联色为 $\alpha$ 的边，故 $d_H(x) = d_H(y_i) = d_H(y_j) = 1$；
+  \item 对所有 $0 \le \ell \le j - 1$ 且 $\ell \neq i$，$y_\ell$ 同时关联色为 $\alpha$ 与 $\beta$ 的边，故 $d_H(y_\ell) = 2$。
+\end{itemize}
+设 $H'$ 为 $H$ 中含 $x$ 的连通分支。因 $H$ 的最大度不超过 $2$ 且 $d_H(x) = 1$，$H'$ 是一条以 $x$ 为起点的 $(E_\beta, E_\alpha)$-交错路，它至多只有另一个终点。因此 $y_i$ 与 $y_j$ 至少有一个不在 $H'$ 中：
+\begin{itemize}
+  \item 若 $y_i \notin V(H')$，对换 $H$ 中含 $y_i$ 的连通分支 $H''$ 上所有边的颜色 $\alpha$ 与 $\beta$，得到 $G - e_0$ 的新 $(k-1)$-着色 $\pi''$。因 $x \notin V(H'')$，与 $x$ 关联的边色均未改变（故 $\alpha \in \overbar{C}_{\pi''}(x)$）；对所有 $0 \le \ell < i$，因 $d_H(y_\ell) = 2$，换色后 $\{\alpha, \beta\} \subseteq C_{\pi''}(y_\ell)$，故 $\overbar{C}_{\pi''}(y_\ell) = \overbar{C}_{\pi'}(y_\ell)$。因此 $F_x(i, \pi'')$ 仍为有效 Vizing 扇，且此时 $\alpha \in \overbar{C}_{\pi''}(x) \cap \overbar{C}_{\pi''}(y_i)$！重着色 $F_x(i, \pi'')$ 并将 $e_i$ 染为 $\alpha$，即得 $G$ 的边 $(k-1)$-着色，矛盾。
+  \item 若 $y_i \in V(H')$，则必有 $y_j \notin V(H')$。对换含 $y_j$ 的分支 $H''$ 上的颜色 $\alpha, \beta$ 得新着色 $\pi''$。同样因 $x, y_i \notin V(H'')$ 且所有其余 $y_\ell$（$0 \le \ell < j, \ell \neq i$）满足 $d_H(y_\ell) = 2$，扇 $F_x(j, \pi'')$ 依然有效，且 $\alpha \in \overbar{C}_{\pi''}(x) \cap \overbar{C}_{\pi''}(y_j)$。重着色 $F_x(j, \pi'')$ 并将 $e_j$ 染为 $\alpha$，同样导致矛盾。
+\end{itemize}
+由此证明性质 (ii)。
+
+\textbf{导出最终矛盾}：在所有临界边 $e_0$、着色 $\pi'$ 与扇 $F_x(n, \pi')$ 中，选取长度 $n$ 尽可能大的扇。考察末端点 $y_n$：因 $d_G(y_n) \le \Delta(G) < k - 1$，存在 $\alpha \in \overbar{C}_{\pi'}(y_n)$。由性质 (i)，必有 $\alpha \in C_{\pi'}(x)$，故存在边 $e = xy \in E_G(x)$ 满足 $\pi'(e) = \alpha$。由 $n$ 的极大性，$y$ 不能是扇外顶点，因此 $e$ 必属于 $F_x(n, \pi')$，即存在某个 $1 \le i \le n$ 使得 $e = e_i$ 且 $\pi'(e_i) = \alpha$。然而由扇的定义，$\pi'(e_i) \in \overbar{C}_{\pi'}(y_{i-1})$，故
+\[
+  \alpha \in \overbar{C}_{\pi'}(y_{i-1}) \cap \overbar{C}_{\pi'}(y_n) \quad (0 \le i - 1 < n),
+\]
+这与性质 (ii) 直接矛盾！从而简单图 Vizing 定理~\eqref{eq:vizing-simple} 得证。
+\end{proof}
+
+\subsection{分类问题（The Classification Problem）}
+
+简单图 Vizing 定理~\eqref{eq:vizing-simple} 将所有非空简单图的边色数精确锁定在 $\Delta(G)$ 与 $\Delta(G) + 1$ 两个取值之间，由此自然引出了边着色理论中的核心问题——\emphcolor{分类问题}。
+
+\begin{definition}{第一类图与第二类图}{class-one-two}
+设 $G$ 是非空简单图：
+\begin{itemize}
+  \item 若 $\chi'(G) = \Delta(G)$，则称 $G$ 为\term{第一类图}{graph of class one}；
+  \item 若 $\chi'(G) = \Delta(G) + 1$，则称 $G$ 为\term{第二类图}{graph of class two}。
+\end{itemize}
+\end{definition}
+
+例如，所有非空二部简单图与偶数阶完全图 $K_{2n}$ 均是第一类图；而奇圈 $C_{2n+1}$、奇数阶完全图 $K_{2n+1}$ 以及 Petersen 图均是第二类图。更一般地（习题 6.2.4，Vizing 1965）：\emphcolor{任意奇数阶非空正则简单图都是第二类图}（因每色匹配至多含 $\frac{n-1}{2}$ 条边，故 $\chi'(G) \ge \ceil{\frac{n\Delta}{n-1}} = \Delta + 1$），且\emphcolor{任意含割点的正则简单图也都是第二类图}；反之，任意 $3$-正则哈密顿图必为第一类图。
+
+关于分类问题的复杂度、分布规律以及平面图上的特殊情形，已知如下重要结果：
+\begin{itemize}
+  \item \textbf{计算复杂度}：一般简单图属于第一类还是第二类尚未有简洁结构刻画；事实上，I.~Holyer（1981）证明了判定一个简单图（甚至 $3$-正则图）是否为第一类图是 \textbf{NP-完全（NPC）问题}。
+  \item \textbf{第二类图的稀缺性}：在全部 $143$ 个阶数 $n \le 6$ 的连通简单图中，仅有 $8$ 个图属于第二类图（例如 $K_3, C_5, K_5, K_5 - e$ 及含这些过满子图的 $5, 6$ 阶图）。P.~Erdős 与 R.~J.~Wilson（1977）证明了\emphcolor{几乎所有非空简单图都是第一类图}，即
+  \[
+    \lim_{n \to \infty} \frac{|C_1(n)|}{|C_1(n) \cup C_2(n)|} = 1,
+  \]
+  其中 $C_i(n)$ 表示 $n$ 阶第 $i$ 类图的集合（$i = 1, 2$）。
+  \item \textbf{平面图的分类}：
+  \begin{enumerate}
+    \item 对任意 $\Delta \ge 2$，存在最大度为 $\Delta$ 的第一类平面图（例如星图 $K_{1,\Delta}$，$\chi'(K_{1,\Delta}) = \Delta$）；
+    \item 当 $\Delta = 2, 3, 4, 5$ 时，均存在最大度为 $\Delta$ 的第二类平面图：$\Delta = 2$ 时取 $K_3$；当 $\Delta = 3, 4, 5$ 时，分别将正四面体 $K_4$、正八面体 $K_{2,2,2}$ 和正二十面体各细分一条边，所得平面图的顶点数均为奇数且边数超过 $\Delta \cdot \frac{n-1}{2}$，故均为第二类平面图；
+    \item Vizing（1965）证明：\emphcolor{不存在最大度 $\Delta \ge 8$ 的第二类平面图}；
+    \item 张利民（2000）与 D.~P.~Sanders、Y.~Zhao（2001）各自独立证明：\emphcolor{不存在最大度 $\Delta = 7$ 的第二类平面图}。
+  \end{enumerate}
+\end{itemize}
+
+\begin{conjecture}{Vizing 平面图猜想，V.~G.~Vizing, 1968}{vizing-planar}
+不存在最大度为 $6$ 或 $7$ 的第二类平面图。
+\end{conjecture}
+
+鉴于 $\Delta = 7$ 已被完全解决，Vizing 平面图猜想目前仅余最后一例尚未攻克：
+
+\begin{openproblem}{最大度为 $6$ 的平面图分类}{planar-delta-6}
+是否存在最大度 $\Delta(G) = 6$ 的第二类平面图？
+\end{openproblem}
+
+\begin{remark}[边唯一 $k$-可着色图（习题 6.2.8）]
+若图 $G$ 的任意两个边 $k$-着色 $\pi' = (E_1, \dots, E_k)$ 与 $\pi'' = (E'_1, \dots, E'_k)$ 在不计色类排列次序下都给出相同的边集划分（即适当重排后有 $E_i = E'_i$，$1 \le i \le k$），则称 $G$ 是\term{边唯一 $k$-可着色}{uniquely edge $k$-colorable}的。习题 6.2.8 指出：每个边唯一 $3$-可着色的 $3$-正则图必为哈密顿图（事实上，任意两色类的并必构成单一的哈密顿圈）。
+\end{remark}
+
+% ============================================================================
+% Section 6.3: Face Coloring and Integer Flows
+% ============================================================================
+\section{面着色与整数流}\label{sec:face-flow}
+
+\subsection{面着色与四色问题的等价刻画}
+
+历史上，图论着色理论的起点是对地图区域（即平图的面）进行着色。
+
+\begin{definition}{面 $k$-着色与面色数}{face-coloring}
+设 $G$ 是无割边（或一般）平图，面集为 $F(G)$。$G$ 的一个\term{面 $k$-着色}{face $k$-coloring}（亦称面 $k$-染色）$\pi^*$ 是用 $k$ 种颜色 $\{1, 2, \dots, k\}$ 对 $F(G)$ 进行分配，使得任意共享公共边的两个面所染颜色不同；即映射
+\[
+  \pi^* : F(G) \longrightarrow \{1, 2, \dots, k\},
+\]
+使得对每个 $i \in \{1, \dots, k\}$，色类 $F_i = {\pi^*}^{-1}(i)$ 中任意两个面无公共边，记 $\pi^* = (F_1, F_2, \dots, F_k)$。若存在这样的着色，称 $G$ 是\term{面 $k$-可着色}{face $k$-colorable}的，并称
+\[
+  \chi^*(G) = \min\{k \in \N^+ : G \text{ 是面 } k\text{-可着色的}\}
+\]
+为 $G$ 的\term{面色数}{face chromatic number}。
+\end{definition}
+
+例如 $\chi^*(K_4) = 4$。由几何对偶图 $G^*$ 的定义（面与顶点互换、共享边的两面对应相邻顶点），对任意无割边平图 $G$ 立即有对偶关系：
+\begin{equation}\label{eq:face-vertex-duality}
+  \chi^*(G) = \chi(G^*).
+\end{equation}
+结合五色定理（定理~\ref{thm:five-color}）与~\eqref{eq:face-vertex-duality}，对一切平图均有 $\chi^*(G) \le 5$。由此自然引出图论史上最负盛名的\term{四色问题}{four color problem}：是否对每个平图 $G$ 均有 $\chi^*(G) \le 4$？尽管 Appel 与 Haken（1976）以及后续的 Robertson--Sanders--Seymour--Thomas（1997）借助计算机验证确立了四色定理，但至今仍未找到纯粹人工可读的短证明。在长期探索四色问题的过程中，数学家发现了它与点着色、边着色以及整数流之间的深刻等价关系。
+
+\begin{theorem}{四色问题等价定理（含 Tait 定理，P.~G.~Tait, 1880）}{tait-equivalence}
+下列三个命题等价：
+\begin{enumerate}[label=(\roman*)]
+  \item 对每个平面图 $G$，均有 $\chi(G) \le 4$；
+  \item 对每个（无割边）平图 $G$，均有 $\chi^*(G) \le 4$；
+  \item 对每个简单无割边 $3$-正则平面图 $G$，均有 $\chi'(G) = 3$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+按 $\text{(i)} \Rightarrow \text{(ii)} \Rightarrow \text{(iii)} \Rightarrow \text{(i)}$ 的循环顺序证明。
+
+\textbf{(i) $\Rightarrow$ (ii)}：因为无割边平图 $G$ 的几何对偶图 $G^*$ 仍是无环平图，由~\eqref{eq:face-vertex-duality} 与 (i) 立得 $\chi^*(G) = \chi(G^*) \le 4$。
+
+\textbf{(ii) $\Rightarrow$ (iii)}：设 (ii) 成立，$G$ 是简单无割边 $3$-正则平面图，$\widetilde{G}$ 为其平面嵌入。由 (ii)，$\widetilde{G}$ 存在面 $4$-着色 $\pi^*$。用 Klein 四元群 $\Z_2^2$ 中的四个向量
+\[
+  c_0 = (0,0), \quad c_1 = (1,0), \quad c_2 = (0,1), \quad c_3 = (1,1)
+\]
+代表 $\pi^*$ 所用的四种颜色（加法按分量模 $2$ 运算，满足 $c_a + c_b = c_0 \iff c_a = c_b$）。按如下规则定义 $\widetilde{G}$ 的边着色 $\pi'$：对每条边 $e \in E(\widetilde{G})$，因 $\widetilde{G}$ 无割边，$e$ 恰为某两个不同面 $f, g \in F(\widetilde{G})$ 的公共边；令
+\[
+  \pi'(e) = \pi^*(f) + \pi^*(g) \in \Z_2^2.
+\]
+由于 $\pi^*(f) \neq \pi^*(g)$，故 $\pi'(e) \in \{c_1, c_2, c_3\}$（仅用三种非零颜色）。考察任意顶点 $u \in V(\widetilde{G})$（如图~\ref{fig:ch06-tait-local} 所示）：因 $d_{\widetilde{G}}(u) = 3$ 且无割边，与 $u$ 关联的三个面两两相邻，故在 $\pi^*$ 下染有互不相同的三种颜色 $c_i, c_j, c_k$。于是与 $u$ 关联的三条边所染颜色分别为 $c_i + c_j$、$c_j + c_k$ 与 $c_k + c_i$，在 $\Z_2^2$ 中两两互异！因此 $\pi'$ 是 $\widetilde{G}$ 的边 $3$-着色，结合 $\chi'(G) \ge \Delta(G) = 3$ 得 $\chi'(G) = 3$。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.05]
+    \node[gnodefilled, label=above right:$u$] (u) at (0,0) {};
+    \coordinate (a) at (90:1.7);
+    \coordinate (b) at (-30:1.7);
+    \coordinate (c) at (210:1.7);
+    \draw[gedge, color=ThmColor]  (u)--(a) node[midway, right, font=\footnotesize\sffamily] {$c_i + c_k$};
+    \draw[gedge, color=DefColor]  (u)--(b) node[midway, above right, font=\footnotesize\sffamily] {$c_j + c_k$};
+    \draw[gedge, color=ConjColor] (u)--(c) node[midway, above left, font=\footnotesize\sffamily] {$c_i + c_j$};
+    \node[font=\small\sffamily, color=NavyPrimary] at (150:1.15) {$c_i$};
+    \node[font=\small\sffamily, color=NavyPrimary] at (30:1.15)  {$c_k$};
+    \node[font=\small\sffamily, color=NavyPrimary] at (-90:1.05) {$c_j$};
+  \end{tikzpicture}
+  \caption{定理~\ref{thm:tait-equivalence} 中 (ii) $\Rightarrow$ (iii) 的局部构造：围绕 $3$ 度顶点 $u$ 的三个面色 $c_i, c_j, c_k \in \Z_2^2$ 诱导出三条互异的边色。}
+  \label{fig:ch06-tait-local}
+\end{figure}
+
+\textbf{(iii) $\Rightarrow$ (i)}：反设 (iii) 成立而 (i) 不成立，则存在临界 $5$-色平面图 $G$，设 $\widetilde{G}$ 为其平面嵌入。由第 3 章与第 4 章习题（习题 3.1.3 与 4.3.9），可在 $\widetilde{G}$ 上添边得到一个平面三角剖分图 $H$，使 $\widetilde{G}$ 为 $H$ 的支撑子图，且 $H$ 的几何对偶图 $H^*$ 是简单无割边 $3$-正则平图。
+
+由 (iii)，$H^*$ 存在边 $3$-着色 $\pi' = (E_1, E_2, E_3)$。对任意 $1 \le i < j \le 3$，令生成子图 $H^*_{ij} = H^*[E_i \cup E_j]$。由于 $H^*$ 的每个顶点均恰关联 $E_i$ 中一条边与 $E_j$ 中一条边，故 $H^*_{ij}$ 是 $2$-正则平图（不含奇度顶点）。由习题 6.3.2（无奇度顶点的平图面 $2$-可着色），$H^*_{12}$ 与 $H^*_{13}$ 均存在面 $2$-着色：
+\[
+  \pi^*_1 : F(H^*_{12}) \longrightarrow \{\alpha, \beta\}, \qquad
+  \pi^*_2 : F(H^*_{13}) \longrightarrow \{\gamma, \delta\}.
+\]
+因 $H^*_{12}$ 与 $H^*_{13}$ 均为 $H^*$ 的子平图，$H^*$ 的每个面 $f \in F(H^*)$ 恰好包含于 $H^*_{12}$ 的唯一一个面 $f^{(12)}$ 及 $H^*_{13}$ 的唯一一个面 $f^{(13)}$ 之中。令
+\[
+  \pi^*(f) = \bigl(\pi^*_1(f^{(12)}),\, \pi^*_2(f^{(13)})\bigr) \in \{(\alpha,\gamma),\, (\alpha,\delta),\, (\beta,\gamma),\, (\beta,\delta)\}.
+\]
+考察 $H^*$ 中任意两个共享边 $e$ 的相邻面 $f_1, f_2$：因 $E(H^*) = E(H^*_{12}) \cup E(H^*_{13})$，边 $e$ 至少属于 $H^*_{12}$ 或 $H^*_{13}$ 之一。若 $e \in E(H^*_{12})$，则 $\pi^*_1(f_1^{(12)}) \neq \pi^*_1(f_2^{(12)})$；若 $e \in E(H^*_{13})$，则 $\pi^*_2(f_1^{(13)}) \neq \pi^*_2(f_2^{(13)})$。故总有 $\pi^*(f_1) \neq \pi^*(f_2)$，即 $\pi^*$ 是 $H^*$ 的面 $4$-着色！由此导出矛盾：
+\[
+  5 = \chi(G) = \chi(\widetilde{G}) \le \chi(H) = \chi^*(H^*) \le 4.
+\]
+故 (i) 成立，三者等价。
+\end{proof}
+
+\begin{remark}[四色定理、Tait 猜想、Tutte 猜想与 Barnette 猜想（2022 版注记）]
+由定理~\ref{thm:tait-equivalence} 与四色定理立得：每个 $2$-边连通 $3$-正则平面图均可 $3$-边着色。历史上，P.~G.~Tait 为试图证明四色猜想，曾于 1884 年提出著名的 \textbf{Tait 猜想}：每个 $3$-连通 $3$-正则平面图都有哈密顿圈（若成立则由习题 6.2.2(d) 立得 $3$-边可着色）。然而：
+\begin{itemize}
+  \item 1946 年，W.~T.~Tutte 构造出 $46$ 阶反例（Tutte 图），彻底否定了 Tait 猜想；
+  \item 与此同时，Tutte 提出新的 \textbf{Tutte 猜想}：每个 $3$-连通 $3$-正则二部图都有哈密顿圈；后来随着 $96$ 阶 Horton 图的发现，Tutte 猜想也被证明错误；
+  \item 1969 年，D.~W.~Barnette 将两者条件结合，提出著名的 \textbf{Barnette 猜想}（至今仍为公开问题）：\emphcolor{每个 $3$-连通 $3$-正则平面二部图（C3CBP 图）均存在哈密顿圈}。
+\end{itemize}
+\end{remark}
+
+\subsection{整数流与面着色的对偶定理}
+
+英国/加拿大数学家 W.~T.~Tutte（1917--2002，二战期间在破译德军 Lorenz 密码中作出决定性贡献，亦是现代图论与拟阵论的奠基人之一）于 1949--1954 年间引入了\emphcolor{整数流}理论，将平图的面着色推广到任意非平面无割边图上，开辟了图论中极为深邃的整数流分支。
+
+\begin{definition}{整数流、$k$-流与无处为零 $k$-流}{integer-flow}
+设 $D=(V,E)$ 为有向图，$\Cspace(D)$ 为其圈空间（即满足每个顶点处流入量等于流出量 $\sum_{e \in E_D^+(v)} f(e) = \sum_{e \in E_D^-(v)} f(e)$ 的边函数空间）。
+\begin{itemize}
+  \item 若向量 $f \in \Cspace(D)$ 对每条弧 $e \in E(D)$ 均取整数值 $f(e) \in \Z$，则称 $f$ 为 $D$ 的一个\term{整数流}{integer flow}；
+  \item 若整数流 $f$ 满足 $\max\{|f(a)| : a \in E(D)\} < k$（即对一切弧 $a$ 有 $|f(a)| \le k - 1$），则称 $f$ 为\term{$k$-流}{$k$-flow}；
+  \item 若整数流 $f$ 的支撑子图满足 $D_f = D$（即对一切弧 $a \in E(D)$ 均有 $f(a) \neq 0$），则称 $f$ 为\term{无处为零流}{nowhere-zero flow}（中文讲义亦称\term{全非零流}{nowhere-zero flow}）。同时满足两者的流称为\term{无处为零 $k$-流}{nowhere-zero $k$-flow}（或全非零 $k$-流）。
+\end{itemize}
+对于无向图 $G$，若 $G$ 的某个定向 $D$ 存在（无处为零）$k$-流，则称该流为 $G$ 的（无处为零）$k$-流。
+\end{definition}
+
+容易验证整数流具有下述基本性质：
+\begin{enumerate}
+  \item \textbf{定向无关性（习题 6.3.8）}：若无向图 $G$ 的某一个定向 $D$ 存在无处为零 $k$-流，则将任意弧反向同时对其流值取相反数，仍保持流量守恒与流值绝对值不变；因此 $G$ 的\emphcolor{每一个定向}均存在无处为零 $k$-流。
+  \item \textbf{割集流量守恒与无桥条件}：对任意非空真子集 $U \subsetneq V(D)$，将 $U$ 内所有顶点的守恒方程相加消去内部弧，立得
+  \begin{equation}\label{eq:flow-cut-balance}
+    \sum_{e \in E_D^+(U)} f(e) = \sum_{e \in E_D^-(U)} f(e).
+  \end{equation}
+  特别地，若 $e$ 是割边（桥），则对任意整数流 $f$ 必有 $f(e) = 0$。故讨论无处为零流时，\emphcolor{只需考虑无割边图（无桥图）}。
+  \item \textbf{$k = 1, 2$ 的情形（习题 6.3.9 与 6.3.2）}：存在无处为零 $1$-流的图必为空图，故仅考虑 $k \ge 2$。若 $f$ 是 $D$ 的 $2$-流（取值于 $\{-1, 0, 1\}$），则对~\eqref{eq:flow-cut-balance}（取 $U = \{v\}$）模 $2$ 立知 $D_f$ 的基础图不含奇度顶点；反之亦然（取每个欧拉回路定向赋流 $+1$）。故\emphcolor{有向图存在无处为零 $2$-流 $\iff$ 其基础图不含奇度顶点（为偶图/欧拉子图之并）}。进一步，对 $2$-连通平图 $D$，其面 $2$-可着色 $\iff D$ 存在无处为零 $2$-流。
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.1]
+    \node[gnodeblue] (v1) at (0, 2.2) {$v_1$};
+    \node[gnodeblue] (v2) at (-2.1, -1.2) {$v_2$};
+    \node[gnodeblue] (v3) at (2.1, -1.2) {$v_3$};
+    \node[gnodeblue] (v4) at (0, 0) {$v_4$};
+
+    % Directed edges with nowhere-zero 4-flow values f(e) = c(left) - c(right)
+    \draw[gdir, very thick, color=ThmColor] (v1)--(v2) node[midway, left=4pt, gweight, text=ThmColor] {$3$};
+    \draw[gdir, very thick, color=DefColor] (v2)--(v3) node[midway, gweight, text=DefColor] {$1$};
+    \draw[gdir, very thick, color=ConjColor] (v3)--(v1) node[midway, right=4pt, gweight, text=ConjColor] {$2$};
+    \draw[gdir, very thick, color=DefColor] (v4)--(v1) node[midway, gweight, text=DefColor] {$1$};
+    \draw[gdir, very thick, color=ConjColor] (v2)--(v4) node[midway, gweight, text=ConjColor] {$2$};
+    \draw[gdir, very thick, color=DefColor] (v4)--(v3) node[midway, gweight, text=DefColor] {$1$};
+
+    % Face colors
+    \node[font=\footnotesize\sffamily\bfseries, color=MutedGray] at (-0.68, 0.36) {面色 $3$};
+    \node[font=\footnotesize\sffamily\bfseries, color=MutedGray] at (0.68, 0.36)  {面色 $2$};
+    \node[font=\footnotesize\sffamily\bfseries, color=MutedGray] at (0, -0.78)    {面色 $1$};
+    \node[font=\footnotesize\sffamily\bfseries, color=MutedGray] at (2.25, 1.55)  {外表面色 $0$};
+  \end{tikzpicture}
+  \caption{$K_4$ 上的无处为零 $4$-流与面 $4$-着色的对偶示例：每条定向边流值 $f(e) \in \{1, 2, 3\}$ 均满足 $f(e) = c(\text{左面}) - c(\text{右面})$，且每个顶点均满足流入等于流出（$v_1: 2+1=3$，$v_2: 3=1+2$，$v_3: 1+1=2$，$v_4: 2=1+1$）。}
+  \label{fig:ch06-k4-4flow}
+\end{figure}
+
+一般地，平图面着色与整数流之间的精确对偶由下述 Tutte 定理给出。
+
+\begin{theorem}{Tutte 流-着色对偶定理，W.~T.~Tutte, 1954}{tutte-flow-coloring}
+无割边平图 $D$ 的面是 $k$-可着色的，当且仅当 $D$ 存在无处为零 $k$-流。
+\end{theorem}
+
+\begin{proof}
+\textbf{($\Rightarrow$)}：设 $\pi^* : F(D) \to \{0, 1, 2, \dots, k-1\}$ 是平图 $D$ 的一个面 $k$-着色。给 $D$ 的每条边赋予任意定向。因 $D$ 是 $2$-边连通（无割边）平图，每条弧 $e \in E(D)$ 恰是两个不同面 $f_L$（位于 $e$ 左侧）与 $f_R$（位于 $e$ 右侧）的公共边界，且 $\pi^*(f_L) \neq \pi^*(f_R)$。定义边函数
+\[
+  f(e) = \pi^*(f_L) - \pi^*(f_R), \qquad \forall e \in E(D).
+\]
+显然对所有 $e \in E(D)$ 均有 $0 < |f(e)| < k$。下面验证 $f$ 在每个顶点 $v \in V(D)$ 处满足流量守恒。
+
+将与 $v$ 关联的边按平面嵌入的\emphcolor{逆时针}顺序记为 $e_1, e_2, \dots, e_t$，记 $f_i$ 为夹在 $e_i$ 与 $e_{i+1}$ 之间（下标模 $t$）的面，并定义符号
+\[
+  \varepsilon_i = \begin{cases}
+    +1, & \text{若 } e_i \in E_D^+(v) \text{（从 } v \text{ 射出）}, \\
+    -1, & \text{若 } e_i \in E_D^-(v) \text{（射入 } v \text{）}.
+  \end{cases}
+\]
+当逆时针跨越 $e_i$ 从面 $f_{i-1}$ 进入面 $f_i$ 时：若 $e_i \in E_D^+(v)$，则 $f_i$ 在 $e_i$ 左侧、$f_{i-1}$ 在 $e_i$ 右侧，故 $\pi^*(f_i) - \pi^*(f_{i-1}) = f(e_i) = \varepsilon_i f(e_i)$；若 $e_i \in E_D^-(v)$，则左右互换，故 $\pi^*(f_i) - \pi^*(f_{i-1}) = -f(e_i) = \varepsilon_i f(e_i)$。由此对 $\mu = 1, 2, \dots, t$ 归纳即得
+\[
+  \pi^*(f_\mu) = \pi^*(f_t) + \sum_{i=1}^{\mu} \varepsilon_i f(e_i).
+\]
+取 $\mu = t$ 即得 $\sum_{i=1}^{t} \varepsilon_i f(e_i) = 0$，也就是
+\[
+  \sum_{e \in E_D^+(v)} f(e) = \sum_{e \in E_D^-(v)} f(e).
+\]
+因此 $f$ 是 $D$ 的无处为零 $k$-流。
+
+\textbf{($\Leftarrow$)}：设 $D$ 存在无处为零 $k$-流 $f$，构造面着色 $c : F(D) \to \{0, 1, \dots, k-1\}$ 如下：
+\begin{enumerate}
+  \item 任取一个起始面 $f_0 \in F(D)$，令 $c(f_0) = 0$；
+  \item 每次选取一条弧 $e \in E(D)$，其左右两侧面分别为 $f_L, f_R$，且恰有一面已着色，按规则
+  \[
+    c(f_L) \equiv c(f_R) + f(e) \pmod{k}
+  \]
+  确定另一面的颜色。
+\end{enumerate}
+由于 $D^*$ 连通，此过程最终会给 $D$ 的每个面分配颜色。只要证明该定义是\emphcolor{良定义的}（即不依赖于着色路径，每个面获得唯一颜色），结合 $0 < |f(e)| < k$ 导致 $f(e) \not\equiv 0 \pmod{k}$，即可知共享公共边的任意两面必染不同颜色，从而 $c$ 是面 $k$-着色。
+
+设在着色过程中，某个未着色面 $F_1$ 同时与两个已着色面 $F_2, F_3$ 相邻，公共边分别为 $e_2, e_3$。不妨设 $F_1$ 均位于 $e_2, e_3$ 的左侧（否则将相应弧反向并把流值取负），须证
+\[
+  c(F_2) + f(e_2) \equiv c(F_3) + f(e_3) \pmod{k}.
+\]
+考察 $D$ 的几何对偶图 $D^*$，记 $R^* = \{g^* \in V(D^*) : g \text{ 为 } D \text{ 中已着色的面}\}$。按逐步扩展方式，诱导子图 $D^*[R^*]$ 是连通的，因此在 $D^*$ 中存在经过 $f_1^*, f_2^*, f_3^*$ 及对偶边 $e_2^*, e_3^*$ 的圈 $T^*$，使得 $V(T^*) \setminus \{f_1^*\} \subseteq R^*$。
+
+由平图对偶理论，$D^*$ 中的圈 $T^*$ 对应 $D$ 中的极小边割集 $T = E_D(U, \compl{U})$（对某个非空真子集 $U \subsetneq V(D)$）。给圈 $T^*$ 定向使其左侧恰为 $U$，则沿 $T^*$ 绕行一周穿过每条边 $e \in T$ 时，从右面到左面的面色增量在 $e \in E_D^+(U, \compl{U})$ 时为 $+f(e)$，在 $e \in E_D^-(U, \compl{U})$ 时为 $-f(e)$。由割集流量守恒~\eqref{eq:flow-cut-balance}，
+\[
+  \sum_{e \in E_D^+(U, \compl{U})} f(e) - \sum_{e \in E_D^-(U, \compl{U})} f(e) = 0,
+\]
+故沿 $T^*$ 上已着色面构成的路从 $F_2$ 到 $F_3$ 的累加增量恰等于 $f(e_2) - f(e_3)$（模 $k$），即 $c(F_2) + f(e_2) \equiv c(F_3) + f(e_3) \pmod{k}$！由此证明 $c$ 良定义且为面 $k$-着色。
+\end{proof}
+
+\begin{corollary}{四色问题的整数流等价形式}{four-flow-4ct}
+无割边平图 $D$ 的面是 $4$-可着色的，当且仅当 $D$ 存在无处为零 $4$-流。
+\end{corollary}
+
+推论~\ref{cor:four-flow-4ct} 将四色问题归结为无割边平图上无处为零 $4$-流的存在性问题，这极大地激发了学者对无处为零 $4$-流结构刻画的研究。下面这一引理（2026 版讲义新增）揭示了 $4$-流与偶子图覆盖之间的基本等价关系。
+
+\begin{lemma}{无处为零 $4$-流的偶子图刻画}{four-flow-even}
+设 $G$ 是无割边图，则下列两个命题等价：
+\begin{enumerate}[label=(\roman*)]
+  \item $G$ 存在无处为零 $4$-流；
+  \item $G$ 存在两个不含奇度顶点的子图（即偶子图）$G_1, G_2$，使得 $E(G_1) \cup E(G_2) = E(G)$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(i) $\Rightarrow$ (ii)}：设 $f$ 是 $G$ 的某个定向 $D$ 上的无处为零 $4$-流（即每条弧上 $f(e) \in \{\pm 1, \pm 2, \pm 3\}$）。令
+\[
+  E_o = \{e \in E(G) : f(e) \equiv 1 \pmod{2}\}.
+\]
+对每个顶点 $v$ 的流量守恒方程模 $2$ 可知，$G_1 = G[E_o]$ 不含奇度顶点。于是存在 $D$ 上的一个 $2$-流 $f'$，其支撑边集恰为 $E(D_{f'}) = E_o$（即在 $E_o$ 上取 $\pm 1$，在 $E(G) \setminus E_o$ 上取 $0$）。
+
+考虑整数流 $f + f'$：
+\begin{itemize}
+  \item 若 $e \in E_o$，则 $f(e) \in \{\pm 1, \pm 3\}$、$f'(e) \in \{\pm 1\}$，故 $f(e) + f'(e) \in \{0, \pm 2, \pm 4\}$；
+  \item 若 $e \notin E_o$，则 $f(e) \in \{\pm 2\}$、$f'(e) = 0$，故 $f(e) + f'(e) = \pm 2$。
+\end{itemize}
+因此 $f'' = \frac{1}{2}(f + f')$ 是 $D$ 上的整数流，且取值于 $\{0, \pm 1, \pm 2\}$，即 $f''$ 是 $D$ 的一个 $3$-流。再令
+\[
+  E''_o = \{e \in E(G) : f''(e) \equiv 1 \pmod{2}\},
+\]
+同理 $G_2 = G[E''_o]$ 不含奇度顶点。对任意 $e \notin E_o$，已有 $f''(e) = \pm 1 \equiv 1 \pmod{2}$，故 $e \in E''_o$。从而 $E(G) = E_o \cup E''_o = E(G_1) \cup E(G_2)$。
+
+\textbf{(ii) $\Rightarrow$ (i)}：设 $G_1, G_2$ 为满足 $E(G_1) \cup E(G_2) = E(G)$ 的两个偶子图。对 $G$ 任取定向 $D$，则存在 $D$ 上的 $2$-流 $f_1, f_2$，其支撑边集分别为 $E(G_1)$ 与 $E(G_2)$。令 $f = f_1 + 2 f_2$，它显然是 $D$ 上的整数流，且对每条边 $e \in E(G)$：
+\begin{itemize}
+  \item 若 $e \in E(G_1) \setminus E(G_2)$，则 $f(e) = \pm 1$；
+  \item 若 $e \in E(G_2) \setminus E(G_1)$，则 $f(e) = \pm 2$；
+  \item 若 $e \in E(G_1) \cap E(G_2)$，则 $f(e) \in \{\pm 1 \pm 2\} = \{\pm 1, \pm 3\}$。
+\end{itemize}
+在一切情形下均有 $0 < |f(e)| < 4$，故 $f = f_1 + 2f_2$ 是 $G$ 的无处为零 $4$-流。
+\end{proof}
+
+\subsection{Tutte 整数流猜想与前沿进展（2026 更新）}
+
+由定理~\ref{thm:tutte-flow-coloring} 与~\eqref{eq:face-vertex-duality} 可知，对于无割边平图 $G$ 及其几何对偶图 $G^*$，存在精确的对偶链：
+\[
+  G \text{ 存在无处为零 } k\text{-流} \iff G \text{ 是面 } k\text{-可着色的} \iff G^* \text{ 是点 } k\text{-可着色的}.
+\]
+特别地，平面图着色理论中的三大经典定理——Grötzsch 定理（无三角形平面图 $3$-可着色，其对偶即 $4$-边连通平图存在无处为零 $3$-流）、四色定理与五色定理——在摆脱平面性限制后，恰好分别演化为 W.~T.~Tutte 提出的著名的\emphcolor{三大整数流猜想}（见表~\ref{tab:tutte-duality}）。
+
+\begin{table}[htbp]
+  \centering
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}cll@{}}
+    \toprule
+    \textbf{\sffamily $k$} & \textbf{\sffamily 平面图情形（经由流-着色对偶）} & \textbf{\sffamily 一般图情形（Tutte 猜想）} \\
+    \midrule
+    $3$ & Grötzsch 定理：无三角形 $\Rightarrow$ 点 $3$-可着色（已证） & $3$-流猜想（公开） \\
+    $4$ & 四色定理（已证） & $4$-流猜想（公开） \\
+    $5$ & 五色定理（已证） & $5$-流猜想（公开） \\
+    \bottomrule
+  \end{tabular}
+  \caption{Tutte 三大整数流猜想与平面图三大经典着色定理的对偶对应关系。}
+  \label{tab:tutte-duality}
+\end{table}
+
+\begin{conjecture}{Tutte $3$-流猜想，W.~T.~Tutte, 1972}{tutte-3flow}
+每个 $4$-边连通图都存在无处为零 $3$-流。（等价表述：每个 $4$-边连通图都存在模 $3$ 定向，即满足对所有顶点 $v$ 有 $d^+(v) \equiv d^-(v) \pmod{3}$。）
+\end{conjecture}
+
+\begin{remark}[Tutte $3$-流猜想的研究现状（截至 2026 年）]
+\begin{itemize}
+  \item \textbf{边连通度归约与逼近}：M.~Kochol 证明了将条件加强为 $5$-边连通与原猜想完全等价；L.~Lovász、C.~Thomassen、Y.~Wu 与 C.-Q.~Zhang（2013）取得重大突破，证明了\emphcolor{每个 $6$-边连通图都存在无处为零 $3$-流}（同一论文亦证明了奇 $7$-边连通情形，从而不含 $5$-边割时猜想成立）。
+  \item \textbf{2025--2026 年最新进展}：Li--Li（2026）证明了不含大小为 $6, 7, \dots, 40$ 的边割的 $4$-边连通图存在无处为零 $3$-流。已知极小反例必为简单 $5$-正则图，故 $5$-边割的结构几乎是全部核心障碍（割的某侧阶数为 $5, 7, 9, 11$ 的情形已获解决）。当前剩余的关键鸿沟即在于从 $6$-边连通推进至 $5$-边连通。
+\end{itemize}
+\end{remark}
+
+\begin{conjecture}{Tutte $4$-流猜想，W.~T.~Tutte, 1966}{tutte-4flow}
+每个不含 Petersen 图作\term{子式}{minor}（2022 版讲义亦述其细分形式：不含 Petersen 图细分）的无割边图都存在无处为零 $4$-流。
+\end{conjecture}
+
+\begin{remark}[Tutte $4$-流猜想的研究现状（截至 2026 年）]
+对 $3$-正则图而言，无处为零 $\Z_2^2$-流与正常 $3$-边着色等价，故 $3$-正则情形即为著名的\emphcolor{$3$-边着色猜想}（不含 Petersen 子式的无桥 $3$-正则图必可 $3$-边着色）。已知进展如下：
+\begin{itemize}
+  \item \textbf{平面情形}：成立，等价于四色定理；
+  \item \textbf{$3$-正则（cubic）情形}：由 Robertson--Seymour 路线分平面、双交叉（doublecross，Edwards--Sanders--Seymour--Thomas, 2016）与顶点加一（apex，Inoue--Kawarabayashi--Matsuo--Miyashita--Mohar--Sonobe, 2026）三类攻克，于 2026 年宣告完成；
+  \item \textbf{环面图（torus）情形}：SODA 2026 证明了更强形式——除“类 Petersen”图外，所有无桥环面图均存在无处为零 $4$-流；
+  \item \textbf{结构进展}：Pintér（2026）证明了不含 $P/e$ 子式的无桥多重图必有无处为零 $4$-流；结合 Thomas--Thomson 关于 $P - e$ 的结果，知\emphcolor{凡无无处为零 $4$-流的无桥图必包含 Petersen 图 $P$ 的所有真子式}；
+  \item \textbf{一般情形}：仍然公开。
+\end{itemize}
+\end{remark}
+
+\begin{conjecture}{Tutte $5$-流猜想，W.~T.~Tutte, 1954}{tutte-5flow}
+每个无割边图都存在无处为零 $5$-流。
+\end{conjecture}
+
+Tutte $5$-流猜想被公认为三大猜想中最重要且最深刻的一个，也是唯一一个陈述中不直接归约于古典着色条件的流猜想。迄今为止关于一般无割边图最好的上界，是 P.~Seymour（1981）通过 $\Z_2 \times \Z_3$-流证明的著名 \textbf{6-流定理}。
+
+\begin{theorem}{Seymour $6$-流定理，P.~Seymour, 1981}{seymour-6flow}
+每个无割边图都存在无处为零 $6$-流。
+\end{theorem}
+
+\begin{remark}[Tutte $5$-流猜想的研究现状（截至 2026 年）]
+\begin{itemize}
+  \item \textbf{等价图类与极小反例}：原猜想等价于限制在圈 $6$-边连通的 $3$-正则图上；Kochol 证明任何极小反例的围长至少为 $11$，且所有顶点数 $\le 36$ 的 snark（非 $3$-边可着色无桥 $3$-正则图）均已验证满足 $5$-流猜想；
+  \item \textbf{有界亏格}：Li--Su（2025）证明了欧拉亏格 $\le 20$ 的无割边图均存在无处为零 $5$-流；
+  \item \textbf{一般情形}：自 1954 年提出以来依然公开。
+\end{itemize}
+\end{remark}
+
+表~\ref{tab:tutte-status-2026} 汇总了截至 2026 年 Tutte 三大整数流猜想的最新全貌。
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabularx}{\textwidth}{@{}llXl@{}}
+    \toprule
+    \textbf{\sffamily 猜想} & \textbf{\sffamily 假设条件} & \textbf{\sffamily 已知最佳结果} & \textbf{\sffamily 当前状态} \\
+    \midrule
+    $3$-流猜想 & $4$-边连通 & $6$-边连通（2013）；无 $6\text{--}40$ 边割（2026） & 公开（鸿沟 $6 \to 5$） \\
+    $4$-流猜想 & 无 Petersen 子式 & 平面（4CT）；$3$-正则（2026）；无 $P$ 真子式（2026） & 一般情形公开 \\
+    $5$-流猜想 & 无割边 & $6$-流定理（1981）；欧拉亏格 $\le 20$（2025） & 自 1954 年公开 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Tutte 整数流猜想研究现状一览（2026 版讲义汇总）。}
+  \label{tab:tutte-status-2026}
+\end{table}
+
+% ============================================================================
+% Section 6.4: The Fulkerson Conjecture & Elementary Theorems
+% ============================================================================
+\section{Fulkerson 猜想与若干基础定理}\label{sec:fulkerson}
+
+\subsection{Berge--Fulkerson 猜想与 Berge 猜想}
+
+回顾图 $G = (V, E)$ 中的匹配是指两两不相邻的边集；在图的任意边着色中，每个色类都是一个匹配。边数恰为 $\frac{|V(G)|}{2}$ 的匹配称为\term{完美匹配}{perfect matching}。由 Petersen 定理（第 5 章），每个无桥 $3$-正则图都至少存在一个完美匹配；更进一步，关于能否用少数几个完美匹配均匀或完整地覆盖无桥 $3$-正则图的所有边，有如下两个极为著名的未解猜想。
+
+\begin{conjecture}{Berge--Fulkerson 猜想（亦称 Fulkerson 猜想）}{ch6-berge-fulkerson}
+每个无桥 $3$-正则图都存在 $6$ 个完美匹配，使得该图的每条边恰好被覆盖两次。
+\end{conjecture}
+
+\begin{conjecture}{Berge 猜想}{ch6-berge-5pm}
+每个无桥 $3$-正则图都存在 $5$ 个完美匹配，使得该图的每条边至少属于其中之一。
+\end{conjecture}
+
+\begin{intuition}[与 $3$-边着色及圈双覆盖的联系]
+若无桥 $3$-正则图 $G$ 可 $3$-边着色（即 $E(G) = M_1 \cup M_2 \cup M_3$ 为三个完美匹配的不交并），则将每个 $M_i$ 各取两次立得满足 Berge--Fulkerson 猜想的 $6$ 个完美匹配，同时只需 $3$ 个（从而 $5$ 个）完美匹配即可覆盖全部边！真正的难点集中在非 $3$-边可着色的无桥 $3$-正则图（如 Petersen 图等 snark）上。此外，Berge--Fulkerson 猜想蕴含了著名的\term{圈双覆盖猜想}{Cycle Double Cover Conjecture}（任意两匹配之并均为偶子图，取适当组合即可覆盖每条边两次）。
+\end{intuition}
+
+\begin{remark}[课堂练习与探索问题]
+针对上述两个猜想，讲义给出三道渐进练习：
+\begin{enumerate}
+  \item 证明：上述两个猜想对可 $3$-边着色的 $3$-正则图成立。
+  \item 证明：上述两个猜想对 $3$-正则哈密顿图（含哈密顿圈的图）成立。
+  \item 思考：上述两个猜想对 $3$-正则\term{亚哈密顿图}{hypohamiltonian graph}是否成立？（称图 $G$ 是亚哈密顿图，若 $G$ 本身不是哈密顿图，但从 $G$ 中任意删去一个顶点所得的图 $G - v$ 都是哈密顿图；例如 Petersen 图就是阶数最小的亚哈密顿图。）
+\end{enumerate}
+\end{remark}
+
+\subsection{图论中的若干基础定理回顾（2022 版补充）}
+
+在 2022 版讲义的最后（原第 5 节“Some elementary Theorems in Graph Theory”），侯新民老师将着色理论与极值图论、Ramsey 理论并置，作为全课程的总结性回顾，重申了现代组合图论中的两座奠基性丰碑。
+
+\begin{theorem}{Turán 定理，P.~Turán, 1941}{turan-summary}
+对任意整数 $r \ge 2$，不含完全子图 $K_{r+1}$ 的 $n$ 阶简单图的最大边数（Turán 数）为
+\[
+  \ex(n, K_{r+1}) = e(T_r(n)),
+\]
+且 Turán 图 $T_r(n)$（即各部顶点数尽可能均衡的完全 $r$-部图）是 $K_{r+1}$ 的唯一极值图。
+\end{theorem}
+
+\begin{theorem}{Ramsey 定理，F.~P.~Ramsey, 1930}{ramsey-summary}
+对任意正整数 $r$，均存在正整数 $n$，使得任意阶数至少为 $n$ 的简单图或者包含完全图 $K_r$（团），或者包含空图 $K_r^c$（大小为 $r$ 的独立集）作为诱导子图。
+\end{theorem}
+
+\begin{remark}[本章课后习题]
+本章对应的全部课后作业题及经逐题审校的完整解答（涵盖点着色与临界图、Brooks 定理与应用、色多项式、Vizing 定理与分类问题、面着色、整数流以及 Fulkerson 猜想相关练习），请参见附录~\ref{app:ch06}。
+\end{remark}

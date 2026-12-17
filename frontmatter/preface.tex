@@ -1,0 +1,42 @@
+% ============================================================================
+% Preface & Notation Guide
+% ============================================================================
+\chapter*{前言与阅读指南}
+\addcontentsline{toc}{chapter}{前言与阅读指南}
+\markboth{前言与阅读指南}{前言与阅读指南}
+
+本讲义整理自中国科学技术大学（USTC）计算与应用数学系侯新民教授主讲的研究生课程《图论及其应用》（参考教材为徐俊明《图论及其应用》以及 Bondy--Murty、Diestel 等经典教材）。讲义主体完整融合了课程的\emphcolor{中文版讲义（2022 版，含第 1 章修正版）}与\emphcolor{英文版讲义（2026 版）}，并在书末以附录形式收录了 2026 年秋季学期全部 13 次（第 2--15 周）课后作业的\emphcolor{按章归类习题讲义与经逐题审校的完整解答}。
+
+\section*{编写原则与特色}
+\begin{enumerate}
+  \item \textbf{双语融合与原汁原味}：在中文表述上忠实保留原讲义的语言风格与术语习惯（如“林”“支撑树”“余树”“平图与平面图”“发点与收点”“方化矩形”等）；所有首次引入的核心概念均以\term{中文术语}{English Term}格式在括号中标注对应英文，同时吸纳 2026 英文版讲义中新增或更新的前沿内容（如 Ramsey 数最新上界、Bondy 圈空间猜想、Berge--Fulkerson 猜想与 Berge 猜想等）。
+  \item \textbf{公开课风格的色彩语义体系}：借鉴国际知名高校开放课程讲义的排版美学，为定义、定理、引理/命题、推论、例题、算法、猜想/公开问题、注记、课后习题与审校解答赋予清晰区分的视觉色彩框，便于系统研读与考前速查。
+  \item \textbf{公开问题与猜想的处理}：对于讲义与作业中出现的著名公开问题与未解猜想（如 Ramsey 数精确值、图同构复杂度、Moore 图存在性、Bondy 猜想、Tutte 整数流猜想、Berge--Fulkerson 猜想、Fulkerson 猜想等），仅准确陈述问题背景、已知进展与等价刻画，不强行给出证明。
+  \item \textbf{分章重排与严格审校的习题附录}：附录 A--F 严格对应正文第 1--6 章的知识体系，将原按教学周次发布的作业重新按教材章节归类（例如将第 9 周作业拆分为第 3 章凸多面体习题与第 4 章网络流习题），每道题目顶部均以醒目标签标注\kw{知识点关键词}。解答综合参考助教官方解答（第 2--13 周）与个人作业解答（第 2--15 周），对所有证明进行了独立数学审校，补全了第 14、15 周无官方解答的完整严谨证明，并在必要处以紫色“审校注记”指出原解答中的隐含假设、边界情形或更优思路。
+\end{enumerate}
+
+\section*{常用记号总览}
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{\sffamily 记号} & \textbf{\sffamily 含义说明} \\
+\midrule
+$G=(V,E)$ 或 $D=(V,A)$ & 无向图（undirected graph）或有向图（digraph），亦常用 $V(G), E(G)$ \\
+$\nu(G)=|V(G)|,\; \varepsilon(G)=e(G)=|E(G)|$ & 图 $G$ 的阶数（顶点数）与边数 \\
+$d_G(x),\; d_D^+(x),\; d_D^-(x)$ & 顶点 $x$ 的度、出度、入度；$\delta(G), \Delta(G)$ 为最小度、最大度 \\
+$N_G(x),\; N_G(S)$ & 顶点 $x$ 或顶点集 $S$ 的邻域（neighborhood） \\
+$\omega(G),\; \odd(G)$ & 图 $G$ 的连通分支数、奇阶连通分支数 \\
+$d_G(x,y),\; d(G)$ 或 $\diam(G)$ & 顶点 $x,y$ 间的距离、图的直径 \\
+$G[S],\; G-S,\; G\cdot e$ & 诱导子图、删除顶点/边集、边收缩（contraction） \\
+$K_n,\; K_{m,n},\; C_n,\; P_n,\; Q_n$ & 完全图、完全二部图、圈、路、超立方体 \\
+$\compl{G}$ 或 $G^c$ & 图 $G$ 的补图（complement） \\
+$L(G),\; G^*$ & 线图（line graph）、平图的几何对偶图（geometric dual） \\
+$\Cspace(D),\; \Bspace(D),\; \tau(D)$ & 圈空间、割空间、支撑树数目 \\
+$\kappa(G),\; \lambda(G)$ & 点连通度（vertex connectivity）、边连通度（edge connectivity） \\
+$\alpha(G),\; \alpha'(G),\; \beta(G),\; \beta'(G)$ & 独立数、匹配数、点覆盖数、边覆盖数 \\
+$\chi(G),\; \chi'(G),\; \pi_k(G)$ & 点色数、边色数、色多项式 \\
+$A \symdiff B$ & 集合 $A$ 与 $B$ 的对称差 $(A\setminus B)\cup(B\setminus A)$ \\
+\bottomrule
+\end{tabularx}
+\end{center}

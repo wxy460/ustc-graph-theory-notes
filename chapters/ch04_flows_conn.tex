@@ -1,0 +1,1599 @@
+% ============================================================================
+% Chapter 4: Network Flows and Connectivity
+% Merged Bilingual Lecture Notes (USTC 2022 CN + 2026 EN, Prof. Xinmin Hou)
+% ============================================================================
+
+\chapter{网络流与连通度}\label{ch:flows-conn}
+
+\begin{chaptersummary}[本章导览]
+本章系统介绍图论中极具理论深度与应用价值的两大核心主题——\emphcolor{网络流理论}（Network Flow Theory）与\emphcolor{图的连通度}（Graph Connectivity），并展示它们如何统一地解决组合优化与经典图论中的一系列基本问题：
+\begin{itemize}
+  \item \textbf{第 4.1 节（网络流）}：建立容量网络、$(x,y)$ 流与 $(x,y)$ 有向边割集的基本框架，证明网络流理论的基石——\emphcolor{Ford--Fulkerson 最大流最小割定理}及其整数性推论。
+  \item \textbf{第 4.2 节（Menger 定理）}：由最大流最小割定理推导出图论中最著名的极小--极大定理之一——\emphcolor{Menger 定理}的边形式与点形式（借助顶点分裂技巧），并给出 Lovász 关于 Euler 图的经典刻画。
+  \item \textbf{第 4.3 节（连通度）}：从局部连通度过渡到整体点连通度 $\kappa$ 与边连通度 $\lambda$，证明 \emphcolor{Whitney 不等式}、\emphcolor{Whitney $k$ 连通判别准则}，以及 Jolivet--Plesník 直径判据与 Bondy--Boesch 度序列充分条件。
+  \item \textbf{第 4.4 节（最大流算法）}：引入 $f$ 增广路刻画与 \emphcolor{Ford--Fulkerson / Edmonds--Karp 标号法}，分析“先进先出”原则在算法多项式复杂度中的决定性作用及无理容量网络上的病态现象。
+  \item \textbf{第 4.5 节（最小费用最大流算法*）}：引入费用容量网络、增广圈与辅助图 $D(f)$，证明最小费用流的负圈判定定理，介绍 \emphcolor{Klein 消圈算法}与 \emphcolor{Busacker--Gowen 最短路增广算法}。
+  \item \textbf{第 4.6 节（中国投递员问题）}：研究管梅谷教授（1960）提出的中国投递员问题，完整呈现 \emphcolor{Edmonds--Johnson 算法}在欧拉图与非欧拉图情形下的求解思路（归约为最小费用最大流）。
+  \item \textbf{第 4.7 节（方化矩形的构造）}：简要介绍方化矩形与完美正方形的图论（电网络流）背景、历史突破与截至 37 阶的最新完全枚举结果。
+\end{itemize}
+\end{chaptersummary}
+
+% ============================================================================
+\section{网络流}\label{sec:network-flows}
+% ============================================================================
+
+网络流理论起源于运筹学与交通物流中的最大输送问题，如今已成为组合优化与结构图论中最强有力的分析工具之一。本节引入容量网络、流与割的基本概念，并证明著名的最大流最小割定理。
+
+\begin{definition}{网络、容量网络与整容量网络}{capacity-network}
+\begin{enumerate}
+  \item 具有两个不同特定顶点 $x$ 和 $y$ 的加权连通有向图 $(D, w)$ 称为一个\term{网络}{network}，记作 $N = (D_{xy}, w)$，其中 $x$ 称为\term{发点}{source}（源点），$y$ 称为\term{收点}{sink}（汇点）。
+  \item 若权函数 $w$ 是定义在 $E(D)$ 上的非负\term{容量函数}{capacity function} $c \in \E(D)$（即对任意 $a \in E(D)$ 有 $c(a) \ge 0$），则称 $N = (D_{xy}, c)$ 为\term{容量网络}{capacity network}，并称 $c(a)$ 为边 $a$ 的\term{容量}{capacity}。
+  \item 若对任意 $a \in E(D)$，$c(a)$ 都是非负整数，则称 $N = (D_{xy}, c)$ 为\term{整容量网络}{integer capacity network}。
+\end{enumerate}
+\end{definition}
+
+沿用第 2 章记号，对于 $f \in \E(D)$ 及顶点 $u \in V(D)$，记
+\[
+  f^+(u) = \sum_{a \in E_D^+(u)} f(a), \qquad f^-(u) = \sum_{a \in E_D^-(u)} f(a)
+\]
+分别为 $f$ 流出与流入 $u$ 的总量；对子集 $S \subseteq V(D)$，类似地记
+\[
+  f^+(S) = \sum_{a \in E_D^+(S, \overbar{S})} f(a), \qquad f^-(S) = \sum_{a \in E_D^+(\overbar{S}, S)} f(a),
+\]
+其中 $\overbar{S} = V(D) \setminus S$。
+
+\begin{definition}{\texorpdfstring{$(x,y)$}{(x,y)} 流、流量与最大流}{flow}
+设 $N = (D_{xy}, c)$ 为容量网络。若边函数 $f \in \E(D)$ 满足：
+\begin{enumerate}
+  \item \textbf{容量限制}（capacity constraint）：
+  \begin{equation}\label{eq:flow-cap}
+    0 \le f(a) \le c(a), \qquad \forall a \in E(D);
+  \end{equation}
+  \item \textbf{流量守恒}（flow conservation）：
+  \begin{equation}\label{eq:flow-cons}
+    f^+(u) = f^-(u), \qquad \forall u \in V(D) \setminus \set{x, y},
+  \end{equation}
+\end{enumerate}
+则称 $f$ 是 $N$ 中从 $x$ 到 $y$ 的\term{流}{flow}，简记为\term{$(x,y)$ 流}{$(x,y)$-flow}。
+
+对每个容量网络，恒取 $f(a) = 0$（$\forall a \in E(D)$）构成一个 $(x,y)$ 流，称为\term{零流}{zero flow}，故 $(x,y)$ 流总是存在的。
+
+由流量守恒条件 \eqref{eq:flow-cons}，任意 $(x,y)$ 流 $f$ 均满足
+\begin{equation}\label{eq:flow-val}
+  f^+(x) - f^-(x) = f^-(y) - f^+(y).
+\end{equation}
+上式等号两端的公共值称为 $f$ 的\term{流量}{value of a flow}，记为 $\val f$。在 $N$ 中具有最大流量的 $(x,y)$ 流称为 $N$ 中的\term{最大流}{maximum flow}。
+\end{definition}
+
+\begin{remark}[式 \eqref{eq:flow-val} 与割流量恒等式的验证]
+对任意函数 $f \in \E(D)$，每条有向边 $a = (u, v)$ 在 $\sum_{w \in V(D)} f^+(w)$ 中被计入一次（在起点 $u$ 处），在 $\sum_{w \in V(D)} f^-(w)$ 中亦被计入一次（在终点 $v$ 处），因而恒有 $\sum_{w \in V(D)} (f^+(w) - f^-(w)) = 0$。当 $f$ 为 $(x,y)$ 流时，所有 $u \notin \set{x, y}$ 对应的项皆为零，立得
+\[
+  \bigl(f^+(x) - f^-(x)\bigr) + \bigl(f^+(y) - f^-(y)\bigr) = 0 \implies f^+(x) - f^-(x) = f^-(y) - f^+(y).
+\]
+更一般地，对任意顶点子集 $S \subseteq V(D)$，求和 $\sum_{u \in S}(f^+(u) - f^-(u))$ 时，两端点均在 $S$ 内的边恰好一正一负抵消，仅剩跨越 $S$ 与 $\overbar{S}$ 的边，故
+\begin{equation}\label{eq:cut-flow-identity}
+  f^+(S) - f^-(S) = \sum_{u \in S} \bigl(f^+(u) - f^-(u)\bigr) =
+  \begin{cases}
+    \val f,  & \text{若 } x \in S,\; y \in \overbar{S}, \\
+    -\val f, & \text{若 } y \in S,\; x \in \overbar{S}, \\
+    0,       & \text{若 } x, y \in S \text{ 或 } x, y \in \overbar{S}.
+  \end{cases}
+\end{equation}
+\end{remark}
+
+\begin{definition}{\texorpdfstring{$(x,y)$}{(x,y)} 有向边割集与最小割}{edge-cut}
+设 $N = (D_{xy}, c)$ 为容量网络。若 $S \subseteq V(D)$ 满足 $x \in S$ 且 $y \in \overbar{S}$，则称有向边集 $B = E_D^+(S, \overbar{S})$（有时简记为 $(S, \overbar{S})$）为 $D$ 的一个\term{$(x,y)$ 有向边割集}{$(x,y)$-edge cut / directed edge-cut set}。定义
+\[
+  \operatorname{cap} B = c(B) = \sum_{a \in B} c(a)
+\]
+为 $B$ 的\term{容量}{capacity}。具有最小容量的 $(x,y)$ 有向边割集称为\term{最小割}{minimum cut}。
+\end{definition}
+
+从直观上看，任何从发点 $x$ 流向收点 $y$ 的货物流在穿过任意割 $B = E_D^+(S, \overbar{S})$ 时，净流出量都不可能超过该割的容量 $\operatorname{cap} B$。图~\ref{fig:mfmc-example} 展示了一个整容量网络、一个流量为 $8$ 的最大 $(x,y)$ 流、一个容量为 $8$ 的最小割，以及最大流最小割定理证明中构造的辅助网络 $D'$ 与支撑图 $D^* = D'_{\tilde{f}}$。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=1.0, >=Stealth]
+      \node[gnodeteal] (x) at (0, 1.4) {$x$};
+      \node[gnodeblue] (w) at (2.2, 2.7) {$w$};
+      \node[gnodeblue] (s) at (2.2, 1.4) {$s$};
+      \node[gnodeblue] (t) at (2.2, 0.1) {$t$};
+      \node[gnodered]  (y) at (4.6, 1.4) {$y$};
+
+      % Minimum cut B = E^+(S, \bar{S}) for S = {x}
+      \draw[ghighlight, ->] (x) -- node[above left, gweight, text=ConjColor] {$5/5$} (w);
+      \draw[ghighlight, ->] (x) -- node[below left, gweight, text=ConjColor] {$3/3$} (t);
+      \draw[gdir] (s) -- node[above, gweight] {$0/2$} (x);
+      \draw[gdir] (w) -- node[right, gweight] {$1/4$} (s);
+      \draw[gdir] (s) -- node[right, gweight] {$1/3$} (t);
+      \draw[gdir] (w) -- node[above right, gweight] {$4/5$} (y);
+      \draw[gdir] (t) -- node[below right, gweight] {$4/5$} (y);
+
+      \draw[dashed, ConjColor, thick] (0.95, -0.3) to[bend left=18] (0.95, 3.0);
+      \node[font=\footnotesize\sffamily, text=ConjColor] at (0.35, 2.85) {$S=\set{x}$};
+      \node[font=\footnotesize\sffamily, text=ConjColor] at (1.35, 0.05) {$B$};
+    \end{tikzpicture}
+    \caption{网络 $N=(D_{xy},c)$、最大流 $f$（边标 $f(a)/c(a)$）与最小割 $B$（红边，$\val f = \operatorname{cap} B = 8$）}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=1.0, >=Stealth]
+      \node[gnodeteal] (x) at (0, 1.4) {$x$};
+      \node[gnodeblue] (w) at (2.2, 2.7) {$w$};
+      \node[gnodeblue] (s) at (2.2, 1.4) {$s$};
+      \node[gnodeblue] (t) at (2.2, 0.1) {$t$};
+      \node[gnodered]  (y) at (4.6, 1.4) {$y$};
+
+      % Support subgraph D* = D'_{\tilde{f}} (only positive residual edges)
+      \draw[gdir, dashed, ThmColor] (w) to[bend right=14] node[above left, gweight, text=ThmColor] {$5$} (x);
+      \draw[gdir, dashed, ThmColor] (t) to[bend left=14] node[below left, gweight, text=ThmColor] {$3$} (x);
+      \draw[gdir] (s) -- node[above, gweight] {$2$} (x);
+
+      \draw[gdir] (w) to[bend left=14] node[right, gweight] {$3$} (s);
+      \draw[gdir, dashed, ThmColor] (s) to[bend left=14] node[left, gweight, text=ThmColor] {$1$} (w);
+
+      \draw[gdir] (s) to[bend left=14] node[right, gweight] {$2$} (t);
+      \draw[gdir, dashed, ThmColor] (t) to[bend left=14] node[left, gweight, text=ThmColor] {$1$} (s);
+
+      \draw[gdir] (w) to[bend left=12] node[above right, gweight] {$1$} (y);
+      \draw[gdir, dashed, ThmColor] (y) to[bend left=12] node[below left, gweight, text=ThmColor] {$4$} (w);
+
+      \draw[gdir] (t) to[bend right=12] node[below right, gweight] {$1$} (y);
+      \draw[gdir, dashed, ThmColor] (y) to[bend right=12] node[above left, gweight, text=ThmColor] {$4$} (t);
+    \end{tikzpicture}
+    \caption{支撑图 $D^* = D'_{\tilde{f}}$（实线为老边 $\tilde{f}(a)=c(a)-f(a)>0$，蓝虚线为反向新边 $\tilde{f}(\overleftarrow{a})=f(a)>0$）；$D^*$ 中不含 $(x,y)$ 路}
+  \end{subfigure}
+  \caption{整容量网络、最大流、最小割与剩余支撑图 $D^* = D'_{\tilde{f}}$ 示意图}\label{fig:mfmc-example}
+\end{figure}
+
+下面的著名定理揭示了最大流量与最小割容量之间的精确对偶关系，它是整个网络流分析方法的基石。
+
+\begin{theorem}{最大流最小割定理（L. R. Ford, Jr.\ \& D. R. Fulkerson, 1956）}{mfmc}
+在任何容量网络 $N = (D_{xy}, c)$ 中，最大流量等于最小割容量，即
+\[
+  \max_{f} \set{\val f : f \text{ 为 } (x,y) \text{ 流}}
+  = \min_{B} \set{\operatorname{cap} B : B \text{ 为 } (x,y) \text{ 有向边割集}}.
+\]
+\end{theorem}
+
+\begin{proof}
+设 $f$ 是 $N$ 中的一个最大 $(x,y)$ 流，$B = E_D^+(S, \overbar{S})$（$x \in S, y \in \overbar{S}$）是 $N$ 中的一个最小割。
+
+\textbf{第一步：证明 $\val f \le \operatorname{cap} B$。}由 $(x,y)$ 流与流量的定义，对任意 $u \in S$ 有
+\[
+  f^+(u) - f^-(u) =
+  \begin{cases}
+    \val f, & u = x, \\
+    0,      & u \in S \setminus \set{x}.
+  \end{cases}
+\]
+由式 \eqref{eq:cut-flow-identity} 以及 $f \ge 0$、$f \le c$，立即得到
+\[
+  \val f = f^+(x) - f^-(x) = \sum_{u \in S}\bigl(f^+(u) - f^-(u)\bigr)
+         = f^+(S) - f^-(S) \le f^+(S) \le c^+(S) = \operatorname{cap} B.
+\]
+
+\textbf{第二步：证明 $\val f \ge \operatorname{cap} B$。}为此构造辅助有向图 $D'$：对 $D$ 的每条边 $a = (u, v) \in E(D)$，在 $u, v$ 之间添加一条反向新边 $\overleftarrow{a} = (v, u)$。在 $D'$ 上定义非负边函数 $\tilde{f} \in \E(D')$ 如下：
+\[
+  \tilde{f}(e) =
+  \begin{cases}
+    c(a) - f(a), & \text{若 } e = a \text{ 是老边}, \\
+    f(a),        & \text{若 } e = \overleftarrow{a} \text{ 是新边}.
+  \end{cases}
+\]
+注意恒有 $\tilde{f}(a) + \tilde{f}(\overleftarrow{a}) = c(a)$。令 $D^* = D'_{\tilde{f}}$ 为 $\tilde{f}$ 在 $D'$ 中的支撑子图（即 $V(D^*) = V(D')$，$E(D^*) = \set{e \in E(D') : \tilde{f}(e) > 0}$，见第 2.3 节）。
+
+\emph{断言：$D^*$ 中不存在有向 $(x, y)$ 路。}
+
+反证。假设 $P$ 是 $D^*$ 中的一条有向 $(x, y)$ 路（作为简单路，$P$ 不会同时包含某条老边 $a$ 及其反向新边 $\overleftarrow{a}$）。令
+\[
+  \sigma = \min\set{\tilde{f}(e) : e \in E(P)} > 0,
+\]
+并定义 $f' \in \E(D)$ 如下：
+\[
+  f'(a) =
+  \begin{cases}
+    f(a) + \sigma, & \text{若 } a \in E(P), \\
+    f(a) - \sigma, & \text{若 } \overleftarrow{a} \in E(P), \\
+    f(a),          & \text{其他}.
+  \end{cases}
+\]
+下面验证 $f'$ 仍是 $N$ 中的 $(x, y)$ 流且 $\val f' = \val f + \sigma$：
+\begin{itemize}
+  \item \emph{容量限制}：若 $a \in E(P)$，则 $0 \le f(a) < f'(a) = f(a) + \sigma \le f(a) + \tilde{f}(a) = c(a)$；若 $\overleftarrow{a} \in E(P)$，则 $c(a) \ge f(a) > f'(a) = f(a) - \sigma \ge f(a) - \tilde{f}(\overleftarrow{a}) = 0$。
+  \item \emph{流量守恒与流量增量}：对 $P$ 的每个内部顶点 $u$，沿 $P$ 进入 $u$ 的边 $e_1$ 与离开 $u$ 的边 $e_2$ 共有四种老边/新边组合：无论 $e_1$ 是老边（$f^-(u)$ 增 $\sigma$）还是新边（$f^+(u)$ 减 $\sigma$），净流出 $f'^+(u) - f'^-(u)$ 皆变化 $-\sigma$；无论 $e_2$ 是老边（$f^+(u)$ 增 $\sigma$）还是新边（$f^-(u)$ 减 $\sigma$），净流出皆变化 $+\sigma$，二者相消，故 $f'^+(u) = f'^-(u)$。对不在 $P$ 上的顶点，流值不变。对发点 $x$，仅有离开 $x$ 的首边 $e_0 \in E(P)$，故 $\val f' = f'^+(x) - f'^-(x) = \val f + \sigma > \val f$。
+\end{itemize}
+这与 $f$ 是最大流矛盾！因此 $D^*$ 中不含 $(x, y)$ 路。
+
+于是，令
+\[
+  S' = \set{u \in V(D^*) : D^* \text{ 中存在有向 } (x, u) \text{ 路}},
+\]
+则 $x \in S'$ 且 $y \notin S'$，从而 $B' = E_D^+(S', \overbar{S'})$ 是 $D$ 的一个 $(x, y)$ 有向边割集。由 $S'$ 的定义，在 $D^*$ 中没有任何边从 $S'$ 指向 $\overbar{S'}$，即对 $D'$ 中所有从 $S'$ 指向 $\overbar{S'}$ 的边 $e$ 皆有 $\tilde{f}(e) = 0$：
+\begin{itemize}
+  \item 对任意老边 $a \in E_D^+(S', \overbar{S'})$，有 $\tilde{f}(a) = c(a) - f(a) = 0$，即 $f(a) = c(a)$；
+  \item 对任意老边 $a \in E_D^+(\overbar{S'}, S')$，其反向新边 $\overleftarrow{a} \in E_{D'}^+(S', \overbar{S'})$ 满足 $\tilde{f}(\overleftarrow{a}) = f(a) = 0$，即 $f(a) = 0$（同时 $\tilde{f}(a) = c(a)$）。
+\end{itemize}
+由此，
+\[
+  \val f = f^+(S') - f^-(S') = f^+(S') = \sum_{a \in B'} c(a) = \operatorname{cap} B' \ge \operatorname{cap} B.
+\]
+综合两步，即得 $\val f = \operatorname{cap} B$。
+\end{proof}
+
+\begin{remark}[最大流的存在性、最优性判据与多源多汇推广]
+\begin{enumerate}
+  \item \textbf{最大流的存在性}：设 $m = |E(D)|$。所有 $(x,y)$ 流构成的集合 $\mathcal{F} \subseteq \R^m$ 由闭区间约束 $0 \le f(a) \le c(a)$ 与线性等式 $f^+(u) - f^-(u) = 0$ 刻画，故为 $\R^m$ 中的非空紧集（含零流）。流量函数 $\val(f) = f^+(x) - f^-(x)$ 是 $\mathcal{F}$ 上的连续线性函数，因而在 $\mathcal{F}$ 上必能达到最大值。
+  \item \textbf{流--割互补松弛判据}：对任意 $(x,y)$ 流 $f$ 和任意 $(x,y)$ 有向边割集 $B = E_D^+(S, \overbar{S})$，$f$ 是最大流且 $B$ 是最小割，当且仅当对所有 $a \in E_D^+(S, \overbar{S})$ 有 $f(a) = c(a)$ 且对所有 $a \in E_D^+(\overbar{S}, S)$ 有 $f(a) = 0$。
+  \item \textbf{多发点多收点容量网络}：若发点集为 $X$、收点集为 $Y$（$X \cap Y = \emptyset$），要求中间点 $u \in V(D) \setminus (X \cup Y)$ 满足流量守恒，则可添加超级发点 $x_0$ 与超级收点 $y_0$，并连容量为 $\infty$ 的边 $(x_0, x)$（$x \in X$）与 $(y, y_0)$（$y \in Y$），从而立即归约为单发点单收点情形，$(X,Y)$ 流的最大流量仍等于最小 $(X,Y)$ 边割集的容量。
+\end{enumerate}
+\end{remark}
+
+由最大流最小割定理及 Ford--Fulkerson 增广过程（见第 4.4 节），可立即得出整容量网络的关键性质：
+
+\begin{corollary}{整数最大流最小割定理（整性定理）}{int-mfmc}
+任何整容量网络 $N = (D_{xy}, c)$ 中都存在整数最大流（即每条边上的流值均为非负整数），且其流量等于最小割容量。
+\end{corollary}
+
+\begin{proof}
+从零流 $f_0 \equiv 0$（显然是整数流）出发：若当前整数流 $f$ 对应的剩余支撑图 $D^* = D'_{\tilde{f}}$ 中不含 $(x,y)$ 路，则按定理~\ref{thm:mfmc} 证明的后半段，$f$ 已是最大流且 $\val f = \operatorname{cap} B'$。否则沿 $D^*$ 中的一条 $(x,y)$ 路 $P$ 进行调整，由于 $c$ 和 $f$ 均为整数，$\sigma = \min_{e \in E(P)} \tilde{f}(e) \ge 1$ 必为正整数，调整后的新流 $f'$ 仍是整数流且 $\val f' \ge \val f + 1$。又因任何流的流量不超过有限值 $\operatorname{cap}(E_D^+(x))$，上述过程必在有限步内终止于一个整数最大流，其流量等于最小割容量。
+\end{proof}
+
+% ============================================================================
+\section{Menger 定理}\label{sec:menger}
+% ============================================================================
+
+本节利用最大流最小割定理导出图论中最著名的极小--极大定理之一——\emphcolor{Menger 定理}（Karl Menger, 1927）。该定理在有向图与无向图中均有边形式和点形式两个版本，深刻揭示了不相交路的最大条数与最小割（或最小分离集）规模之间的精确等价性。
+
+\begin{definition}{内部点不交路、边不交路与局部边连通度}{disjoint-paths}
+设 $D$ 为有向图，$x$ 和 $y$ 是 $D$ 中两个不同的顶点。
+\begin{enumerate}
+  \item 若两条有向 $(x,y)$ 路 $P_1, P_2$ 满足 $V(P_1) \cap V(P_2) = \set{x, y}$，则称它们是\term{内部点不交的}{internally vertex-disjoint}；若 $E(P_1) \cap E(P_2) = \emptyset$，则称它们是\term{边不交的}{edge-disjoint}。
+  \item 分别记 $D$ 中内部点不交与边不交的 $(x,y)$ 路的最大条数为
+  \begin{align*}
+    \zeta_D(x, y) &= \max\set{k : D \text{ 中存在 } k \text{ 条两两内部点不交的 } (x,y) \text{ 路}}, \\
+    \eta_D(x, y)  &= \max\set{k : D \text{ 中存在 } k \text{ 条两两边不交的 } (x,y) \text{ 路}}.
+  \end{align*}
+  \item 设边集 $B \subseteq E(D)$ 使得 $D - B$ 中不存在有向 $(x,y)$ 路，则称 $B$ 为 $D$ 的一个\term{$(x,y)$ 边割集}{$(x,y)$-edge cut}。具有最小边数的 $(x,y)$ 边割集称为\term{最小 $(x,y)$ 边割集}{minimum $(x,y)$-edge cut}，其边数
+  \[
+    \lambda_D(x, y) = \min\set{|B| : B \text{ 是 } D \text{ 的 } (x,y) \text{ 边割集}}
+  \]
+  称为 $D$ 从 $x$ 到 $y$ 的\term{局部边连通度}{local edge-connectivity}。
+\end{enumerate}
+\end{definition}
+
+注意：若 $B \subseteq E(D)$ 是任意 $(x,y)$ 边割集，令 $S$ 为 $D - B$ 中从 $x$ 出发可达的顶点集，则 $x \in S, y \notin S$ 且 $E_D^+(S, \overbar{S}) \subseteq B$；反之任何形如 $E_D^+(S, \overbar{S})$（$x \in S, y \in \overbar{S}$）的有向边割集显然切断所有 $(x,y)$ 路。因此 $\lambda_D(x,y)$ 与第 4.1 节单位容量网络中的最小割容量完全一致。
+
+由定义立得平凡上界：对任意 $(x,y)$ 边割集 $B$，每条 $(x,y)$ 路都至少包含 $B$ 中的一条边，故
+\begin{equation}\label{eq:menger-edge-trivial}
+  \eta_D(x, y) \le \lambda_D(x, y).
+\end{equation}
+Menger 定理表明等号恒成立。
+
+\begin{theorem}{Menger 定理（边形式，K. Menger, 1927）}{menger-edge}
+设 $D$ 是有向图，$x$ 和 $y$ 是 $D$ 中两个不同的顶点，则
+\[
+  \eta_D(x, y) = \lambda_D(x, y),
+\]
+即 $D$ 中边不交 $(x,y)$ 路的最大条数等于最小 $(x,y)$ 边割集的边数。
+\end{theorem}
+
+\begin{proof}
+由 \eqref{eq:menger-edge-trivial} 已知 $\eta_D(x,y) \le \lambda_D(x,y)$，下证反向不等式。记 $l = \lambda_D(x,y)$；若 $l = 0$，结论显然成立，下设 $l \ge 1$。
+
+赋予 $D$ 的每条边以单位容量 $c(a) = 1$（$\forall a \in E(D)$），得到以 $x$ 为发点、$y$ 为收点的单位整容量网络 $N = (D_{xy}, c)$。此时 $N$ 的最小割容量恰为 $l$。由最大流最小割定理（定理~\ref{thm:mfmc}）及整数性推论（推论~\ref{cor:int-mfmc}），$N$ 中存在一个整数 $(x,y)$ 流 $f$，满足 $\val f = l$ 且对所有 $a \in E(D)$ 有 $f(a) \in \set{0, 1}$。
+
+对任意非负 $(x,y)$ 流 $g$，记 $D_g$ 为其支撑有向图（$V(D_g) = V(D)$，$E(D_g) = \set{e \in E(D) : g(e) > 0}$）。
+
+\emph{断言：只要 $\val g > 0$，$D_g$ 中必存在一条有向 $(x,y)$ 路。}
+
+确实，令 $S$ 为 $D_g$ 中从 $x$ 出发可达的所有顶点构成的集合。若 $y \notin S$，则没有携带正流量的边从 $S$ 指向 $\overbar{S}$，即 $g^+(S) = 0$，从而由式 \eqref{eq:cut-flow-identity} 得
+\[
+  0 < \val g = g^+(S) - g^-(S) = -g^-(S) \le 0,
+\]
+矛盾。故 $y \in S$，断言得证。
+
+从 $g = f$（流量为 $l$）开始，反复执行以下操作：只要 $\val g > 0$，在 $D_g$ 中选取一条有向 $(x,y)$ 路 $P$，并将 $P$ 上每条边的流量减 $1$。所得的新函数仍是一个取值于 $\set{0, 1}$ 的整数 $(x,y)$ 流，其流量严格减少 $1$；而且 $P$ 上所有边的流量均变为 $0$，因而在后续步骤中不再出现。重复该过程共 $l$ 次，即得到 $l$ 条两两边不交的有向 $(x,y)$ 路。于是 $\eta_D(x,y) \ge l = \lambda_D(x,y)$，结合 \eqref{eq:menger-edge-trivial} 定理得证。
+\end{proof}
+
+将无向图 $G$ 的每条边替换为方向相反的一对有向边（即取 $G$ 的对称有向图 $D$），可得无向图上的边形式 Menger 定理。
+
+\begin{corollary}{无向图边形式 Menger 定理}{menger-edge-undir}
+设 $G$ 是无向图，$x$ 和 $y$ 是 $G$ 中两个不同的顶点，则
+\[
+  \eta_G(x, y) = \lambda_G(x, y),
+\]
+即 $G$ 中边不交 $xy$ 路的最大条数等于最小 $xy$ 边割集的边数。
+\end{corollary}
+
+\begin{proof}
+设 $D$ 是 $G$ 的对称有向图（用端点相同、方向相反的两条有向边 $(u,v), (v,u)$ 替代 $G$ 的每条边 $uv$）。显然，对任意满足 $x \in S, y \in \overbar{S}$ 的子集 $S$，
+\[
+  E_G(S, \overbar{S}) \text{ 是 } G \text{ 的 } xy \text{ 边割集}
+  \iff E_D^+(S, \overbar{S}) \text{ 是 } D \text{ 的 } (x,y) \text{ 有向边割集},
+\]
+且 $|E_G(S, \overbar{S})| = |E_D^+(S, \overbar{S})|$，故 $\lambda_G(x,y) = \lambda_D(x,y)$。
+
+在 $D$ 上取单位容量整数最大流 $f$（$\val f = \lambda_D(x,y)$）。若某条无向边 $uv$ 对应的两条反向弧同时满足 $f(u,v) = f(v,u) = 1$，则可同时将二者减 $1$ 而不改变各顶点的净流量和总流量；反复消去所有此类反向流对后，对每条无向边 $uv$ 均有 $\min\set{f(u,v), f(v,u)} = 0$。此时按定理~\ref{thm:menger-edge} 的路径分解过程在 $D_f$ 中提取出的 $\lambda_D(x,y)$ 条边不交有向 $(x,y)$ 路，在忽略方向后不会共用 $G$ 中任何同一条无向边，从而给出 $G$ 中 $\lambda_G(x,y)$ 条边不交 $xy$ 路。由此 $\eta_G(x,y) \ge \lambda_G(x,y)$，结合平凡不等式 $\eta_G(x,y) \le \lambda_G(x,y)$ 即得推论。
+\end{proof}
+
+下面给出 L. Lovász（1973）关于 Euler 图的经典刻画。
+
+\begin{corollary}{L. Lovász（1973）——无向 Euler 图的割偶性刻画}{lovasz-euler-undir}
+连通无向图 $G$ 是 Euler 图，当且仅当对 $V(G)$ 的每个非空真划分 $V(G) = V_1 \cup V_2$（$V_1 \cap V_2 = \emptyset$），均有
+\[
+  \lambda_G(V_1, V_2) \equiv 0 \pmod{2} \qquad \text{且} \qquad \lambda_G(V_1, V_2) \ge 2,
+\]
+其中 $\lambda_G(V_1, V_2) = |E_G(V_1, V_2)|$ 表示跨越划分 $(V_1, V_2)$ 的边数。
+\end{corollary}
+
+\begin{proof}
+（$\Rightarrow$）若 $G$ 是 Euler 图，则 $G$ 中每个顶点的度均为偶数。对任意非空真划分 $V(G) = V_1 \cup V_2$，在导出子图 $G[V_1]$ 内统计顶点度之和，得
+\[
+  \lambda_G(V_1, V_2) = \sum_{v \in V_1} d_G(v) - 2e(G[V_1]) \equiv 0 \pmod{2}.
+\]
+又因 $G$ 连通，故 $\lambda_G(V_1, V_2) \ge 1$，结合其为偶数知 $\lambda_G(V_1, V_2) \ge 2$。
+
+（$\Leftarrow$）若对每个非空真划分都有 $\lambda_G(V_1, V_2)$ 为偶数，则对任意 $v \in V(G)$，取 $V_1 = \set{v}$、$V_2 = V(G) \setminus \set{v}$，立得 $d_G(v) = \lambda_G(\set{v}, V(G) \setminus \set{v})$ 为偶数。因 $G$ 连通且各顶点均为偶度，故 $G$ 是 Euler 图。
+\end{proof}
+
+\begin{proposition}{L. Lovász（1973）——有向 Euler 图与 Menger 定理的联系}{lovasz-euler-dir}
+有向图 $D$ 是 Euler 图，当且仅当 $D$ 连通且对任意两个顶点 $x, y \in V(D)$ 均有
+\[
+  \eta_D(x, y) = \eta_D(y, x).
+\]
+\end{proposition}
+
+\begin{remark}[关于 L. Lovász 与命题~\ref{prop:lovasz-euler-dir}]
+命题~\ref{prop:lovasz-euler-dir} 的必要性可由 Menger 定理直接导出：若 $D$ 是有向 Euler 图，则 $D$ 平衡，对任意顶点子集 $S$ 有 $|E_D^+(S, \overbar{S})| = |E_D^+(\overbar{S}, S)|$，因而 $\lambda_D(x,y) = \lambda_D(y,x)$，再由定理~\ref{thm:menger-edge} 即得 $\eta_D(x,y) = \eta_D(y,x)$；充分性留作有兴趣的读者自学。\\
+\textbf{历史注记}：László Lovász（1948—），匈牙利著名数学家，在组合数学与理论计算机科学领域做出了奠基性贡献，于 2021 年荣获阿贝尔奖（Abel Prize）。
+\end{remark}
+
+\subsection{Menger 定理的点形式}\label{subsec:menger-vertex}
+
+\begin{definition}{\texorpdfstring{$(x,y)$}{(x,y)} 分离集与局部点连通度}{sep-set}
+设 $D$ 是有向图，$x$ 和 $y$ 是 $D$ 中两个不同的顶点，且 $E_D(x, y) = \emptyset$（即 $D$ 中不存在从 $x$ 直接指向 $y$ 的边）。若顶点子集 $S \subseteq V(D) \setminus \set{x, y}$ 使得 $D - S$ 中不存在有向 $(x,y)$ 路，则称 $S$ 为 $D$ 中的一个\term{$(x,y)$ 分离集}{$(x,y)$ separating set}。具有最小顶点数的 $(x,y)$ 分离集称为最小 $(x,y)$ 分离集，其顶点数
+\[
+  \kappa_D(x, y) = \min\set{|S| : S \text{ 是 } D \text{ 中的 } (x,y) \text{ 分离集}}
+\]
+称为 $D$ 从 $x$ 到 $y$ 的\term{局部点连通度}{local vertex-connectivity}。
+\end{definition}
+
+注意：对有向图 $D$，一个 $(x,y)$ 分离集未必是 $(y,x)$ 分离集，故一般有 $\kappa_D(x,y) \neq \kappa_D(y,x)$；而对无向图 $G$，若 $S$ 分离 $x$ 与 $y$，则 $S$ 亦分离 $y$ 与 $x$，此时简称为 $xy$ 分离集，且 $\kappa_G(x,y) = \kappa_G(y,x)$。
+
+由定义立得平凡不等式
+\begin{equation}\label{eq:menger-vertex-trivial}
+  \zeta_D(x, y) \le \kappa_D(x, y).
+\end{equation}
+为了将点形式 Menger 定理归约为已证的边形式定理~\ref{thm:menger-edge}，我们需要引入\term{顶点分裂运算}{split of a vertex}。
+
+\begin{definition}{顶点分裂运算}{vertex-split}
+设 $u \in V(D)$。将 $u$ \term{分裂}{split}为两个新顶点 $u'$ 和 $u''$，是指用 $u', u''$ 代替 $u$，添加一条有向新边 $(u', u'')$，将 $D$ 中所有以 $u$ 为终点的边改为以 $u'$ 为终点，并将所有以 $u$ 为起点的边改为以 $u''$ 为起点（见图~\ref{fig:vertex-split}）。
+\end{definition}
+
+容易看出，在分裂后的有向图中恒有 $d^+(u') = 1$ 且 $d^-(u'') = 1$，因此任何经过顶点 $u$ 的路径在分裂图中都必须且只能通过唯一的有向边 $(u', u'')$。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.82, >=Stealth]
+      % Before split
+      \node[gnodeblue] (u) at (0, 0) {$u$};
+      \coordinate (i1) at (-1.3, 0.75);
+      \coordinate (i2) at (-1.3, 0);
+      \coordinate (i3) at (-1.3, -0.75);
+      \coordinate (o1) at (1.3, 0.65);
+      \coordinate (o2) at (1.3, -0.65);
+      \draw[gdir] (i1) -- (u);
+      \draw[gdir] (i2) -- (u);
+      \draw[gdir] (i3) -- (u);
+      \draw[gdir] (u) -- (o1);
+      \draw[gdir] (u) -- (o2);
+
+      \draw[->, very thick, DefColor] (1.6, 0) -- node[above, font=\footnotesize\sffamily] {分裂} (2.5, 0);
+
+      % After split
+      \node[gnodeteal] (u1) at (3.8, 0) {$u'$};
+      \node[gnodeteal] (u2) at (5.3, 0) {$u''$};
+      \draw[ghighlight, ->] (u1) -- (u2);
+      \draw[gdir] (2.7, 0.75) -- (u1);
+      \draw[gdir] (2.7, 0) -- (u1);
+      \draw[gdir] (2.7, -0.75) -- (u1);
+      \draw[gdir] (u2) -- (6.4, 0.65);
+      \draw[gdir] (u2) -- (6.4, -0.65);
+    \end{tikzpicture}
+    \caption{顶点 $u$ 的分裂运算（$d^+(u')=1,\; d^-(u'')=1$）}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.52\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.84, >=Stealth]
+      % Original digraph D
+      \node[gnodeteal] (x) at (0, 0.9) {$x$};
+      \node[gnodeblue] (a) at (1.2, 1.8) {$u$};
+      \node[gnodeblue] (b) at (1.2, 0) {$v$};
+      \node[gnodered]  (y) at (2.4, 0.9) {$y$};
+      \draw[gdir] (x) -- (a);
+      \draw[gdir] (x) -- (b);
+      \draw[gdir] (a) -- (b);
+      \draw[gdir] (a) -- (y);
+      \draw[gdir] (b) -- (y);
+      \node[font=\footnotesize\sffamily, text=MutedGray] at (1.2, -0.75) {原图 $D$};
+
+      % Split digraph H
+      \node[gnodeteal] (hx) at (3.6, 0.9) {$x$};
+      \node[gnodeblue] (a1) at (4.8, 1.8) {$u'$};
+      \node[gnodeblue] (a2) at (6.0, 1.8) {$u''$};
+      \node[gnodeblue] (b1) at (4.8, 0) {$v'$};
+      \node[gnodeblue] (b2) at (6.0, 0) {$v''$};
+      \node[gnodered]  (hy) at (7.2, 0.9) {$y$};
+
+      \draw[gdir] (hx) -- (a1);
+      \draw[gdir] (hx) -- (b1);
+      \draw[ghighlight, ->] (a1) -- (a2);
+      \draw[ghighlight, ->] (b1) -- (b2);
+      \draw[gdir] (a2) -- (b1);
+      \draw[gdir] (a2) -- (hy);
+      \draw[gdir] (b2) -- (hy);
+      \node[font=\footnotesize\sffamily, text=MutedGray] at (5.4, -0.75) {分裂图 $H$};
+    \end{tikzpicture}
+    \caption{有向图 $D$ 及其内部顶点分裂图 $H$}
+  \end{subfigure}
+  \caption{Menger 定理点形式证明中的顶点分裂运算}\label{fig:vertex-split}
+\end{figure}
+
+\begin{theorem}{Menger 定理（点形式，K. Menger, 1927）}{menger-vertex}
+设 $D$ 是有向图，$x$ 和 $y$ 是 $D$ 中两个不同的顶点，且 $E_D(x, y) = \emptyset$，则
+\[
+  \zeta_D(x, y) = \kappa_D(x, y),
+\]
+即 $D$ 中内部点不交 $(x,y)$ 路的最大条数等于最小 $(x,y)$ 分离集的顶点数。
+\end{theorem}
+
+\begin{proof}
+由 \eqref{eq:menger-vertex-trivial} 已知 $\zeta_D(x,y) \le \kappa_D(x,y)$。为证反向不等式，将 $D$ 中除 $x, y$ 外的每个顶点 $u \in V(D) \setminus \set{x, y}$ 均分裂为 $u', u''$ 及连接边 $(u', u'')$，所得有向图记为 $H$。
+
+\textbf{第一步：证明 $\zeta_D(x, y) = \eta_H(x, y)$。}
+将 $H$ 中每条 $(x,y)$ 路上的分裂边 $(u', u'')$ 收缩还原为顶点 $u$，便得到 $D$ 中的一条 $(x,y)$ 路，反之亦然。由于在 $H$ 中每个分裂顶点对满足 $d_H^+(u') = 1$、$d_H^-(u'') = 1$，任意两条 $(x,y)$ 路在 $H$ 中边不交，当且仅当它们不共用任何分裂边 $(u', u'')$，而这又等价于对应的两条 $(x,y)$ 路在 $D$ 中内部点不交。因此
+\[
+  \zeta_D(x, y) = \eta_H(x, y).
+\]
+由边形式 Menger 定理（定理~\ref{thm:menger-edge}），又有 $\eta_H(x, y) = \lambda_H(x, y)$。
+
+\textbf{第二步：证明 $\lambda_H(x, y) \ge \kappa_D(x, y)$。}
+设 $B$ 是 $H$ 中的最小 $(x,y)$ 边割集，$|B| = \lambda_H(x, y)$。不妨取 $B = E_H^+(V', V'')$，其中 $V(H) = V' \cup V''$ 是划分且 $x \in V', y \in V''$（取 $V'$ 为 $H - B$ 中由 $x$ 可达的顶点集即得）。对每条边 $e = (a, b) \in B$：
+\begin{itemize}
+  \item 若 $a \neq x$，由于 $a \in V'$ 而 $y \in V''$，故 $a \in V(H) \setminus \set{x, y}$，取代表顶点 $v(e) = a$；
+  \item 若 $a = x$，由于原图 $D$ 中 $E_D(x, y) = \emptyset$，必有 $b \neq y$，故 $b \in V(H) \setminus \set{x, y}$，取代表顶点 $v(e) = b$。（或者等价地，因 $d_H^+(u') = 1$，将 $B$ 中每条形如 $(x, u')$ 的边替换为 $(u', u'')$ 后仍得同等大小的最小 $(x,y)$ 边割集，从而可不妨假设 $B$ 中没有以 $x$ 为起点的边，此时全部取起点即可。）
+\end{itemize}
+令 $S = \set{v(e) : e \in B} \subseteq V(H) \setminus \set{x, y}$，则 $|S| \le |B|$，且 $H - S$ 中不含 $(x,y)$ 路（每条 $(x,y)$ 路必经过 $B$ 中某边 $e$，从而经过其端点 $v(e) \in S$）。令
+\[
+  S_D = \set{u \in V(D) \setminus \set{x, y} : u' \in S \text{ 或 } u'' \in S},
+\]
+则 $|S_D| \le |S| \le |B|$，且 $D - S_D$ 中不含 $(x,y)$ 路（否则对应到 $H$ 中的 $(x,y)$ 路将避开 $S$ 中所有顶点，矛盾）。于是 $S_D$ 是 $D$ 的一个 $(x,y)$ 分离集，故
+\[
+  \kappa_D(x, y) \le |S_D| \le |S| \le |B| = \lambda_H(x, y).
+\]
+综合得 $\zeta_D(x,y) = \eta_H(x,y) = \lambda_H(x,y) \ge \kappa_D(x,y)$，结合 \eqref{eq:menger-vertex-trivial} 定理证毕。
+\end{proof}
+
+同样借助对称有向图，立即得到无向图的点形式 Menger 定理：
+
+\begin{corollary}{无向图点形式 Menger 定理}{menger-vertex-undir}
+设 $G$ 是无向图，$x$ 和 $y$ 是 $G$ 中两个不相邻的顶点（$xy \notin E(G)$），则
+\[
+  \zeta_G(x, y) = \kappa_G(x, y),
+\]
+即 $G$ 中内部点不交 $xy$ 路的最大条数等于最小 $xy$ 分离集的顶点数。
+\end{corollary}
+
+\begin{remark}[Menger 定理的历史独立性]
+本节虽然借助最大流最小割定理（1956）简洁地导出了 Menger 定理，但在历史上，Karl Menger 早于 1927 年便独立发现并证明了这一定理。许多图论教材为了保持逻辑上的独立性，也会给出 Menger 定理的直接归纳证明（不依赖网络流）；反过来，亦可由 Menger 定理（结合边的多重化技巧）反推出有理容量网络上的最大流最小割定理。
+\end{remark}
+
+% ============================================================================
+\section{连通度}\label{sec:connectivity}
+% ============================================================================
+
+第 4.2 节定义了刻画特定顶点对之间连通强度的局部参数 $\kappa_D(x,y)$ 和 $\lambda_D(x,y)$。本节研究衡量整个图抗毁能力的\term{整体连通度}{total connectivity}。
+
+\begin{definition}{强连通度与强边连通度}{connectivity}
+设 $D$ 为 $n$ 阶有向图。
+\begin{enumerate}
+  \item 若非空子集 $S \subseteq V(D)$ 使得 $D - S$ 非强连通（或仅剩单顶点），则称 $S$ 为 $D$ 的\term{分离集}{separating set}。定义 $D$ 的\term{强连通度}{strong connectivity}为
+  \[
+    \kappa(D) =
+    \begin{cases}
+      0,                                       & \text{若 } D \text{ 非强连通}, \\
+      n - 1,                                   & \text{若 } D \text{ 含支撑子图 } K_n^*, \\
+      \min\set{|S| : S \text{ 是 } D \text{ 的分离集}}, & \text{其他情形}.
+    \end{cases}
+  \]
+  若 $\kappa(D) \ge k$，称 $D$ 为\term{$k$ 强连通图}{$k$-strongly connected graph}；顶点数等于 $\kappa(D)$ 的分离集称为\term{$\kappa$ 分离集}{$\kappa$-separating set}。
+  \item 若边集 $B \subseteq E(D)$ 使得 $D - B$ 非强连通（或等价地，存在非空真子集 $S \subsetneq V(D)$ 使得 $B = E_D^+(S, \overbar{S})$），则称 $B$ 为 $D$ 的\term{有向边割集}{edge-cut}。定义 $D$ 的\term{强边连通度}{strong edge-connectivity}为
+  \[
+    \lambda(D) =
+    \begin{cases}
+      0,                                         & \text{若 } |V(D)| = 1 \text{ 或 } D \text{ 非强连通}, \\
+      \min\set{|B| : B \text{ 是 } D \text{ 的有向边割集}}, & \text{其他情形}.
+    \end{cases}
+  \]
+  若 $\lambda(D) \ge k$，称 $D$ 为\term{$k$ 强边连通图}{$k$-strongly edge-connected graph}；边数等于 $\lambda(D)$ 的边割集称为\term{$\lambda$ 边割集}{$\lambda$-edge-cut}。
+\end{enumerate}
+\end{definition}
+
+容易验证，当 $D$ 不含支撑子图 $K_n^*$ 时，必有 $\diam(D) \ge 2$，取达到直径的两顶点 $x, y$，则 $V(D) \setminus \set{x, y}$ 必为分离集，故分离集总是存在，且
+\[
+  \kappa(D) = \min\set{\kappa_D(x, y) : x, y \in V(D),\; x \neq y,\; E_D(x, y) = \emptyset};
+\]
+而对任意非平凡有向图，恒有
+\[
+  \lambda(D) = \min\set{\lambda_D(x, y) : x, y \in V(D),\; x \neq y}.
+\]
+
+无向图 $G$ 的\term{点连通度}{vertex connectivity} $\kappa(G)$ 与\term{边连通度}{edge connectivity} $\lambda(G)$ 可完全类似地定义。对基本图类有：
+\[
+  \kappa(K_n) = \lambda(K_n) = n - 1, \qquad
+  \kappa(C_n) = \lambda(C_n) = 2 \ (n \ge 3), \qquad
+  \kappa(T) = \lambda(T) = 1 \ (n \ge 2);
+\]
+类似地，完全有向图 $K_n^*$ 满足 $\kappa(K_n^*) = \lambda(K_n^*) = n - 1$，有向圈 $\vec{C}_n$ 是 $1$ 强连通且 $1$ 强边连通的。
+
+此外，设 $D$ 是无向图 $G$ 的对称有向图，则 $S$ 是 $G$ 的分离集当且仅当 $S$ 是 $D$ 的分离集，$B = E_G(S, \overbar{S})$ 是 $G$ 的边割集当且仅当 $E_D^+(S, \overbar{S})$ 是 $D$ 的有向边割集，因此
+\[
+  \kappa(G) = \kappa(D), \qquad \lambda(G) = \lambda(D).
+\]
+故以下关于有向图 $\kappa(D)$ 与 $\lambda(D)$ 的一般定理对无向图自然成立。
+
+记有向图的最小度参数为 $\delta(D) = \min\set{\delta^+(D), \delta^-(D)}$。下面的不等式由 H. Whitney（1932）在无向图上首次建立，是连通度理论中最基本的不等式。
+
+\begin{theorem}{Whitney 不等式（H. Whitney, 1932）}{whitney-ineq}
+对任意有向图 $D$，均有
+\[
+  \kappa(D) \le \lambda(D) \le \delta(D).
+\]
+\end{theorem}
+
+\begin{proof}
+若 $D$ 含支撑子图 $K_n^*$，则 $\kappa(D) = n - 1 \le \lambda(D) \le \delta(D)$（当 $D$ 无环且为简单图时三者皆等于 $n-1$），结论显然成立。
+
+下面不妨假设 $D$ 是非平凡、强连通、无环且不含 $K_n^*$ 的有向图。取 $x \in V(D)$ 使得 $d_D^+(x) = \delta(D)$（若 $\delta(D) = d_D^-(x)$，则以 $E_D^-(x)$ 替代 $E_D^+(x)$，论证完全对称）。因 $E_D^+(x)$ 是 $D$ 的一个有向边割集，立即有
+\[
+  \lambda(D) \le |E_D^+(x)| = \delta(D).
+\]
+
+接下来证明 $\kappa(D) \le \lambda(D)$。若 $\lambda(D) \ge n(D) - 1$，因 $\kappa(D) \le n(D) - 1$，结论直接成立。下设 $\lambda(D) < n(D) - 1$，并取最小有向边割集 $B = E_D^+(S, \overbar{S})$，使得 $|B| = \lambda(D)$。令 $C \subseteq S$ 为 $B$ 中所有边的起点构成的集合，则 $|C| \le |B|$。分两种情形讨论：
+\begin{itemize}
+  \item \textbf{情形 1}：存在 $v \in S$ 使得 $E_D^+(v) \cap B = \emptyset$（即 $v \in S \setminus C$）。此时 $D - C$ 中不再存在从 $v$ 指向 $\overbar{S}$ 的有向路，故 $C$ 分离 $v$ 与 $\overbar{S}$，从而
+  \[
+    \kappa(D) \le |C| \le |B| = \lambda(D).
+  \]
+  \item \textbf{情形 2}：对所有 $v \in S$ 均有 $E_D^+(v) \cap B \neq \emptyset$，即 $C = S$。任取一顶点 $v \in S$，我们断言 $|N_D^+(v)| \le |B|$。确实，对每个 $w \in N_D^+(v)$：
+  \begin{itemize}
+    \item 若 $(v, w) \in B$（即 $w \in \overbar{S}$），令 $w$ 对应边 $(v, w) \in B$（起点为 $v$，终点为 $w$）；
+    \item 若 $(v, w) \notin B$（即 $w \in S \setminus \set{v}$，因 $D$ 无环），由 $C = S$ 知 $E_D^+(w) \cap B \neq \emptyset$，任取一条边 $e_w \in E_D^+(w) \cap B$ 与 $w$ 对应（起点为 $w \neq v$）。
+  \end{itemize}
+  容易验证此映射 $N_D^+(v) \to B$ 为单射（两类边的起点分别是 $v$ 与 $w \neq v$，互不冲突；同类内部终点或起点互异），故 $|N_D^+(v)| \le |B|$。进一步由 $|N_D^+(v)| \le |B| = \lambda(D) < n(D) - 1$ 知 $V(D) \setminus (N_D^+(v) \cup \set{v}) \neq \emptyset$，且 $N_D^+(v)$ 切断了从 $v$ 到该非空集合的所有有向路，故 $N_D^+(v)$ 是 $D$ 的分离集。于是
+  \[
+    \kappa(D) \le |N_D^+(v)| \le |B| = \lambda(D).
+  \]
+\end{itemize}
+综上，$\kappa(D) \le \lambda(D) \le \delta(D)$。
+\end{proof}
+
+\begin{corollary}{无向图与平面图的 Whitney 不等式}{whitney-cor}
+\begin{enumerate}
+  \item 对任意无向图 $G$，有 $\kappa(G) \le \lambda(G) \le \delta(G)$。
+  \item 对任意简单平面图 $G$，有 $\kappa(G) \le \lambda(G) \le 5$。
+\end{enumerate}
+\end{corollary}
+
+Whitney 不等式中的两个不等号均可严格成立。图~\ref{fig:kappa-lambda-delta} 展示了一个满足 $\kappa(G) = 2 < \lambda(G) = 3 < \delta(G) = 4$ 的无向图。事实上，Chartrand 与 Harary（1968）证明：对任意满足 $1 \le \kappa \le \lambda \le \delta$ 的正整数，均存在无向图 $G$（以及通过对称有向化得到的有向图 $D$）满足 $\kappa(G) = \kappa$、$\lambda(G) = \lambda$ 且 $\delta(G) = \delta$（见习题 4.3.17）。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.95]
+    % Left K5
+    \foreach \i/\ang/\lbl in {1/36/a_1, 2/-36/a_2, 3/-108/a_3, 4/180/a_4, 5/108/a_5} {
+      \node[gnodeblue, minimum size=15pt] (a\i) at ($(-2.4,0)+(\ang:1.35)$) {$\lbl$};
+    }
+    \foreach \i in {1,...,5} {
+      \foreach \j in {\i,...,5} {
+        \ifnum\i<\j \draw[gedge] (a\i) -- (a\j); \fi
+      }
+    }
+
+    % Right K5
+    \foreach \i/\ang/\lbl in {1/144/b_1, 2/-144/b_2, 3/-72/b_3, 4/0/b_4, 5/72/b_5} {
+      \node[gnodeteal, minimum size=15pt] (b\i) at ($(2.4,0)+(\ang:1.35)$) {$\lbl$};
+    }
+    \foreach \i in {1,...,5} {
+      \foreach \j in {\i,...,5} {
+        \ifnum\i<\j \draw[gedge] (b\i) -- (b\j); \fi
+      }
+    }
+
+    % Three bridge edges between the two K5's: a1-b1, a1-b2, a2-b2 -> wait: use a1-b1, a1-b2, a2-b3? Wait b3 is further; a1-b1, a1-b2, a2-b2 has 2 vertices on right too! Let's use a1-b1, a1-b2, a2-b3 (3 edges; removing {a1,a2} disconnects; any 1 vertex leaves >=1 edge!).
+    \draw[ghighlight] (a1) -- (b1);
+    \draw[ghighlight] (a1) -- (b2);
+    \draw[ghighlight] (a2) to[bend right=15] (b3);
+
+    \node[font=\footnotesize\sffamily, text=ConjColor] at (0, 1.35) {最小边割（3 条红边）};
+    \node[font=\footnotesize\sffamily, text=NavyPrimary] at (0, -1.65) {最小分离集 $\set{a_1, a_2}$（2 个顶点），$\delta(G) = 4$};
+  \end{tikzpicture}
+  \caption{满足 $\kappa(G) = 2 < \lambda(G) = 3 < \delta(G) = 4$ 的无向图（由两个 $K_5$ 经三条红边相连构成）}\label{fig:kappa-lambda-delta}
+\end{figure}
+
+寻找使得 $\lambda = \delta$ 或 $\kappa \ge k$ 成立的充分条件是连通度研究中的经典课题。下面给出两个极具代表性的充分条件。
+
+\begin{proposition}{直径不大于 2 时的边连通度（J. L. Jolivet, 1972; J. Plesník, 1975）}{diam2-lambda}
+设 $D$ 是强连通简单有向图。若其直径 $d(D) \le 2$，则 $\lambda(D) = \delta(D)$。
+\end{proposition}
+
+\begin{proof}
+若 $d(D) = 0$，则 $D$ 为平凡图，$\lambda(D) = 0 = \delta(D)$；若 $d(D) = 1$，则 $D \cong K_n^*$，$\lambda(D) = n - 1 = \delta(D)$。下设 $d(D) = 2$。由 Whitney 不等式（定理~\ref{thm:whitney-ineq}），只需证明 $\lambda(D) \ge \delta(D)$。
+
+取 $D$ 的最小有向边割集 $B = E_D^+(S, \overbar{S})$，使得 $|B| = \lambda(D) = \lambda$。记 $X \subseteq S$ 为 $B$ 中边的起点集，$Y \subseteq \overbar{S}$ 为 $B$ 中边的终点集。
+
+\emph{断言：$|S \setminus X| \cdot |\overbar{S} \setminus Y| = 0$。}
+
+否则存在 $x \in S \setminus X$ 与 $y \in \overbar{S} \setminus Y$，任何从 $x$ 到 $y$ 的有向路都必须先从 $x$ 到达 $X$（至少 $1$ 步），再经 $B$ 到达 $Y$（$1$ 步），再从 $Y$ 到达 $y$（至少 $1$ 步），故 $d_D(x, y) \ge 3 > 2$，与 $d(D) = 2$ 矛盾。
+
+由对称性，不妨设 $\overbar{S} \setminus Y = \emptyset$（若 $S \setminus X = \emptyset$，则改为统计 $X$ 中顶点的出度，完全同理），即 $\overbar{S} = Y = \set{y_1, y_2, \dots, y_b}$。令
+\[
+  s_i = |N_D^-(y_i) \cap X|, \qquad i = 1, 2, \dots, b.
+\]
+由于 $D$ 是简单图，每条进入 $y_i$ 的割边唯一对应 $X$ 中一个入邻点，且每个 $y_i \in Y$ 至少关联一条割边，故
+\[
+  \sum_{i=1}^{b} s_i = |B| = \lambda \ge b \ge 1.
+\]
+另一方面，顶点 $y_i$ 的入邻点要么在 $X$ 中（共 $s_i$ 个），要么在 $Y \setminus \set{y_i}$ 中（至多 $b - 1$ 个），故
+\[
+  \delta = \delta(D) \le d_D^-(y_i) \le s_i + (b - 1), \qquad i = 1, 2, \dots, b.
+\]
+对 $i = 1, \dots, b$ 求和，得
+\[
+  b\delta \le \sum_{i=1}^{b} s_i + b(b - 1) = \lambda + b(b - 1).
+\]
+注意到 $\delta \ge \lambda \ge b \ge 1$，整理即得
+\[
+  \lambda \ge b\delta - b(b - 1) = \delta + (\delta - b)(b - 1) \ge \delta.
+\]
+故 $\lambda(D) = \delta(D)$。
+\end{proof}
+
+\begin{proposition}{度序列的 $k$ 连通充分条件（J. A. Bondy, 1969; F. T. Boesch, 1974）}{bondy-boesch}
+设 $G$ 是 $n \ge 2$ 阶简单无向图，顶点集 $V(G) = \set{x_1, x_2, \dots, x_n}$，度序列满足 $d_1 \le d_2 \le \dots \le d_n$（其中 $d_i = d_G(x_i)$），且 $1 \le k \le n - 1$。若对任意 $1 \le i \le \floor{\frac{1}{2}(n - k + 1)}$，均有
+\[
+  d_i \le k + i - 2 \implies d_{n - k + 1} \ge n - i,
+\]
+则 $\kappa(G) \ge k$。
+\end{proposition}
+
+\begin{proof}
+（反证法）假设 $\kappa(G) < k$。因 $1 \le k \le n - 1$，故 $G$ 必存在一个顶点数恰好为 $k - 1$ 的分离集 $S$（可在最小分离集中适当补充顶点至 $|S| = k - 1$）。
+
+令 $H$ 是 $G - S$ 中阶数最小的连通分支，记 $i = n(H)$。由于 $G - S$ 至少有两个连通分支，必有 $2i \le n - |S| = n - k + 1$，即
+\[
+  1 \le i \le \floor{\frac{n - k + 1}{2}} \qquad (\text{等价于 } k \le n - 2i + 1).
+\]
+对每个 $x \in V(H)$，其邻点只能位于 $V(H) \setminus \set{x}$ 或 $S$ 中，因此
+\[
+  d_G(x) \le \bigl(n(H) - 1\bigr) + |S| = i + k - 2 \le n - i - 1.
+\]
+这表明 $G$ 中至少有 $i$ 个顶点的度不超过 $i + k - 2$，故 $d_i \le k + i - 2$。由题设条件立即推出
+\[
+  d_{n - k + 1} \ge n - i.
+\]
+然而，对任意位于 $V(G) \setminus (V(H) \cup S)$ 中的顶点 $x_j$，它与 $V(H)$ 中任何顶点均不相邻，故 $d_j \le (n - 1) - i = n - i - 1$；对 $V(H)$ 中的顶点同样有 $d_G(x) \le n - i - 1$。因此，所有满足 $d_j \ge n - i$ 的顶点都必须落在 $S$ 中！但由 $d_n \ge d_{n-1} \ge \dots \ge d_{n-k+1} \ge n - i$ 知这样的顶点至少有 $n - (n - k + 1) + 1 = k$ 个，从而 $|S| \ge k$，与 $|S| = k - 1$ 矛盾。故 $\kappa(G) \ge k$。
+\end{proof}
+
+\begin{auditnote}[审校注记：命题~\ref{prop:bondy-boesch} 的量词修正]
+原始中英文课件在陈述命题~\ref{prop:bondy-boesch} 时笔误写成了“若存在某个 $i \le \floor{\frac{1}{2}(n-k+1)}$（there exists some $i$），由 $d_i \le k+i-2 \Rightarrow d_{n-k+1} \ge n-i$”。实际上，证明中 $i = n(H)$ 是反证过程中任意出现的最小分支阶数，因此蕴含条件必须对\emphcolor{所有} $1 \le i \le \floor{\frac{1}{2}(n-k+1)}$ 成立（等价表述：不存在满足 $1 \le i \le \floor{\frac{1}{2}(n-k+1)}$ 且同时有 $d_i \le k+i-2$ 与 $d_{n-k+1} \le n-i-1$ 的 $i$）。若仅要求“存在某个 $i$”，取反例 $G = K_2 \cup K_3$（$n=5, k=1$，度序列 $1,1,2,2,2$）：对 $i=1$，前提 $d_1 \le 0$ 为假故蕴含式平凡成立，但 $\kappa(G) = 0 < 1$。\\
+此外，如课件所注，将无向图 $G$ 换为有向图 $D$ 并令 $d_i = \min\set{d_D^+(x_i), d_D^-(x_i)}$，上述命题略作修改即成为有向图 $k$ 强连通的充分条件。
+\end{auditnote}
+
+下面的定理给出了 $k$ 强连通图与 $k$ 强边连通图的充要刻画，其无向图形式由 H. Whitney（1932）首次建立，通常称为\emphcolor{Whitney $k$ 连通判别准则}。
+
+\begin{theorem}{Whitney \texorpdfstring{$k$}{k} 连通判别准则（H. Whitney, 1932）}{whitney-k-conn}
+设 $k \ge 1$，$D$ 是 $n$（$\ge k + 1$）阶有向图，则：
+\begin{enumerate}
+  \item $\kappa(D) \ge k \iff \zeta_D(x, y) \ge k,\; \forall x, y \in V(D)\ (x \neq y)$（即任意两点之间至少存在 $k$ 条内部点不交的有向路）；
+  \item $\lambda(D) \ge k \iff \eta_D(x, y) \ge k,\; \forall x, y \in V(D)\ (x \neq y)$（即任意两点之间至少存在 $k$ 条边不交的有向路）。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+先证（1）。当 $k = 1$ 时，结论由强连通图与 $\zeta_D$ 的定义立得。下设 $k \ge 2$。
+
+（$\Rightarrow$）设 $D$ 是 $k$ 强连通图，$x, y$ 是 $D$ 中任意两个不同顶点。
+\begin{itemize}
+  \item 若 $E_D(x, y) = \emptyset$，则由点形式 Menger 定理（定理~\ref{thm:menger-vertex}），
+  \[
+    \zeta_D(x, y) = \kappa_D(x, y) \ge \kappa(D) \ge k.
+  \]
+  \item 若 $E_D(x, y) \neq \emptyset$，记 $\mu = |E_D(x, y)| \ge 1$。每条从 $x$ 到 $y$ 的边本身即构成一条不含内部顶点的 $(x,y)$ 路，它们彼此内部点不交。故若 $\mu \ge k$，立即有 $\zeta_D(x,y) \ge \mu \ge k$。
+
+  下设 $1 \le \mu < k$，并令 $D' = D - E_D(x, y)$。只需证明 $\zeta_{D'}(x, y) \ge k - \mu$（从而加上 $E_D(x,y)$ 中的 $\mu$ 条单边路即得 $\zeta_D(x,y) \ge k$）。反证：假设 $\zeta_D(x,y) < k$，则 $0 \le \zeta_{D'}(x, y) \le k - \mu - 1$。由于 $E_{D'}(x,y) = \emptyset$，由定理~\ref{thm:menger-vertex} 知 $D'$ 中存在 $(x,y)$ 分离集 $S \subseteq V(D) \setminus \set{x, y}$，满足
+  \[
+    |S| = \zeta_{D'}(x, y) \le k - \mu - 1.
+  \]
+  因此
+  \[
+    |V(D)| - |S| \ge (k + 1) - (k - \mu - 1) = \mu + 2 \ge 3,
+  \]
+  从而存在顶点 $z \in (V(D) \setminus \set{x, y}) \setminus S$。
+
+  \emph{断言：$\zeta_{D' - S}(x, z) \ge 1$，且同理 $\zeta_{D' - S}(z, y) \ge 1$。}
+
+  确实，若 $E_{D'}(x, z) \neq \emptyset$，结论平凡成立。若 $E_{D'}(x, z) = \emptyset$，则原图中亦有 $E_D(x, z) = \emptyset$，由定理~\ref{thm:menger-vertex} 得 $\zeta_D(x, z) = \kappa_D(x, z) \ge \kappa(D) \ge k$。在 $D$ 的 $k$ 条内部点不交的 $(x, z)$ 路中，至多只有一条经过顶点 $y$，从而删除 $E_D(x, y)$ 仅破坏其中至多 $1$ 条（更不超过 $\mu$ 条）路，故
+  \[
+    \zeta_{D'}(x, z) \ge k - 1 \ge k - \mu > k - \mu - 1 \ge |S|.
+  \]
+  删去顶点集 $S$ 至多破坏 $|S|$ 条内部点不交的 $(x, z)$ 路，因此在 $D' - S$ 中仍至少留存一条 $(x, z)$ 路，即 $\zeta_{D' - S}(x, z) \ge 1$。同理可证 $\zeta_{D' - S}(z, y) \ge 1$。将 $D' - S$ 中的 $(x, z)$ 路与 $(z, y)$ 路拼接并化简为简单路，即得 $D' - S$ 中的一条 $(x, y)$ 路，与 $S$ 是 $D'$ 的 $(x,y)$ 分离集矛盾！由此 $\zeta_D(x,y) \ge k$。
+\end{itemize}
+
+（$\Leftarrow$）由 $k \ge 1$ 与题设知 $D$ 强连通。若 $D$ 含支撑子图 $K_n^*$，则 $\kappa(D) = n - 1 \ge k$。若 $D$ 不含 $K_n^*$，取 $D$ 的一个 $\kappa$ 分离集 $S$，则 $D - S$ 非强连通，从而存在两个不同顶点 $x, y \in V(D) \setminus S$ 使得 $D - S$ 中没有 $(x,y)$ 路（故必有 $E_D(x,y) = \emptyset$）。于是 $S$ 是 $D$ 的 $(x,y)$ 分离集，再由定理~\ref{thm:menger-vertex} 得
+\[
+  \kappa(D) = |S| \ge \kappa_D(x, y) = \zeta_D(x, y) \ge k.
+\]
+
+最后证（2）。由于 $\lambda(D) = \min_{x \neq y} \lambda_D(x, y)$，再由边形式 Menger 定理（定理~\ref{thm:menger-edge}）$\lambda_D(x,y) = \eta_D(x,y)$，立得 $\lambda(D) \ge k \iff \forall x \neq y,\; \eta_D(x,y) \ge k$。
+\end{proof}
+
+\begin{corollary}{删点与删边对连通度的影响}{del-conn}
+设 $D$ 是强连通有向图，则：
+\begin{enumerate}
+  \item 若 $\kappa(D) \ge k$，则对任意 $x \in V(D)$ 有 $\kappa(D - x) \ge k - 1$，且对任意 $a \in E(D)$ 有 $\kappa(D - a) \ge k - 1$；
+  \item 若 $\lambda(D) \ge k$，则对任意 $a \in E(D)$ 有 $\lambda(D - a) \ge k - 1$。
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+对任意两不同顶点 $u, v$，删去单个顶点 $x \notin \set{u, v}$ 或单条边 $a$，在 $k$ 条内部点不交（或边不交）的 $(u, v)$ 路中至多破坏其中一条，至少还保留 $k - 1$ 条；由定理~\ref{thm:whitney-k-conn} 即得结论。
+\end{proof}
+
+\begin{remark}[扇引理与 Tutte 收缩定理]
+由 Menger 定理与 Whitney 判别准则还可进一步推出若干经典结构定理，其中两项作为本节核心习题收录于附录~\ref{app:ch04}：
+\begin{itemize}
+  \item \textbf{扇引理（Fan Lemma，习题 4.3.11）}：若 $\kappa(D) \ge k$，对任意 $k+1$ 个顶点 $x_0, x_1, \dots, x_k$，均存在 $k$ 条除公共起点 $x_0$ 外两两不相交的 $(x_0, x_i)$ 路（称为\term{扇}{fan}），以及 $k$ 条类似的有向 $(x_i, x_0)$ 路；
+  \item \textbf{Tutte 3-连通边收缩定理（W. T. Tutte, 1961，习题 4.3.10）}：任何阶数 $\ge 5$ 的 $3$ 连通图 $G$ 必存在一条边 $e \in E(G)$，使得收缩 $e$ 后所得图 $G \cdot e$ 仍是 $3$ 连通图。
+\end{itemize}
+\end{remark}
+
+% ============================================================================
+\section{运输方案的设计——容量网络最大流算法}\label{sec:maxflow-alg}
+% ============================================================================
+
+\textbf{实际背景}：商品从产地运往销地的各条路线构成一个交通系统，已知每段路线的运输容量。如何设计运输方案，使从产地到销地的总输送量达到最大？若希望进一步提高总输送量，应当优先扩建哪些路段的运输容量？
+
+将产地与销地分别视为发点 $x$ 和收点 $y$，各段运输容量视为容量函数 $c \in \E(D)$，上述问题便精确转化为在容量网络 $N = (D_{xy}, c)$ 中求最大 $(x,y)$ 流与最小容量 $(x,y)$ 边割集的问题。本节介绍 Ford--Fulkerson 增广路定理以及著名的\emphcolor{标号法}。
+
+\begin{definition}{\texorpdfstring{$f$}{f} 增广路与修正流}{incrementing-path}
+设 $f \in \E(D)$ 是容量网络 $N = (D_{xy}, c)$ 中的一个 $(x,y)$ 流，$u \in V(D) \setminus \set{x}$，$P$ 是 $D$ 中连接 $x$ 与 $u$ 的一条路（不要求是有向路）。指定 $P$ 从 $x$ 到 $u$ 的方向为正向，分别记 $P^+$ 和 $P^-$ 为 $E(P)$ 中与 $P$ 的正向一致和相反的边集。定义
+\[
+  \sigma(a) =
+  \begin{cases}
+    c(a) - f(a), & a \in P^+, \\
+    f(a),        & a \in P^-,
+  \end{cases}
+  \qquad \sigma_P(u) = \min\set{\sigma(a) : a \in E(P)}.
+\]
+\begin{enumerate}
+  \item 若 $\sigma_P(u) = 0$，称 $P$ 为\term{$f$ 饱和路}{$f$-saturated path}；若 $\sigma_P(u) > 0$，称 $P$ 为\term{$f$ 非饱和路}{$f$-unsaturated path}。
+  \item 一条 $f$ 非饱和的 $xy$ 路 $P$ 称为一条\term{$f$ 增广路}{$f$-incrementing path / augmenting path}。
+  \item 对 $f$ 增广路 $P$，定义边函数 $\tilde{f} \in \E(D)$ 为
+  \begin{equation}\label{eq:revised-flow-path}
+    \tilde{f}(a) =
+    \begin{cases}
+      f(a) + \sigma_P(y), & a \in P^+, \\
+      f(a) - \sigma_P(y), & a \in P^-, \\
+      f(a),               & \text{其他}.
+    \end{cases}
+  \end{equation}
+  容易验证 $\tilde{f}$ 仍是 $N$ 中的 $(x,y)$ 流，且 $\val \tilde{f} = \val f + \sigma_P(y) > \val f$（验证同定理~\ref{thm:mfmc}）。称 $\tilde{f}$ 为基于 $f$ 增广路 $P$ 的\term{修正流}{revised flow}。
+\end{enumerate}
+\end{definition}
+
+\begin{example}{沿 $f$ 增广路构造修正流}{ex-inc-path}
+考察图~\ref{fig:labelling-and-bad}（a）所示的容量网络 $N = (D_{xy}, c)$ 与初始流 $f$（边上标注 $f(a)/c(a)$），此时 $\val f = 6$。取 $D$ 中连接 $x$ 与 $y$ 的路
+\[
+  P = x (s, x) s (w, s) w (w, y) y \quad (\text{图中加粗红边}).
+\]
+沿 $x \to y$ 正向观察：$P^- = \set{(s,x), (w,s)}$，剩余可减流分别为 $f(s,x)=2, f(w,s)=3$；$P^+ = \set{(w,y)}$，剩余可增容为 $c(w,y) - f(w,y) = 5 - 2 = 3$。故 $\sigma_P(y) = \min\set{2, 3, 3} = 2 > 0$，$P$ 是一条 $f$ 增广路。按式 \eqref{eq:revised-flow-path} 修正流值后即得图~\ref{fig:mfmc-example}（a）中的流 $\tilde{f}$，其流量增至 $\val \tilde{f} = 6 + 2 = 8$。
+\end{example}
+
+\begin{theorem}{Ford--Fulkerson 增广路定理（L. R. Ford, Jr.\ \& D. R. Fulkerson, 1957）}{ff-augmenting}
+容量网络 $N = (D_{xy}, c)$ 中的 $(x,y)$ 流 $f$ 是最大流，当且仅当 $N$ 中不含 $f$ 增广路。
+\end{theorem}
+
+\begin{proof}
+（$\Rightarrow$）由增广路的定义及修正流流量严格增大的性质立得。
+
+（$\Leftarrow$）假设 $N$ 中不含 $f$ 增广路。令
+\[
+  S = \set{u \in V(D) : N \text{ 中存在 } f \text{ 非饱和的 } xu \text{ 路}} \cup \set{x}.
+\]
+显然 $x \in S$ 且 $y \notin S$，故 $B = E_D^+(S, \overbar{S})$ 是 $D$ 的一个 $(x,y)$ 有向边割集。
+
+\emph{断言：对任意 $a \in E_D^+(S, \overbar{S})$ 有 $f(a) = c(a)$；对任意 $a \in E_D^+(\overbar{S}, S)$ 有 $f(a) = 0$。}
+
+事实上，任取 $a = (u, w) \in E_D^+(S, \overbar{S})$，则 $u \in S, w \in \overbar{S}$。因 $u \in S$，存在 $f$ 非饱和的 $xu$ 路 $Q$（当 $u = x$ 时取零长路）。若 $f(a) < c(a)$，则 $Q + a$ 便是 $N$ 中一条 $f$ 非饱和的 $xw$ 路，从而 $w \in S$，矛盾！故 $f(a) = c(a)$。类似地，若 $a = (w, u) \in E_D^+(\overbar{S}, S)$ 且 $f(a) > 0$，则 $Q + a$（以 $a$ 为反向边）亦为 $f$ 非饱和的 $xw$ 路，导出矛盾，故 $f(a) = 0$。
+
+由此，利用式 \eqref{eq:cut-flow-identity} 得 $\val f = f^+(S) - f^-(S) = f^+(S) = \operatorname{cap} B$。设 $f^*$ 为最大流，$B^*$ 为最小割，由最大流最小割定理（定理~\ref{thm:mfmc}）知
+\[
+  \val f \le \val f^* = \operatorname{cap} B^* \le \operatorname{cap} B = \val f,
+\]
+故 $f$ 是最大 $(x,y)$ 流，且 $B = E_D^+(S, \overbar{S})$ 是最小割。
+\end{proof}
+
+定理~\ref{thm:ff-augmenting} 给出了求整容量网络最大流与最小割的系统方法——\term{标号法}{labelling method}。该算法最初由 Ford 与 Fulkerson（1957）提出，随后由 J. Edmonds 与 R. M. Karp（1972）通过“先进先出”（BFS 队列）策略加以改进，从而保证了强多项式时间复杂度。
+
+\begin{algorithmbox}{标号法（Ford--Fulkerson 1957 / Edmonds--Karp 1972）}{labelling}
+\textbf{输入}：整容量网络 $N = (D_{xy}, c)$。\\
+\textbf{输出}：最大 $(x,y)$ 流 $f$ 及最小割 $E_D^+(S, \overbar{S})$。
+\begin{enumerate}
+  \item \textbf{初始化}：任取 $N$ 中一个整数 $(x,y)$ 流 $f$（例如零流）。给发点 $x$ 赋予标号 $(-, \infty)$，并初始化队列 $L = \set{x}$。
+  \item \textbf{扫描与标号}：按\emphcolor{“先进先出”}（FIFO）原则从队列 $L$ 的队首取出并删除元素 $u$（设 $u$ 的第二标号为 $\sigma(u)$）。
+  \begin{enumerate}
+    \item 对每个尚未被标号的顶点 $z \in V(D)$：
+    \begin{itemize}
+      \item[(i)] 若 $a = (u, z) \in E(D)$ 且 $f(a) < c(a)$，给 $z$ 标号 $(u^+, \sigma(z))$，其中 $\sigma(z) = \min\set{\sigma(u),\, c(a) - f(a)}$，并将 $z$ 追加到队列 $L$ 的队尾；
+      \item[(ii)] 若 $a = (z, u) \in E(D)$ 且 $f(a) > 0$，给 $z$ 标号 $(u^-, \sigma(z))$，其中 $\sigma(z) = \min\set{\sigma(u),\, f(a)}$，并将 $z$ 追加到队列 $L$ 的队尾。
+    \end{itemize}
+    （此时 $\sigma(z) = \sigma_P(z)$，其中 $P$ 为标号树中对应的 $f$ 非饱和 $xz$ 路。）
+    \item 若扫描完当前 $u$ 后收点 $y$ 仍未标号且队列 $L = \emptyset$，则\textbf{算法停止}：当前 $f$ 为最大流，已标号顶点集 $S$ 决定最小割 $E_D^+(S, \overbar{S})$。
+  \end{enumerate}
+  \item \textbf{终止判别}：若 $y$ 已被标号，转入第 4 步；否则返回第 2 步。
+  \item \textbf{流量增广}：由 $y$ 的第一标号逆向回溯至 $x$，即得一条 $f$ 增广路 $P$（增广量为 $\sigma(y) = \sigma_P(y)$）。按式 \eqref{eq:revised-flow-path} 构造修正流 $\tilde{f}$，清除所有顶点标号，令 $f \leftarrow \tilde{f}$，返回第 1 步（保留当前流 $f$，重新对 $x$ 标号）。
+\end{enumerate}
+\end{algorithmbox}
+
+\begin{theorem}{标号法的正确性与有限终止性}{labelling-correct}
+设 $N = (D_{xy}, c)$ 是整容量网络，则标号法必在有限步内终止；设终止时所得 $(x,y)$ 流为 $f$、已标号顶点集为 $S$，则 $f$ 是最大 $(x,y)$ 流，$E_D^+(S, \overbar{S})$ 是最小容量的 $(x,y)$ 有向边割集。
+\end{theorem}
+
+\begin{proof}
+由算法第 2(b) 步，当算法停止时队列为空且 $y$ 未获标号，此时 $S$ 恰为所有存在 $f$ 非饱和 $xu$ 路的顶点集，故 $N$ 中不含 $f$ 增广路。由定理~\ref{thm:ff-augmenting} 及证明过程立知，$f$ 是最大流且 $E_D^+(S, \overbar{S})$ 是最小割。
+
+关于有限终止性：因为 $N$ 是整容量网络且初始流取整数流，每次执行第 4 步所构造的修正流 $\tilde{f}$ 仍是整数流，且 $\sigma(y) \ge 1$，故流量至少增加 $1$。而对任意 $(x,y)$ 流均有 $\val \tilde{f} \le \operatorname{cap}(E_D^+(x))$，因而第 4 步至多执行 $\operatorname{cap}(E_D^+(x))$ 次，算法必在有限步内终止。
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.95, >=Stealth]
+      \node[gnodeteal] (x) at (0, 1.4) {$x$};
+      \node[gnodeblue] (w) at (2.1, 2.7) {$w$};
+      \node[gnodeblue] (s) at (2.1, 1.4) {$s$};
+      \node[gnodeblue] (t) at (2.1, 0.1) {$t$};
+      \node[gnodered]  (y) at (4.3, 1.4) {$y$};
+
+      \draw[gdir] (x) -- node[above left, gweight] {$5/5$} (w);
+      \draw[gdir] (x) -- node[below left, gweight] {$3/3$} (t);
+      \draw[ghighlight, ->] (s) -- node[above, gweight, text=ConjColor] {$2/2$} (x);
+      \draw[ghighlight, ->] (w) -- node[right, gweight, text=ConjColor] {$3/4$} (s);
+      \draw[gdir] (s) -- node[right, gweight] {$1/3$} (t);
+      \draw[ghighlight, ->] (w) -- node[above right, gweight, text=ConjColor] {$2/5$} (y);
+      \draw[gdir] (t) -- node[below right, gweight] {$4/5$} (y);
+    \end{tikzpicture}
+    \caption{例~\ref{ex:ex-inc-path}：$\val f = 6$，红边为 $f$ 增广路 $P = x(s,x)s(w,s)w(w,y)y$（$\sigma_P(y)=2$）}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.50\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.88, >=Stealth]
+      \node[gnodeteal] (x)  at (0, 1.3) {$x$};
+      \node[gnodeblue] (x1) at (1.3, 2.3) {$x_1$};
+      \node[gnodeblue] (x2) at (2.7, 2.3) {$x_2$};
+      \node[gnodeblue] (x3) at (4.1, 2.3) {$x_3$};
+      \node[gnodeblue] (x4) at (1.3, 0.3) {$x_4$};
+      \node[gnodeblue] (x5) at (2.7, 0.3) {$x_5$};
+      \node[gnodeblue] (x6) at (4.1, 0.3) {$x_6$};
+      \node[gnodered]  (y)  at (5.4, 1.3) {$y$};
+
+      \draw[gdir] (x)  -- node[above left, gweight] {$m$} (x1);
+      \draw[gdir] (x1) -- node[above, gweight] {$m$} (x2);
+      \draw[gdir] (x2) -- node[above, gweight] {$m$} (x3);
+      \draw[gdir] (x3) -- node[above right, gweight] {$m$} (y);
+
+      \draw[gdir] (x)  -- node[below left, gweight] {$m$} (x4);
+      \draw[gdir] (x4) -- node[below, gweight] {$m$} (x5);
+      \draw[gdir] (x5) -- node[below, gweight] {$m$} (x6);
+      \draw[gdir] (x6) -- node[below right, gweight] {$m$} (y);
+
+      \draw[ghighlight, ->] (x2) -- node[right, gweight, text=ConjColor] {$1$} (x5);
+    \end{tikzpicture}
+    \caption{非 FIFO 标号法的指数级最坏情形：交替选取跨中间边 $(x_2,x_5)$ 的增广路需 $2m+1$ 轮标号}
+  \end{subfigure}
+  \caption{$f$ 增广路示例与标号法“先进先出”原则的必要性}\label{fig:labelling-and-bad}
+\end{figure}
+
+\begin{remark}[标号法的复杂度、病态实例与连通度计算]
+\begin{enumerate}
+  \item \textbf{“先进先出”原则与时间复杂度}：不加队列约束的 Ford--Fulkerson 标号法最坏时间复杂度为 $O\bigl((\val_{\max} f)\,|E|\bigr)$，依赖于容量数值（伪多项式）。例如图~\ref{fig:labelling-and-bad}（b）所示容量网络显然存在流量为 $2m$ 的最大流；但若不遵守“先进先出”原则，而交替选取经过中间单位容量边 $(x_2, x_5)$ 的增广路 $(x, x_1, x_2, x_5, x_6, y)$ 与 $(x, x_4, x_5, x_2, x_3, y)$，则每轮仅增流 $1$ 单位，总共需执行 $2m+1$ 次标号过程，无法以 $|V|$ 与 $|E|$ 的多项式界定。\\
+  相反，采用 FIFO（“先标号先删去”）原则的 \emphcolor{Edmonds--Karp 算法}保证每次找到的均为边数最少的 $f$ 增广路（在图~\ref{fig:labelling-and-bad}（b）中仅需 $2$ 次增广即达最大流），其最坏时间复杂度为强多项式的 $O(|V|\,|E|^2)$。
+  \item \textbf{无理容量网络上的病态现象}：Ford 与 Fulkerson 构造了带有无理边容量（涉及黄金分割比）的网络实例，表明若不限制增广路的选取规则，标号法不仅可能无法在有限步内停止，而且迭代生成的流序列的极限甚至严格小于最大流量！
+  \item \textbf{强边连通度的有效算法}：当 $c \equiv 1$ 时，标号法求得的最大流满足 $\lambda_D(x,y) = \val f$。因此标号法（结合第 4.2 节的顶点分裂运算）为计算有向图及无向图的局部与整体边连通度、点连通度提供了多项式时间算法。
+\end{enumerate}
+\end{remark}
+
+% ============================================================================
+\section{最优运输方案的设计——最小费用最大流算法*}\label{sec:mincost-maxflow}
+% ============================================================================
+
+第 4.4 节在设计运输方案时只关注总输送量，未考虑不同路段上单位流量的运输费用差异。在实际物流与网络调度中，往往需要在达到最大输送量的前提下，使总运输费用最小——这就是\emphcolor{最优运输方案}（最小费用最大流）问题。
+
+\begin{definition}{费用容量网络、最小费用流与最小费用最大流}{cost-cap-network}
+\begin{enumerate}
+  \item 带有单位流量费用函数 $b \in \E(D)$ 与非负容量函数 $c \in \E(D)$ 的网络 $N = (D_{xy}, b, c)$ 称为\term{费用容量网络}{cost-capacity network}。
+  \item 对 $N$ 中任意 $(x,y)$ 流 $f$，定义其总\term{费用}{cost}为
+  \[
+    b(f) = \sum_{a \in E(D)} f(a)\,b(a).
+  \]
+  \item 若对 $N$ 中所有与 $f$ 流量相等的 $(x,y)$ 流 $f'$（$\val f' = \val f$），均有 $b(f) \le b(f')$，则称 $f$ 为\term{最小费用流}{minimum-cost flow}。
+  \item 若 $f$ 既是最大 $(x,y)$ 流又是最小费用流，则称 $f$ 为\term{最小费用最大流}{minimum-cost maximum flow}。
+\end{enumerate}
+\end{definition}
+
+为在不改变总流量的前提下降低流的费用，考虑沿图中的圈对流量进行循环调整。
+
+\begin{definition}{\texorpdfstring{$f$}{f} 增广圈及其费用}{inc-cycle}
+设 $f$ 是费用容量网络 $N = (D_{xy}, b, c)$ 中的 $(x,y)$ 流，$C$ 是 $D$ 中一个指定正向的圈，$C^+$ 与 $C^-$ 分别为与 $C$ 正向一致和相反的边集。定义
+\[
+  \sigma_f(a) =
+  \begin{cases}
+    c(a) - f(a), & a \in C^+, \\
+    f(a),        & a \in C^-,
+  \end{cases}
+  \qquad \sigma_f(C) = \min\set{\sigma_f(a) : a \in E(C)}.
+\]
+若圈 $C$ 存在某种定向使 $\sigma_f(C) > 0$，则称该定向圈 $C$ 为\term{$f$ 增广圈}{$f$ increment cycle}。对任意 $0 < \sigma \le \sigma_f(C)$，定义基于 $f$ 增广圈 $C$ 关于 $\sigma$ 的\term{修正流}{revised flow} $\tilde{f}_\sigma \in \E(D)$ 如下：
+\begin{equation}\label{eq:revised-flow-cycle}
+  \tilde{f}_\sigma(a) =
+  \begin{cases}
+    f(a) + \sigma, & a \in C^+, \\
+    f(a) - \sigma, & a \in C^-, \\
+    f(a),          & \text{其他}.
+  \end{cases}
+\end{equation}
+容易验证 $\tilde{f}_\sigma$ 仍是 $(x,y)$ 流，且总流量保持不变：$\val \tilde{f}_\sigma = \val f$（见习题 4.5.1）。
+
+定义 $f$ 增广圈 $C$ 的\term{费用}{cost of increment cycle}为
+\[
+  b(C, f) = \sum_{a \in C^+} b(a) - \sum_{a \in C^-} b(a).
+\]
+直接计算得
+\begin{equation}\label{eq:cost-diff-cycle}
+  b(\tilde{f}_\sigma) - b(f) = \sigma \left(\sum_{a \in C^+} b(a) - \sum_{a \in C^-} b(a)\right) = \sigma\,b(C, f).
+\end{equation}
+因此，只要存在 $b(C, f) < 0$ 的 $f$ 增广圈 $C$，沿其修正便能严格降低费用（$b(\tilde{f}_\sigma) < b(f)$）。
+\end{definition}
+
+为高效寻找费用为负的 $f$ 增广圈，引入加权辅助有向图（增量网络）$(D(f), w)$。
+
+\begin{definition}{辅助有向图 \texorpdfstring{$(D(f), w)$}{(D(f), w)} 与负圈}{aux-digraph}
+设 $f$ 是费用容量网络 $N = (D_{xy}, b, c)$ 中的 $(x,y)$ 流。对每条边 $a \in E(D)$，用 $\overleftarrow{a}$ 表示将 $a$ 反向后所得新边。定义加权有向图 $(D(f), w)$：顶点集 $V(D(f)) = V(D)$；对每条满足 $c(a) > 0$ 的边 $a \in E(D)$：
+\begin{itemize}
+  \item 若 $f(a) = 0$，则 $a \in E(D(f))$ 且 $w(a) = b(a)$；
+  \item 若 $f(a) = c(a)$，则 $\overleftarrow{a} \in E(D(f))$ 且 $w(\overleftarrow{a}) = -b(a)$；
+  \item 若 $0 < f(a) < c(a)$，则 $a, \overleftarrow{a} \in E(D(f))$，且 $w(a) = b(a)$、$w(\overleftarrow{a}) = -b(a)$。
+\end{itemize}
+$D(f)$ 中总权和 $w(\vec{C}) = \sum_{e \in E(\vec{C})} w(e) < 0$ 的有向圈 $\vec{C}$ 称为\term{负圈}{negative cycle}。
+\end{definition}
+
+\begin{proposition}{\texorpdfstring{$f$}{f} 增广圈与 \texorpdfstring{$D(f)$}{D(f)} 中有向圈的对应}{cycle-bij}
+$D$ 中定向圈 $C$ 是 $f$ 增广圈，当且仅当将其反向边 $a \in C^-$ 替换为 $\overleftarrow{a}$ 后所得的 $\vec{C}$ 是 $D(f)$ 中的有向圈；且恒有
+\[
+  b(C, f) = w(\vec{C}).
+\]
+\end{proposition}
+
+\begin{proof}
+若 $C$ 是 $f$ 增广圈，则对所有 $a \in C^+$ 有 $f(a) < c(a)$，故 $a \in E(D(f))$；对所有 $a \in C^-$ 有 $f(a) > 0$，故 $\overleftarrow{a} \in E(D(f))$。将 $C^-$ 中每条 $a$ 替换为 $\overleftarrow{a}$ 即得 $D(f)$ 中的有向圈 $\vec{C}$，记 $\vec{C}^+ = C^+$、$\vec{C}^- = E(\vec{C}) \setminus \vec{C}^+$，于是
+\[
+  b(C, f) = \sum_{a \in C^+} b(a) - \sum_{a \in C^-} b(a)
+          = \sum_{a \in \vec{C}^+} w(a) - \sum_{\overleftarrow{a} \in \vec{C}^-} \bigl(-w(\overleftarrow{a})\bigr)
+          = \sum_{e \in E(\vec{C})} w(e) = w(\vec{C}).
+\]
+反之，设 $\vec{C}$ 是 $D(f)$ 中的有向圈，令 $\vec{C}^+ = E(\vec{C}) \cap E(D)$ 为其中的老边集，$\vec{C}^- = E(\vec{C}) \setminus \vec{C}^+$ 为其中的反向新边集，再令 $C^+ = \vec{C}^+$、$C^- = \set{a \in E(D) : \overleftarrow{a} \in \vec{C}^-}$。则 $C^+ \cup C^-$ 构成 $D$ 中一个 $f$ 增广圈 $C$（若 $\vec{C}$ 为长度 $2$ 的反向边对 $a, \overleftarrow{a}$，其总权必为 $b(a) - b(a) = 0$，绝非负圈），且同上计算得 $w(\vec{C}) = b(C, f)$。
+\end{proof}
+
+由此可见，在 $D$ 中寻找费用为负的 $f$ 增广圈完全等价于在 $D(f)$ 中寻找负圈。为证明最小费用流判定定理，我们先给出有向图非负圈向量（循环流）的基本分解引理（课件补充题 1）。
+
+\begin{lemma}{非负圈向量的有向圈分解}{cycle-decomp}
+设 $h \in \E(D)$ 是有向图 $D$ 的非负圈向量，即对所有 $a \in E(D)$ 有 $h(a) \ge 0$，且对所有 $u \in V(D)$ 有 $h^+(u) = h^-(u)$。则存在非负实系数 $\lambda(C) \ge 0$，使得
+\[
+  h = \sum_{C \in \mathcal{C}(D)} \lambda(C)\,\chi^C,
+\]
+其中 $\mathcal{C}(D)$ 是 $D$ 中所有有向圈的集合，$\chi^C \in \E(D)$ 是有向圈 $C$ 的关联向量（$a \in E(C)$ 时取 $1$，否则取 $0$）。
+\end{lemma}
+
+\begin{proof}
+对 $h$ 的支撑集大小 $|\operatorname{supp}(h)| = |\set{a \in E(D) : h(a) > 0}|$ 作归纳。当 $|\operatorname{supp}(h)| = 0$ 时，$h \equiv 0$，结论平凡。若 $|\operatorname{supp}(h)| > 0$，在支撑图 $D_h$ 中任取一条有向边出发沿出边行走：因每个顶点满足 $h^+(u) = h^-(u)$，每进入一顶点必有正流量的出边离开，从而有限步内必重复访问某顶点，得到 $D_h$ 中的一条有向圈 $C_0$。取 $\lambda_0 = \min_{a \in E(C_0)} h(a) > 0$，则 $h' = h - \lambda_0 \chi^{C_0}$ 仍是非负圈向量，且 $|\operatorname{supp}(h')| \le |\operatorname{supp}(h)| - 1$。由归纳假设即得证。
+\end{proof}
+
+\begin{theorem}{最小费用流判定定理}{mincost-criterion}
+费用容量网络 $N = (D_{xy}, b, c)$ 中的 $(x,y)$ 流 $f$ 是最小费用流，当且仅当对每条 $f$ 增广圈 $C$ 均有 $b(C, f) \ge 0$，这又等价于辅助图 $D(f)$ 中不含负圈。
+\end{theorem}
+
+\begin{proof}
+（$\Rightarrow$）设 $f$ 是最小费用流，$C$ 是任意 $f$ 增广圈，$\tilde{f}$ 是基于 $C$ 取 $\sigma = \sigma_f(C) > 0$ 所得的修正流。因 $\val \tilde{f} = \val f$，由式 \eqref{eq:cost-diff-cycle} 得
+\[
+  0 \le b(\tilde{f}) - b(f) = \sigma_f(C)\,b(C, f),
+\]
+又 $\sigma_f(C) > 0$，故 $b(C, f) \ge 0$。
+
+（$\Leftarrow$）假设 $D(f)$ 中不含负圈，即每条 $f$ 增广圈 $C$ 均有 $b(C, f) \ge 0$。任取与 $f$ 同流量的最小费用流 $f^*$（$\val f^* = \val f$），下证 $b(f^*) \ge b(f)$。在辅助图 $D(f)$ 上定义边函数 $h \in \E(D(f))$：
+\[
+  \begin{cases}
+    h(a) = f^*(a) - f(a),            & \text{若 } f^*(a) > f(a) \quad (\text{此时 } f(a) < c(a),\; a \in E(D(f))), \\
+    h(\overleftarrow{a}) = f(a) - f^*(a), & \text{若 } f^*(a) < f(a) \quad (\text{此时 } f(a) > 0,\; \overleftarrow{a} \in E(D(f))), \\
+    h(a) = h(\overleftarrow{a}) = 0, & \text{其他}.
+  \end{cases}
+\]
+因为 $f^*$ 与 $f$ 均为 $(x,y)$ 流且 $\val f^* = \val f$，对 $D$ 的\emphcolor{每个}顶点 $u \in V(D)$（包括 $x$ 和 $y$）均有
+\[
+  h^+(u) - h^-(u) = \bigl((f^*)^+(u) - (f^*)^-(u)\bigr) - \bigl(f^+(u) - f^-(u)\bigr) = 0,
+\]
+故 $h$ 是 $D(f)$ 上的非负圈向量。由引理~\ref{lem:cycle-decomp}，存在函数 $\lambda : \mathcal{C}(D(f)) \to \R_{\ge 0}$，使得
+\[
+  h = \sum_{\vec{C} \in \mathcal{C}(D(f))} \lambda(\vec{C})\,\chi^{\vec{C}}.
+\]
+还原回原图 $D$，将每个有向圈 $\vec{C}$ 对应的 $f$ 增广圈记为 $C$，其有向关联向量定义为 $\chi^C(a) = 1$（$a \in C^+$）、$-1$（$a \in C^-$）、$0$（其他），则上式等价于
+\[
+  f^* - f = \sum_{\vec{C} \in \mathcal{C}(D(f))} \lambda(\vec{C})\,\chi^C.
+\]
+对等式两边与费用向量 $b$ 作内积，并利用命题~\ref{prop:cycle-bij} 及无负圈假设 $w(\vec{C}) = b(C, f) \ge 0$，立得
+\[
+  b(f^*) - b(f) = \sum_{\vec{C} \in \mathcal{C}(D(f))} \lambda(\vec{C})\,b(\chi^C)
+                = \sum_{\vec{C} \in \mathcal{C}(D(f))} \lambda(\vec{C})\,w(\vec{C}) \ge 0.
+\]
+因此 $f$ 是最小费用流。
+\end{proof}
+
+基于定理~\ref{thm:mincost-criterion}，M. Klein（1967）提出了通过不断消除辅助图 $D(f)$ 中负圈来求解最小费用最大流的算法。寻找加权有向图中负圈可采用 Bellman--Ford 算法或 T. Yamada 与 H. Kinoshita（2002）给出的枚举所有负圈的有效算法。
+
+\begin{algorithmbox}{Klein 消圈算法（M. Klein, 1967）}{klein}
+\textbf{输入}：费用容量网络 $N = (D_{xy}, b, c)$。\\
+\textbf{输出}：最小费用最大 $(x,y)$ 流 $f$。
+\begin{enumerate}
+  \item 利用第 4.4 节标号法求 $N$ 中的一个最大 $(x,y)$ 流 $f$。
+  \item 构造加权辅助有向图 $(D(f), w)$。
+  \item 在 $D(f)$ 中寻找负圈：
+  \begin{itemize}
+    \item 若 $D(f)$ 中不含负圈，\textbf{算法停止}，当前的 $f$ 即为最小费用最大流；
+    \item 若 $D(f)$ 中含负圈 $\vec{C}$，取对应的 $f$ 增广圈 $C = C^+ \cup C^-$（正向与 $\vec{C}$ 一致），令 $\sigma = \sigma_f(C)$ 按式 \eqref{eq:revised-flow-cycle} 构造修正流 $\tilde{f}$，令 $f \leftarrow \tilde{f}$，返回第 2 步。
+  \end{itemize}
+\end{enumerate}
+\end{algorithmbox}
+
+\begin{example}{Klein 算法求解最小费用最大流}{ex-klein}
+考察图~\ref{fig:klein-example}（a）所示的费用容量网络 $N = (D_{xy}, b, c)$（边标有序数对 $(b(a), c(a))$），其底层容量网络与例~\ref{ex:ex-inc-path} 一致。
+\begin{enumerate}
+  \item 由例~\ref{ex:ex-inc-path} 已求得最大流 $f$（$\val f = 8$，见图~\ref{fig:mfmc-example}（a）），其总费用为
+  \[
+    b(f) = 5\cdot 5 + 3\cdot 4 + 0\cdot 2 + 1\cdot 3 + 1\cdot 2 + 4\cdot 2 + 4\cdot 3 = 62.
+  \]
+  \item 构造辅助图 $(D(f), w)$（图~\ref{fig:klein-example}（b）），可见其中存在负圈 $\vec{C} = s \to w \to y \to t \to s$，总权和为
+  \[
+    w(\vec{C}) = (-3) + 2 + (-3) + (-2) = -6 < 0.
+  \]
+  它对应原图中的 $f$ 增广圈 $C = s(w,s)w(w,y)y(t,y)t(s,t)s$（顺时针正向），且 $\sigma_f(C) = \min\set{1, 5-4, 4, 1} = 1$。
+  \item 沿 $C$ 调整流量 $\sigma = 1$，得修正流 $\tilde{f}$（图~\ref{fig:klein-example}（c））：$\tilde{f}(w,s) = 0$、$\tilde{f}(w,y) = 5$、$\tilde{f}(t,y) = 3$、$\tilde{f}(s,t) = 0$，其余边流值不变。此时 $\val \tilde{f} = 8$，而费用降至
+  \[
+    b(\tilde{f}) = 62 + 1 \cdot (-6) = 56.
+  \]
+  \item 再次构造辅助图 $D(\tilde{f})$（图~\ref{fig:klein-example}（d））：顶点 $x$ 出度为 $0$，不在任何有向圈上；其余有向圈仅有 $t \to y \to t$（权和 $3 - 3 = 0$）和 $w \to s \to t \to y \to w$（权和 $3 + 2 + 3 - 2 = 6 > 0$）。故 $D(\tilde{f})$ 不含负圈，从而 $\tilde{f}$ 是最小费用最大流。
+\end{enumerate}
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.92, >=Stealth]
+      \node[gnodeteal] (x) at (0, 1.4) {$x$};
+      \node[gnodeblue] (w) at (2.1, 2.7) {$w$};
+      \node[gnodeblue] (s) at (2.1, 1.4) {$s$};
+      \node[gnodeblue] (t) at (2.1, 0.1) {$t$};
+      \node[gnodered]  (y) at (4.4, 1.4) {$y$};
+
+      \draw[gdir] (x) -- node[above left, gweight] {$(5,5)$} (w);
+      \draw[gdir] (x) -- node[below left, gweight] {$(4,3)$} (t);
+      \draw[gdir] (s) -- node[above, gweight] {$(2,2)$} (x);
+      \draw[gdir] (w) -- node[right, gweight] {$(3,4)$} (s);
+      \draw[gdir] (s) -- node[right, gweight] {$(2,3)$} (t);
+      \draw[gdir] (w) -- node[above right, gweight] {$(2,5)$} (y);
+      \draw[gdir] (t) -- node[below right, gweight] {$(3,5)$} (y);
+    \end{tikzpicture}
+    \caption{费用容量网络 $N=(D_{xy},b,c)$，边标 $(b(a), c(a))$}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.92, >=Stealth]
+      \node[gnodeteal] (x) at (0, 1.4) {$x$};
+      \node[gnodeblue] (w) at (2.1, 2.7) {$w$};
+      \node[gnodeblue] (s) at (2.1, 1.4) {$s$};
+      \node[gnodeblue] (t) at (2.1, 0.1) {$t$};
+      \node[gnodered]  (y) at (4.4, 1.4) {$y$};
+
+      \draw[gdir, dashed, MutedGray] (w) to[bend right=12] node[above left, gweight] {$-5$} (x);
+      \draw[gdir, dashed, MutedGray] (t) to[bend left=12] node[below left, gweight] {$-4$} (x);
+      \draw[gdir, MutedGray] (s) -- node[above, gweight] {$2$} (x);
+
+      \draw[gdir, MutedGray] (w) to[bend left=16] node[right, gweight] {$3$} (s);
+      \draw[ghighlight, dashed, ->] (s) to[bend left=16] node[left, gweight, text=ConjColor] {$-3$} (w);
+
+      \draw[gdir, MutedGray] (s) to[bend left=16] node[right, gweight] {$2$} (t);
+      \draw[ghighlight, dashed, ->] (t) to[bend left=16] node[left, gweight, text=ConjColor] {$-2$} (s);
+
+      \draw[ghighlight, ->] (w) to[bend left=12] node[above right, gweight, text=ConjColor] {$2$} (y);
+      \draw[gdir, dashed, MutedGray] (y) to[bend left=12] node[below left, gweight] {$-2$} (w);
+
+      \draw[gdir, MutedGray] (t) to[bend right=12] node[below right, gweight] {$3$} (y);
+      \draw[ghighlight, dashed, ->] (y) to[bend right=12] node[above left, gweight, text=ConjColor] {$-3$} (t);
+    \end{tikzpicture}
+    \caption{$D(f)$：红色有向圈 $s \to w \to y \to t \to s$ 为负圈（权和 $-6$）}
+  \end{subfigure}
+
+  \vspace{8pt}
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.92, >=Stealth]
+      \node[gnodeteal] (x) at (0, 1.4) {$x$};
+      \node[gnodeblue] (w) at (2.1, 2.7) {$w$};
+      \node[gnodeblue] (s) at (2.1, 1.4) {$s$};
+      \node[gnodeblue] (t) at (2.1, 0.1) {$t$};
+      \node[gnodered]  (y) at (4.4, 1.4) {$y$};
+
+      \draw[gdir] (x) -- node[above left, gweight] {$5/5$} (w);
+      \draw[gdir] (x) -- node[below left, gweight] {$3/3$} (t);
+      \draw[gdir] (s) -- node[above, gweight] {$0/2$} (x);
+      \draw[gdir] (w) -- node[right, gweight] {$0/4$} (s);
+      \draw[gdir] (s) -- node[right, gweight] {$0/3$} (t);
+      \draw[ghighlightblue, ->] (w) -- node[above right, gweight, text=ThmColor] {$5/5$} (y);
+      \draw[ghighlightblue, ->] (t) -- node[below right, gweight, text=ThmColor] {$3/5$} (y);
+    \end{tikzpicture}
+    \caption{修正流 $\tilde{f}$（$\val \tilde{f}=8,\; b(\tilde{f})=56$）}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.92, >=Stealth]
+      \node[gnodeteal] (x) at (0, 1.4) {$x$};
+      \node[gnodeblue] (w) at (2.1, 2.7) {$w$};
+      \node[gnodeblue] (s) at (2.1, 1.4) {$s$};
+      \node[gnodeblue] (t) at (2.1, 0.1) {$t$};
+      \node[gnodered]  (y) at (4.4, 1.4) {$y$};
+
+      \draw[gdir, dashed, ThmColor] (w) to[bend right=12] node[above left, gweight, text=ThmColor] {$-5$} (x);
+      \draw[gdir, dashed, ThmColor] (t) to[bend left=12] node[below left, gweight, text=ThmColor] {$-4$} (x);
+      \draw[gdir] (s) -- node[above, gweight] {$2$} (x);
+
+      \draw[gdir] (w) -- node[right, gweight] {$3$} (s);
+      \draw[gdir] (s) -- node[right, gweight] {$2$} (t);
+      \draw[gdir, dashed, ThmColor] (y) -- node[above right, gweight, text=ThmColor] {$-2$} (w);
+
+      \draw[gdir] (t) to[bend right=14] node[below right, gweight] {$3$} (y);
+      \draw[gdir, dashed, ThmColor] (y) to[bend right=14] node[above left, gweight, text=ThmColor] {$-3$} (t);
+    \end{tikzpicture}
+    \caption{$D(\tilde{f})$ 中不再含负圈，故 $\tilde{f}$ 为最小费用最大流}
+  \end{subfigure}
+  \caption{例~\ref{ex:ex-klein}：Klein 算法求解最小费用最大流全过程}\label{fig:klein-example}
+\end{figure}
+
+\begin{remark}[对偶思路：Busacker--Gowen 最短路增广算法（1961）]
+与 Klein 算法“先求最大流、再不断消负圈以保持最大流并降费”的思路互补，R. G. Busacker 与 P. J. Gowen（1961）提出了“保持最小费用性、逐步增广流量”的算法（详见本节习题 4.5.3 及附录~\ref{app:ch04}）：
+\begin{enumerate}
+  \item 若初始网络中不含负费用圈，则零流 $f_0 \equiv 0$ 是流量为 $0$ 的最小费用流。
+  \item 在辅助图 $D(f)$ 中求从 $x$ 到 $y$ 的最短有向路（等价于 $D$ 中单位流量费用 $b(P,f)$ 最小的 $f$ 增广路 $P$）；若不存在 $(x,y)$ 路则算法停止，否则沿 $P$ 增广得到修正流 $\tilde{f}$。
+  \item 可证明：若 $f$ 是最小费用流且 $P$ 是费用最小的 $f$ 增广路，则 $\tilde{f}$ 仍是最小费用流（不会在 $D(\tilde{f})$ 中引入负圈）。重复该过程直至无增广路，即得最小费用最大流。
+\end{enumerate}
+\end{remark}
+
+% ============================================================================
+\section{中国投递员问题}\label{sec:cpp}
+% ============================================================================
+
+\textbf{问题提出}：一名投递员每次投递邮件都要走遍其所负责投递区域内的每一条街道，完成任务后返回邮局。他应如何选择路线，使所走的总路程最短？该问题由我国数学家\emphcolor{管梅谷教授}（1960）首先提出并研究，在国际上通称为\term{中国投递员问题}{Chinese Postman Problem, CPP}。现实中的洒水车、扫雪车、垃圾清扫车路线优化以及展览馆参观路径规划等，均可归结为中国投递员问题。
+
+\begin{definition}{邮路与最优邮路}{post-tour}
+将投递区域建模为连通的正加权有向图 $(D, w)$（$w(a) > 0,\; \forall a \in E(D)$），其中顶点代表街道交叉口，有向边代表单向街道，边权代表街道长度。经过 $D$ 中每条边至少一次的有向闭链称为\term{邮路}{post tour}；具有最小总权重的邮路称为\term{最优邮路}{optimal post tour}。
+\end{definition}
+
+求解有向中国投递员问题即是在 $(D, w)$ 中求一条最优邮路。本节完整介绍 J. Edmonds 与 E. L. Johnson（1973）提出的高效算法。
+
+\subsection{欧拉图情形}\label{subsec:cpp-euler}
+
+若 $D$ 本身是 Euler 有向图，则任何 Euler 有向回都恰好经过 $D$ 的每条边一次，总权为 $w(D)$，从而必是最优邮路。下面给出 Edmonds--Johnson 求有向 Euler 回的算法。
+
+\begin{algorithmbox}{Edmonds--Johnson 算法（求 Euler 有向回）}{ej-euler}
+\textbf{输入}：Euler 有向图 $D$。\\
+\textbf{输出}：$D$ 中的一条 Euler 有向回 $P_n$。
+\begin{enumerate}
+  \item 任取顶点 $x_0 \in V(D)$，求出一棵以 $x_0$ 为根的外向支撑树（out-arborescence）$T$，令 $P_0 = x_0$。
+  \item 设已构造出有向迹 $P_i = x_i a_i x_{i-1} \cdots a_2 x_1 a_1 x_0$（注意是逆向往前扩展）。选取一条尚未使用的边 $a_{i+1} \in E(D) \setminus \set{a_1, a_2, \dots, a_i}$，使得：
+  \begin{enumerate}
+    \item[(i)] $a_{i+1} = (x_{i+1}, x_i)$（终点为当前起点 $x_i$）；
+    \item[(ii)] 除非没有其他可选边，否则 $a_{i+1} \notin E(T)$。
+  \end{enumerate}
+  \item 当第 2 步无法继续执行时，\textbf{算法停止}，输出 $P_i$。
+\end{enumerate}
+\end{algorithmbox}
+
+\begin{theorem}{算法~\ref{alg:ej-euler} 的正确性}{ej-euler-correct}
+若 $D$ 是 Euler 有向图，则算法~\ref{alg:ej-euler} 终止时构造出的有向迹 $P_n$ 是 $D$ 中的一条 Euler 有向回。
+\end{theorem}
+
+\begin{proof}
+设终止时得到的有向迹为 $P_n = x_n a_n x_{n-1} \cdots a_2 x_1 a_1 x_0$。因 $D$ 是 Euler 图，由第 1 章定理 1.6 知 $D$ 是平衡图（每个顶点出度等于入度）。
+
+\textbf{第一步：证明 $x_n = x_0$（即 $P_n$ 是有向闭迹）。}若不然，$x_n \neq x_0$，则 $d_{P_n}^+(x_n) = d_{P_n}^-(x_n) + 1$。由于 $D$ 平衡，必有 $d_D^-(x_n) = d_D^+(x_n) \ge d_{P_n}^+(x_n) > d_{P_n}^-(x_n)$，从而存在尚未使用的进入 $x_n$ 的边，与算法终止矛盾。故 $x_n = x_0$，$P_n$ 亦为平衡图。
+
+\textbf{第二步：证明 $E(P_n) = E(D)$。}令剩余图 $R = D - E(P_n)$。因为 $D$ 与 $P_n$ 均平衡，故 $R$ 也是平衡图。对每个 $v \in V(D) \setminus \set{x_0}$，因 $T$ 是根在 $x_0$ 的外向支撑树，存在唯一的树边 $t_v \in E(T)$ 进入 $v$。由算法第 2(ii) 步，只有当进入 $v$ 的所有非树边均已用尽时才会选取 $t_v$；换言之，只要还存在进入 $v$ 的未使用边（即 $d_R^-(v) > 0$），就必有 $t_v \in E(R)$。
+
+反证：假设 $E(R) \neq \emptyset$，任取一条边 $(u, v) \in E(R)$，则 $d_R^+(u) > 0$。若 $u \neq x_0$，记 $T$ 中从 $x_0$ 到 $u$ 的唯一有向路为 $x_0 = u_0, u_1, \dots, u_r = u$。因 $R$ 平衡，由 $d_R^+(u_r) > 0$ 得 $d_R^-(u_r) > 0$，从而树边 $t_{u_r} = (u_{r-1}, u_r) \in E(R)$，进而 $d_R^+(u_{r-1}) > 0$；沿路依次倒推至 $u_1$，即得 $(x_0, u_1) \in E(R)$，故 $d_R^+(x_0) > 0$（若 $u = x_0$ 则直接有 $d_R^+(x_0) > 0$）。再由 $R$ 的平衡性得 $d_R^-(x_0) = d_R^+(x_0) > 0$，即存在未使用的进入 $x_0 = x_n$ 的边，与算法终止矛盾！因此 $E(R) = \emptyset$，$P_n$ 是 Euler 有向回。
+\end{proof}
+
+\begin{remark}[无向欧拉图的 Fleury 算法]
+对无向 Euler 图 $G$，求 Euler 回的经典有效算法是 \emphcolor{Fleury 算法}（习题 4.6.3）：从任意顶点 $x_0$ 出发，每步选择与当前顶点关联的未使用边 $e_{i+1}$，并遵守“除非别无选择，否则不走当前剩余图 $G_i$ 的割边（桥）”的原则。其正确性证明详见附录~\ref{app:ch04}。
+\end{remark}
+
+\subsection{非欧拉图情形}\label{subsec:cpp-noneuler}
+
+当有向图 $D$ 不含 Euler 有向回时，首先需判定邮路是否存在。例如图~\ref{fig:cpp-examples}（a）所示有向图因不存在从 $\set{y_1, y_2, y_3}$ 回到 $\set{x_1, x_2, x_3}$ 的有向路，故不存在邮路。
+
+\begin{theorem}{邮路存在性定理}{post-tour-exist}
+有向图 $D$ 存在邮路，当且仅当 $D$ 强连通。
+\end{theorem}
+
+\begin{proof}
+（$\Rightarrow$）若 $D$ 存在经过所有边的有向闭链，则任意两顶点间显然互达，故 $D$ 强连通。
+
+（$\Leftarrow$）设 $D$ 强连通（不妨设 $E(D) \neq \emptyset$），故 $D$ 中存在有向圈。取 $D$ 中包含不同边数尽可能多的有向闭链 $C$。若 $C$ 不是邮路，则存在边 $a = (x, y) \in E(D) \setminus E(C)$。任取顶点 $u \in V(C)$，因 $D$ 强连通，存在有向 $(u, x)$ 路 $P$ 和有向 $(y, u)$ 路 $Q$。将闭链 $C$ 与闭链 $(P + a) \oplus Q$ 在公共顶点 $u$ 处拼接，得到新的有向闭链 $C' = C \oplus (P + a) \oplus Q$，它至少比 $C$ 多包含一条边 $a$，与 $C$ 的极大性矛盾。因此 $C$ 是 $D$ 的一条邮路。
+\end{proof}
+
+现在设 $(D, w)$ 是非平衡的强连通正加权有向图（$w > 0$）。对 $D$ 的任意邮路 $P$，记 $p(a) \ge 1$ 为边 $a \in E(D)$ 在 $P$ 中出现的次数。将 $D$ 中每条边 $a$ 替换为 $p(a)$ 条同向平行边（保留原权重 $w(a)$），所得母图记为 $D^*$，添加的重复边（多重集）记为 $E^*$。显然 $D^*$ 是平衡的，$D$ 中的邮路恰好对应母图 $D^*$ 中的 Euler 有向回。于是中国投递员问题可等价地重述为：
+\begin{enumerate}
+  \item[(i)] 构造 $D$ 的平衡母图 $D^*$，使添加的边集 $E^*$ 总权 $w(E^*)$ 最小；
+  \item[(ii)] 在 $D^*$ 中用算法~\ref{alg:ej-euler} 求一条 Euler 有向回。
+\end{enumerate}
+
+下面给出 Edmonds 与 Johnson（1973）将问题（i）精确归约为最小费用最大流问题的方法。对每个顶点 $v \in V(D)$，定义其\term{不平衡度}{imbalance}
+\[
+  \rho(v) = d_D^-(v) - d_D^+(v),
+\]
+并记入度大于出度的顶点集与出度大于入度的顶点集分别为
+\[
+  X = \set{x \in V(D) : \rho(x) > 0}, \qquad Y = \set{y \in V(D) : \rho(y) < 0}.
+\]
+因 $D$ 非平衡，由握手引理（$\sum_{v \in V(D)} d_D^-(v) = \sum_{v \in V(D)} d_D^+(v)$）知 $X \neq \emptyset$、$Y \neq \emptyset$，且
+\[
+  \sum_{x \in X} \rho(x) = -\sum_{y \in Y} \rho(y) \eqqcolon \rho(D).
+\]
+设 $D^*$ 和 $E^*$ 为问题（i）的最优解，令 $H = D^*[E^*]$ 为仅由添加边构成的多重子图。因为 $D^*$ 平衡，对每个顶点 $v \in V(D)$ 必有
+\[
+  d_H^+(v) - d_H^-(v) = d_D^-(v) - d_D^+(v) = \rho(v),
+\]
+即 $H$ 中每个 $x \in X$ 净流出 $\rho(x)$ 条边，每个 $y \in Y$ 净流入 $-\rho(y)$ 条边，其余顶点平衡。又因 $w > 0$ 且 $w(E^*)$ 最小，$H$ 中必不含任何有向圈（否则删去该圈可严格减小 $w(E^*)$ 而不破坏平衡性）。因此，反复从 $X$ 中任一净流出 $> 0$ 的顶点出发沿 $H$ 的边行走，必终止于 $Y$ 中某顶点，从而将 $H$ 分解为恰好 $\rho(D)$ 条边不交的有向路 $P_1, P_2, \dots, P_{\rho(D)}$，使得每个 $x \in X$ 恰为其中 $\rho(x)$ 条路的起点，每个 $y \in Y$ 恰为其中 $-\rho(y)$ 条路的终点。
+
+反之，在 $D$ 中任取满足上述起终点重数要求的 $\rho(D)$ 条从 $X$ 到 $Y$ 的有向路，将每条路上的边逐一复添到 $D$ 中，所得母图 $D^*$ 必平衡，且 $w(E^*) = \sum_{i=1}^{\rho(D)} w(P_i)$。
+
+为此，构造辅助费用容量网络 $N = (D'_{x_0 y_0}, b, c)$：
+\begin{itemize}
+  \item 在 $D$ 上添加两个新顶点 $x_0$（发点）和 $y_0$（收点）；
+  \item 对每个 $x \in X$，添加边 $(x_0, x)$，令容量 $c(x_0, x) = \rho(x)$、费用 $b(x_0, x) = 0$；
+  \item 对每个 $y \in Y$，添加边 $(y, y_0)$，令容量 $c(y, y_0) = -\rho(y)$、费用 $b(y, y_0) = 0$；
+  \item 对原图每条边 $a \in E(D)$，令容量 $c(a) = \infty$、费用 $b(a) = w(a)$。
+\end{itemize}
+由于 $E_{D'}^+(x_0)$ 与 $E_{D'}^-(y_0)$ 均是容量为 $\rho(D)$ 的 $(x_0, y_0)$ 边割集，而任何其他割集均含容量为 $\infty$ 的原图边，故最大 $(x_0, y_0)$ 流的流量恒为 $\rho(D)$。在 $N$ 中求得的整值最小费用最大流 $f$ 在每条原图边 $a \in E(D)$ 上的流值 $f(a)$，便精确给出边 $a$ 在最优添加边集 $E^*$ 中的重复次数！
+
+\begin{algorithmbox}{Edmonds--Johnson 算法（一般有向中国投递员问题，1973）}{ej-cpp}
+\textbf{输入}：强连通正加权有向图 $(D, w)$。\\
+\textbf{输出}：$(D, w)$ 中的最优邮路 $P$。
+\begin{enumerate}
+  \item 计算各顶点不平衡度 $\rho(v) = d_D^-(v) - d_D^+(v)$ 与集合 $X, Y$，按上述方式构造费用容量网络 $N = (D'_{x_0 y_0}, b, c)$。
+  \item 用第 4.5 节算法（如 Klein 算法或 Busacker--Gowen 算法）求 $N$ 中的整值最小费用最大流 $f$。
+  \item 对每条原图边 $a \in E(D)$，在 $D$ 中额外添加 $f(a)$ 条与 $a$ 同向的平行边，得到最优平衡母图 $D^*$。
+  \item 用算法~\ref{alg:ej-euler} 求 $D^*$ 中的一条 Euler 有向回 $P$，即为 $(D, w)$ 的最优邮路。
+\end{enumerate}
+\end{algorithmbox}
+
+\begin{example}{Edmonds--Johnson 算法求解非欧拉有向图的中国投递员问题}{ex-cpp}
+考察图~\ref{fig:cpp-examples}（b）所示的强连通正加权有向图 $(D, w)$（共 $5$ 顶点 $9$ 条边，总边权 $w(D) = 31$）。各顶点的不平衡度为
+\[
+  \rho(x_1) = -1, \quad \rho(x_2) = 0, \quad \rho(x_3) = 2, \quad \rho(x_4) = 1, \quad \rho(x_5) = -2,
+\]
+故 $X = \set{x_3, x_4}$、$Y = \set{x_1, x_5}$，且 $\rho(D) = 3$。
+\begin{enumerate}
+  \item 按算法~\ref{alg:ej-cpp} 构造费用容量网络 $N = (D'_{x_0 y_0}, b, c)$（图~\ref{fig:cpp-examples}（c））：边 $(x_0, x_3)$ 容量 $2$、$(x_0, x_4)$ 容量 $1$，$(x_1, y_0)$ 容量 $1$、$(x_5, y_0)$ 容量 $2$，新边费用皆为 $0$；原图各边容量 $\infty$、费用为原边权。
+  \item 求 $N$ 中流量为 $3$ 的最小费用最大流 $f$：由于 $x_3$ 仅有唯一出边 $(x_3, x_4)$、$x_4$ 仅有唯一出边 $(x_4, x_5)$，且从 $x_5$ 到 $x_1$ 的最短路为直达边 $(x_5, x_1)$（权 $3$），立得唯一最小费用最大流为
+  \[
+    f(x_3, x_4) = 2, \qquad f(x_4, x_5) = 3, \qquad f(x_5, x_1) = 1,
+  \]
+  其余原图边流值为 $0$，额外添加边总费用 $b(f) = 2\cdot 2 + 3\cdot 2 + 1\cdot 3 = 13$。对应到子图 $H = D^*[E^*]$，它恰分解为 $3$ 条从 $X$ 到 $Y$ 的有向路：
+  \[
+    P_1 = x_3 \to x_4 \to x_5 \to x_1, \qquad
+    P_2 = x_3 \to x_4 \to x_5, \qquad
+    P_3 = x_4 \to x_5.
+  \]
+  \item 在 $D$ 中添加相应重数的平行边得到平衡母图 $D^*$（图~\ref{fig:cpp-examples}（d）中红色虚弧即为 $E^*$），再由算法~\ref{alg:ej-euler} 求得一条 Euler 有向回，即得最优邮路
+  \[
+    P = (x_1, x_2, x_3, x_4, x_5, x_2, x_4, x_5, x_3, x_4, x_5, x_1, x_3, x_4, x_5, x_1),
+  \]
+  其总路程为 $w(P) = w(D) + w(E^*) = 31 + 13 = 44$。
+\end{enumerate}
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.42\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.88, >=Stealth]
+      \foreach \i in {1,2,3} {
+        \node[gnodeblue] (x\i) at (0, 3.0-\i*0.95) {$x_\i$};
+        \node[gnodeteal] (y\i) at (2.8, 3.0-\i*0.95) {$y_\i$};
+      }
+      \draw[gdir] (x1) -- (x2); \draw[gdir] (x2) -- (x3); \draw[gdir] (x3) to[bend left=28] (x1);
+      \draw[gdir] (y1) -- (y2); \draw[gdir] (y2) -- (y3); \draw[gdir] (y3) to[bend right=28] (y1);
+      \draw[ghighlight, ->] (x1) -- (y1);
+      \draw[ghighlight, ->] (x2) -- (y2);
+      \draw[ghighlight, ->] (x3) -- (y3);
+    \end{tikzpicture}
+    \caption{非强连通有向图：不存在邮路}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.54\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.95, >=Stealth]
+      \node[gnodeblue] (x1) at (0, 1.3) {$x_1$};
+      \node[gnodeblue] (x2) at (1.8, 2.5) {$x_2$};
+      \node[gnodeblue] (x3) at (3.8, 2.5) {$x_3$};
+      \node[gnodeblue] (x4) at (3.8, 0.1) {$x_4$};
+      \node[gnodeblue] (x5) at (1.8, 0.1) {$x_5$};
+
+      \draw[gdir] (x1) -- node[above left, gweight] {$4$} (x2);
+      \draw[gdir] (x1) to[bend left=12] node[above, gweight, pos=0.6] {$5$} (x3);
+      \draw[gdir] (x2) -- node[above, gweight] {$3$} (x3);
+      \draw[gdir] (x2) -- node[above right, gweight, pos=0.35] {$4$} (x4);
+      \draw[gdir] (x3) -- node[right, gweight] {$2$} (x4);
+      \draw[gdir] (x4) -- node[below, gweight] {$2$} (x5);
+      \draw[gdir] (x5) -- node[below left, gweight] {$3$} (x1);
+      \draw[gdir] (x5) -- node[left, gweight] {$4$} (x2);
+      \draw[gdir] (x5) -- node[below right, gweight, pos=0.65] {$4$} (x3);
+    \end{tikzpicture}
+    \caption{例~\ref{ex:ex-cpp} 的强连通加权有向图 $(D, w)$（$w(D)=31$）}
+  \end{subfigure}
+
+  \vspace{8pt}
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.88, >=Stealth]
+      \node[gnodeteal] (x0) at (5.5, 1.3) {$x_0$};
+      \node[gnodered]  (y0) at (-1.5, 1.3) {$y_0$};
+      \node[gnodeblue] (x1) at (0.1, 1.3) {$x_1$};
+      \node[gnodeblue] (x2) at (1.7, 2.4) {$x_2$};
+      \node[gnodeblue] (x3) at (3.7, 2.4) {$x_3$};
+      \node[gnodeblue] (x4) at (3.7, 0.2) {$x_4$};
+      \node[gnodeblue] (x5) at (1.7, 0.2) {$x_5$};
+
+      % New source/sink edges
+      \draw[gdir, DefColor] (x0) -- node[above right, gweight, text=DefColor] {$(0,2)$} (x3);
+      \draw[gdir, DefColor] (x0) -- node[below right, gweight, text=DefColor] {$(0,1)$} (x4);
+      \draw[gdir, ConjColor] (x1) -- node[above, gweight, text=ConjColor] {$(0,1)$} (y0);
+      \draw[gdir, ConjColor] (x5) to[bend left=18] node[below left, gweight, text=ConjColor] {$(0,2)$} (y0);
+
+      % Original edges (highlight flow edges)
+      \draw[gdir, MutedGray] (x1) -- (x2);
+      \draw[gdir, MutedGray] (x1) to[bend left=10] (x3);
+      \draw[gdir, MutedGray] (x2) -- (x3);
+      \draw[gdir, MutedGray] (x2) -- (x4);
+      \draw[ghighlightblue, ->] (x3) -- node[right, gweight, text=ThmColor] {$f=2$} (x4);
+      \draw[ghighlightblue, ->] (x4) -- node[below, gweight, text=ThmColor] {$f=3$} (x5);
+      \draw[ghighlightblue, ->] (x5) -- node[below left, gweight, text=ThmColor] {$f=1$} (x1);
+      \draw[gdir, MutedGray] (x5) -- (x2);
+      \draw[gdir, MutedGray] (x5) -- (x3);
+    \end{tikzpicture}
+    \caption{辅助费用容量网络 $N=(D'_{x_0y_0},b,c)$ 及最小费用最大流（蓝边）}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.92, >=Stealth]
+      \node[gnodeblue] (x1) at (0, 1.3) {$x_1$};
+      \node[gnodeblue] (x2) at (1.8, 2.5) {$x_2$};
+      \node[gnodeblue] (x3) at (3.8, 2.5) {$x_3$};
+      \node[gnodeblue] (x4) at (3.8, 0.1) {$x_4$};
+      \node[gnodeblue] (x5) at (1.8, 0.1) {$x_5$};
+
+      \draw[gdir] (x1) -- (x2);
+      \draw[gdir] (x1) to[bend left=12] (x3);
+      \draw[gdir] (x2) -- (x3);
+      \draw[gdir] (x2) -- (x4);
+      \draw[gdir] (x3) -- (x4);
+      \draw[gdir] (x4) -- (x5);
+      \draw[gdir] (x5) -- (x1);
+      \draw[gdir] (x5) -- (x2);
+      \draw[gdir] (x5) -- (x3);
+
+      % Added duplicate edges E*
+      \draw[ghighlight, dashed, ->] (x3) to[bend left=22] (x4);
+      \draw[ghighlight, dashed, ->] (x3) to[bend left=42] (x4);
+      \draw[ghighlight, dashed, ->] (x4) to[bend left=20] (x5);
+      \draw[ghighlight, dashed, ->] (x4) to[bend left=38] (x5);
+      \draw[ghighlight, dashed, ->] (x4) to[bend left=56] (x5);
+      \draw[ghighlight, dashed, ->] (x5) to[bend left=28] (x1);
+    \end{tikzpicture}
+    \caption{平衡母图 $D^*$（红虚弧为添加边集 $E^*$，总权 $w(P)=44$）}
+  \end{subfigure}
+  \caption{非欧拉有向图的邮路存在性反例与 Edmonds--Johnson 算法求解示例}\label{fig:cpp-examples}
+\end{figure}
+
+\begin{remark}[无向中国投递员问题与管梅谷判据]
+对于无向正加权连通图 $(G, w)$，中国投递员问题同样存在多项式时间算法（Edmonds--Johnson, 1973）：找出所有奇度顶点（由握手引理必为偶数个），以最短路距离为边权在奇度顶点集上求\emphcolor{最小权完美匹配}，并将匹配对应的最短路上的边重复添加至 $G$，再以 Fleury 算法求 Euler 回即可。管梅谷教授（1960）还给出了著名的\emphcolor{奇偶点图上作业法}最优性判据：一条无向邮路是最优的，当且仅当每条边至多重复一次，且在任意圈上被重复经过的边总权不超过该圈总权的一半。
+\end{remark}
+
+% ============================================================================
+\section{方化矩形的构造}\label{sec:squared-rectangles}
+% ============================================================================
+
+作为网络流与平面图理论在组合几何中的一个精妙应用，本节简要介绍方化矩形与完美正方形的构造问题及其研究进展。
+
+\begin{definition}{方化矩形、完美方化矩形与阶}{squared-rect}
+\begin{enumerate}
+  \item 能被剖分成有限个（至少两个）内部互不重叠的正方形的矩形称为\term{方化矩形}{squared rectangle}。
+  \item 若剖分出的任意两个正方形的边长均互不相等，则称该方化矩形是\term{完美的}{perfect}；如果大矩形本身也是正方形，则称为\term{完美正方形}{perfect squared square}。
+  \item 剖分中包含的正方形总个数称为该方化矩形的\term{阶}{order}。
+  \item 若剖分出的正方形中存在某个真子集（至少两个正方形）恰好拼成一个较小的方化矩形（特别地，较小的方化正方形），则称该方化矩形是\term{复合的}{compound}；否则称为\term{简单的}{simple}。
+\end{enumerate}
+\end{definition}
+
+显然，任何方化矩形都可以拆解为若干个简单方化矩形的组合，因此研究的核心集中在\emphcolor{简单完美方化矩形}与\emphcolor{简单完美正方形}。
+
+\begin{intuition}[方化矩形与网络流的深层联系（Brooks--Smith--Stone--Tutte, 1940）]
+1940 年，R. L. Brooks、C. A. B. Smith、A. H. Stone 与 W. T. Tutte（史称“剑桥四人组”）发现了一个惊人的对应——每个方化矩形都等价于一个平面单位电阻网络上的稳恒电流（即满足 Kirchhoff 电流定律与欧姆定律的平面网络流，称为 \emphcolor{Smith 图}）：
+\begin{itemize}
+  \item 将矩形中每条极大水平线段（包括顶边 $x$ 和底边 $y$）抽象为一个顶点，其纵坐标即为该顶点的\emphcolor{电势} $p(v)$；
+  \item 将每个边长为 $s$ 的正方形抽象为一条从其上边所在水平线段指向下边所在水平线段的有向边 $a = (u, v)$，边上流过的\emphcolor{电流}（流量）恰为 $f(a) = s$。
+  \item 由于正方形的高与宽相等，电流恰等于两端电势差 $f(a) = p(u) - p(v)$（单位电阻欧姆定律）；而在任意内部水平线段 $u$ 上，上方紧贴的正方形边长之和等于下方紧贴的正方形边长之和，恰即\emphcolor{流量守恒} $f^+(u) = f^-(u)$！
+  \item 整个网络的总流量 $\val f$ 等于大矩形的宽，发收点电势差 $p(x) - p(y)$ 等于大矩形的高；大矩形为正方形当且仅当 $\val f = p(x) - p(y)$。
+\end{itemize}
+借助这一图论工具，Brooks 与 Tutte 等人将完美矩形的构造发展成了系统化的方法，首次列出 $9$--$11$ 阶完美矩形的明细表，并证明了完美方化矩形的最低阶数为 $9$。图~\ref{fig:squared-rect-9} 展示了经典的 $9$ 阶简单完美方化矩形（$33 \times 32$）及其对应的平面网络流。
+\end{intuition}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.145]
+      % Outer rectangle [0,33] x [0,32]
+      \draw[fill=ThmBg, draw=NavyPrimary, thick] (0,0) rectangle (18,18);
+      \node[font=\footnotesize\sffamily\bfseries, text=NavyPrimary] at (9,9) {$18$};
+
+      \draw[fill=DefBg, draw=NavyPrimary, thick] (18,0) rectangle (33,15);
+      \node[font=\footnotesize\sffamily\bfseries, text=DefColor] at (25.5,7.5) {$15$};
+
+      \draw[fill=ExBg, draw=NavyPrimary, thick] (0,18) rectangle (14,32);
+      \node[font=\footnotesize\sffamily\bfseries, text=ExColor] at (7,25) {$14$};
+
+      \draw[fill=RemBg, draw=NavyPrimary, thick] (14,18) rectangle (18,22);
+      \node[font=\scriptsize\sffamily\bfseries, text=RemColor] at (16,20) {$4$};
+
+      \draw[fill=LemBg, draw=NavyPrimary, thick] (18,15) rectangle (25,22);
+      \node[font=\footnotesize\sffamily\bfseries, text=LemColor] at (21.5,18.5) {$7$};
+
+      \draw[fill=CorBg, draw=NavyPrimary, thick] (25,15) rectangle (33,23);
+      \node[font=\footnotesize\sffamily\bfseries, text=CorColor] at (29,19) {$8$};
+
+      \draw[fill=ProbBg, draw=NavyPrimary, thick] (14,22) rectangle (24,32);
+      \node[font=\footnotesize\sffamily\bfseries, text=ProbColor] at (19,27) {$10$};
+
+      \draw[fill=ConjBg, draw=NavyPrimary, thick] (24,22) rectangle (25,23);
+      \node[font=\tiny\sffamily\bfseries, text=ConjColor] at (24.5,22.5) {};
+
+      \draw[fill=SolBg, draw=NavyPrimary, thick] (24,23) rectangle (33,32);
+      \node[font=\footnotesize\sffamily\bfseries, text=SolColor] at (28.5,27.5) {$9$};
+
+      % Horizontal potential markers
+      \draw[very thick, ConjColor] (0,32) -- (33,32);
+      \draw[very thick, ConjColor] (0,0)  -- (33,0);
+      \node[left, font=\scriptsize\sffamily, text=ConjColor] at (0,32) {$y=32$};
+      \node[left, font=\scriptsize\sffamily, text=ConjColor] at (0,18) {$18$};
+      \node[left, font=\scriptsize\sffamily, text=ConjColor] at (0,0) {$y=0$};
+      \node[right, font=\scriptsize\sffamily, text=ConjColor] at (33,23) {$23$};
+      \node[right, font=\scriptsize\sffamily, text=ConjColor] at (33,15) {$15$};
+    \end{tikzpicture}
+    \caption{$9$ 阶简单完美方化矩形（$33 \times 32$，含边长为 $1,4,7,8,9,10,14,15,18$ 的九个正方形）}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.92, >=Stealth]
+      \node[gnodeteal] (v0) at (2.2, 4.2) {$v_0$};
+      \node[gnodeblue] (v1) at (4.0, 2.9) {$v_1$};
+      \node[gnodeblue] (v2) at (2.2, 2.5) {$v_2$};
+      \node[gnodeblue] (v3) at (0.5, 1.5) {$v_3$};
+      \node[gnodeblue] (v4) at (3.6, 1.2) {$v_4$};
+      \node[gnodered]  (v5) at (2.2, 0.0) {$v_5$};
+
+      \node[right=2pt of v0, font=\scriptsize\sffamily, text=MutedGray] {$p=32$};
+      \node[right=2pt of v1, font=\scriptsize\sffamily, text=MutedGray] {$p=23$};
+      \node[left=2pt of v2,  font=\scriptsize\sffamily, text=MutedGray] {$p=22$};
+      \node[left=2pt of v3,  font=\scriptsize\sffamily, text=MutedGray] {$p=18$};
+      \node[right=2pt of v4, font=\scriptsize\sffamily, text=MutedGray] {$p=15$};
+      \node[right=2pt of v5, font=\scriptsize\sffamily, text=MutedGray] {$p=0$};
+
+      \draw[gdir] (v0) -- node[above left, gweight] {$14$} (v3);
+      \draw[gdir] (v0) -- node[left, gweight] {$10$} (v2);
+      \draw[gdir] (v0) -- node[above right, gweight] {$9$} (v1);
+      \draw[gdir] (v1) -- node[above, gweight] {$1$} (v2);
+      \draw[gdir] (v1) -- node[right, gweight] {$8$} (v4);
+      \draw[gdir] (v2) -- node[above left, gweight] {$4$} (v3);
+      \draw[gdir] (v2) -- node[above right, gweight] {$7$} (v4);
+      \draw[gdir] (v3) -- node[below left, gweight] {$18$} (v5);
+      \draw[gdir] (v4) -- node[below right, gweight] {$15$} (v5);
+    \end{tikzpicture}
+    \caption{对应的平面单位电阻流网络（Smith 图，总流量 $\val f = 33$，电势差 $32$）}
+  \end{subfigure}
+  \caption{最低阶（$9$ 阶）完美方化矩形及其网络流对应}\label{fig:squared-rect-9}
+\end{figure}
+
+\subsection{完美方化矩形与完美正方形的枚举进展}\label{subsec:squared-enum}
+
+\paragraph{简单完美方化矩形的枚举。}
+在 Brooks、Tutte 等人给出 $9$--$11$ 阶列表之后，C. J. Bouwkamp 等人（1964）借助电子计算机完整枚举了 $9$--$18$ 阶的所有简单完美方化矩形，各阶数目如表~\ref{tab:perfect-rect} 所示。
+
+\begin{table}[htbp]
+  \centering
+  \caption{$9$--$18$ 阶简单完美方化矩形的数目（Bouwkamp 等，1964）}\label{tab:perfect-rect}
+  \begin{tabular}{ccccccccccc}
+    \toprule
+    \textbf{阶数} & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 \\
+    \midrule
+    \textbf{数目} & 2 & 6 & 22 & 67 & 213 & 744 & 2\,609 & 9\,016 & 31\,427 & 110\,384 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{完美正方形的探索与最新完全枚举。}
+在很长一段时间内，人们甚至不知道是否存在完美正方形：
+\begin{itemize}
+  \item \textbf{1939 年}：R. Sprague 将若干已求出的完美矩形拼接起来，首次发现了边长为 $4205$ 的 $55$ 阶完美正方形；
+  \item \textbf{1940 年}：R. L. Brooks 等人用类似方法构造出边长为 $608$ 的 $26$ 阶完美正方形；
+  \item \textbf{1967 年}：J. C. Wilson 利用电子计算机找到了边长为 $112$ 的 $25$ 阶完美正方形；
+  \item \textbf{1978 年}：A. J. W. Duijvestijn 利用电子计算机发现了边长为 $112$ 的 $21$ 阶简单完美正方形，并证明不存在低于 $21$ 阶的简单完美正方形，且该 $21$ 阶解是唯一的；
+  \item \textbf{1980s--2018 年（最新进展）}：Bouwkamp 与 Duijvestijn 在 1980--1990 年代完成了 $22$--$26$ 阶的完全枚举；2012--2018 年间，S. E. Anderson 及其合作者完成了 $27$--$37$ 阶的完全枚举（其中 $36$ 阶与 $37$ 阶由 J. Williams 完成）。
+\end{itemize}
+
+表~\ref{tab:perfect-square} 给出了 $21$--$30$ 阶简单完美正方形的精确数目；而 $31$--$37$ 阶的数目分别为
+\[
+  71\,892,\quad 196\,357,\quad 528\,866,\quad 1\,420\,439,\quad 3\,784\,262,\quad 10\,012\,056,\quad 26\,048\,712,
+\]
+可见其数目随阶数呈剧烈的指数级增长。
+
+\begin{table}[htbp]
+  \centering
+  \caption{$21$--$30$ 阶简单完美正方形的精确数目（2026 版讲义更新数据）}\label{tab:perfect-square}
+  \begin{tabular}{ccccccccccc}
+    \toprule
+    \textbf{阶数} & 21 & 22 & 23 & 24 & 25 & 26 & 27 & 28 & 29 & 30 \\
+    \midrule
+    \textbf{数目} & 1 & 8 & 12 & 30 & 172 & 541 & 1\,372 & 3\,949 & 10\,209 & 26\,234 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{remark}[2022 版与 2026 版讲义数据更新说明]
+在较早的 2022 中文讲义中，$21$--$29$ 阶简单完美正方形表格仍沿用了早期文献数据（$22, 23, 24, 28, 29$ 阶标为“？”，$25$--$27$ 阶仅列出了早期已知的 $8, 28, 6$ 个）；2026 英文讲义将其全面更新至截至 2018 年的 $21$--$37$ 阶最新完全枚举结果（如表~\ref{tab:perfect-square} 所示）。方化矩形问题与 Ramsey 问题一样，是极具魅力但异常困难的典型组合数学课题，留待有兴趣的读者深入研读。
+\end{remark}
+
+\begin{remark}[本章课后习题]
+本章各节留存的课后习题及完整验证解答（包括流割恒等式、多源多汇网络流、Menger 路径分解与正则图长路性质、Tutte $3$ 连通边收缩定理、扇引理、Busacker--Gowen 最小费用最大流算法、Fleury 算法证明等）均收录于\textbf{附录~\ref{app:ch04}}，供读者复习与自测。
+\end{remark}

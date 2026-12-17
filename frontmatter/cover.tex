@@ -1,0 +1,91 @@
+% ============================================================================
+% Cover Page — Open-Course Editorial Aesthetic
+% ============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  % Left vertical accent strip
+  \fill[NavyPrimary] (current page.north west) rectangle ([xshift=1.1cm]current page.south west);
+  \fill[ThmColor] ([xshift=1.1cm]current page.north west) rectangle ([xshift=1.28cm]current page.south west);
+
+  % Subtle decorative Petersen graph watermark on top-right
+  \begin{scope}[shift={([xshift=-4.6cm, yshift=-5.8cm]current page.north east)}, scale=1.95, opacity=0.11]
+    \foreach \i in {0,1,2,3,4} {
+      \coordinate (O\i) at ({90 + 72*\i}:1.6);
+      \coordinate (I\i) at ({90 + 72*\i}:0.82);
+    }
+    \foreach \i in {0,1,2,3,4} {
+      \pgfmathtruncatemacro{\nexti}{mod(\i+1,5)}
+      \pgfmathtruncatemacro{\star}{mod(\i+2,5)}
+      \draw[NavyPrimary, line width=1.4pt] (O\i) -- (O\nexti);
+      \draw[ThmColor, line width=1.4pt] (I\i) -- (I\star);
+      \draw[DefColor, line width=1.4pt] (O\i) -- (I\i);
+    }
+    \foreach \i in {0,1,2,3,4} {
+      \fill[NavyPrimary] (O\i) circle (2.6pt);
+      \fill[ThmColor] (I\i) circle (2.6pt);
+    }
+  \end{scope}
+
+  % Bottom thin rule
+  \draw[RuleGray, line width=0.8pt] ([xshift=2.4cm, yshift=3.65cm]current page.south west)
+    -- ([xshift=-2.0cm, yshift=3.65cm]current page.south east);
+\end{tikzpicture}
+
+\vspace*{1.6cm}
+\noindent\hspace*{0.6cm}%
+\begin{minipage}{0.88\textwidth}
+  {\sffamily\bfseries\color{ThmColor}\small UNIVERSITY OF SCIENCE AND TECHNOLOGY OF CHINA \quad|\quad 研究生数学课程讲义}
+
+  \vspace{1.2cm}
+  {\sffamily\bfseries\color{NavyPrimary}\fontsize{36}{44}\selectfont 图论及其应用}
+
+  \vspace{0.35cm}
+  {\sffamily\bfseries\color{DefColor}\Large 讲义与习题详解}
+
+  \vspace{0.45cm}
+  {\sffamily\color{MutedGray}\large Graph Theory and Its Applications: Merged Bilingual Lecture Notes \& Verified Homework Companion}
+
+  \vspace{0.9cm}
+  {\color{ThmColor}\rule{0.38\textwidth}{2.2pt}}
+
+  \vspace{1.2cm}
+  \begin{tcolorbox}[
+    colback=ThmBg!65!white, colframe=NavyPrimary!40!white,
+    boxrule=0.5pt, leftrule=3pt, arc=3pt,
+    top=10pt, bottom=10pt, left=14pt, right=14pt
+  ]
+    \sffamily\color{SlateInk}
+    \textbf{课程来源}：中国科学技术大学（USTC）计算与应用数学系《图论及其应用》\\[4pt]
+    \textbf{主讲教师}：侯新民 教授（\texttt{xmhou@ustc.edu.cn}）\\[4pt]
+    \textbf{正文}：2022 中文版讲义（\texttt{GT-C1--C6}）与 2026 英文版讲义（\texttt{GT-C1--C6-en}）合并整理\\[4pt]
+    \textbf{附录}：2026 秋季学期第 2--15 周全套作业按章节知识点重排、关键词标注与数学审校解答\\[4pt]
+    \textbf{整理审校}：\href{https://axeria.cn}{Axeria}
+  \end{tcolorbox}
+
+  \vspace{1.2cm}
+  \begin{minipage}{0.95\textwidth}
+    \small\color{SlateInk}
+    \textbf{\sffamily 讲义体例速览：}\\[5pt]
+    \colorbox{DefBg}{\color{DefColor}\sffamily\bfseries\footnotesize 定义}\enspace
+    \colorbox{ThmBg}{\color{ThmColor}\sffamily\bfseries\footnotesize 定理}\enspace
+    \colorbox{LemBg}{\color{LemColor}\sffamily\bfseries\footnotesize 引理 / 命题}\enspace
+    \colorbox{CorBg}{\color{CorColor}\sffamily\bfseries\footnotesize 推论}\enspace
+    \colorbox{ExBg}{\color{ExColor}\sffamily\bfseries\footnotesize 例题}\enspace
+    \colorbox{AlgBg}{\color{AlgColor}\sffamily\bfseries\footnotesize 算法}\enspace
+    \colorbox{ConjBg}{\color{ConjColor}\sffamily\bfseries\footnotesize 猜想 / 公开问题}\enspace
+    \colorbox{RemBg}{\color{RemColor}\sffamily\bfseries\footnotesize 注记}\enspace
+    \colorbox{ProbBg}{\color{ProbColor}\sffamily\bfseries\footnotesize 附录习题}\enspace
+    \colorbox{SolBg}{\color{SolColor}\sffamily\bfseries\footnotesize 审校解答}
+  \end{minipage}
+\end{minipage}
+
+\vfill
+\noindent\hspace*{0.6cm}%
+\begin{minipage}{0.88\textwidth}
+  \small\sffamily\color{MutedGray}
+  \textbf{版本日期}：2026 年 12 月 \hfill
+  \textbf{开源仓库}：\href{https://github.com/wxy460/ustc-graph-theory-notes}{\texttt{github.com/wxy460/ustc-graph-theory-notes}}
+\end{minipage}
+\vspace*{0.6cm}
+\end{titlepage}

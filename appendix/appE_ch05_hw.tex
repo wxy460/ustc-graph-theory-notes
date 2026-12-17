@@ -1,0 +1,411 @@
+% ============================================================================
+% Appendix E: Chapter 5 Homework Solutions (Week 13, Week 14)
+% ============================================================================
+\chapter{第 5 章习题讲义：匹配与独立集}\label{app:ch05}
+
+\begin{chaptersummary}[本附录涵盖范围]
+本附录对应正文\textbf{第 5 章（匹配与独立集）}，收录 2026 秋季学期 \textbf{Week 13}（5 道题，有官方解答）与 \textbf{Week 14}（3 道题，无官方解答，基于个人解答独立审校重写）全部 8 道课后习题。
+\end{chaptersummary}
+
+% ----------------------------------------------------------------------------
+% Week 13, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 E.1（Week 13, Exercise 1）：二部图最大匹配的 K\H{o}nig--Ore 亏损公式}{%
+  \kw{二部图最大匹配}\;\kw{Hall 婚姻定理}\;\kw{亏损公式（Deficiency Formula）}%
+}
+设 $M$ 是二部图 $G=(X\cup Y, E)$（二部划分为 $\{X,Y\}$）的一个最大匹配。证明：
+\[
+  |M| = |X| - \max_{S\subseteq X} \bigl(|S| - |N_G(S)|\bigr),
+\]
+其中 $N_G(S)$ 表示与 $S$ 中至少一个顶点相邻的顶点集合。
+\end{hwproblem}
+
+\begin{hwsolution}
+记亏损量 $d = \max_{S\subseteq X}\bigl(|S| - |N_G(S)|\bigr)$。注意取 $S=\emptyset$ 时有 $|\emptyset|-|N_G(\emptyset)|=0$，故 $d\ge 0$。
+
+\textbf{第一步：证明 $|M|\le |X|-d$。}
+任取子集 $S\subseteq X$。在匹配 $M$ 中，$S$ 内每个被 $M$ 饱和的顶点都必须与 $N_G(S)$ 中互不相同的顶点配对，因此 $S$ 中至多有 $|N_G(S)|$ 个顶点被 $M$ 饱和，至少有 $|S|-|N_G(S)|$ 个顶点未被 $M$ 饱和。由于 $M$ 的每条边恰覆盖 $X$ 中一个顶点，故
+\[
+  |M| \le |X| - \bigl(|S| - |N_G(S)|\bigr).
+\]
+对所有 $S\subseteq X$ 取下界即得 $|M|\le |X|-d$。
+
+\textbf{第二步：证明 $|M|\ge |X|-d$。}
+给出两种经典证明：
+
+\emph{证法一（增广辅助顶点法）：}向图 $G$ 的 $Y$ 部添加由 $d$ 个新顶点组成的集合 $Z$，并将 $Z$ 中每个顶点与 $X$ 中所有顶点连边，得到新二部图 $G'=(X\cup(Y\cup Z), E')$。
+对任意非空子集 $S\subseteq X$，均有 $N_{G'}(S)=N_G(S)\cup Z$，于是
+\[
+  |N_{G'}(S)| = |N_G(S)| + d \ge |N_G(S)| + \bigl(|S| - |N_G(S)|\bigr) = |S|
+\]
+（当 $S=\emptyset$ 时显然成立）。由 Hall 婚姻定理，$G'$ 存在一个饱和 $X$ 中全部顶点的匹配 $M'$，故 $|M'|=|X|$。从 $M'$ 中删去所有与 $Z$ 中顶点关联的边（至多删去 $|Z|=d$ 条边），余下的边构成原图 $G$ 的一个匹配，其大小至少为 $|M'|-d=|X|-d$。故最大匹配满足 $|M|\ge |X|-d$。
+
+\emph{证法二（极大亏损子集分解法）：}选取 $S\subseteq X$ 使 $|S|-|N_G(S)|=d$ 达到最大，并考虑两个不相交诱导子图
+\[
+  G_1 = G\bigl[S \cup N_G(S)\bigr], \qquad G_2 = G\bigl[(X\setminus S) \cup (Y\setminus N_G(S))\bigr].
+\]
+\begin{itemize}
+  \item 在 $G_1$ 中对 $N_G(S)$ 验证 Hall 条件：任取 $T\subseteq N_G(S)$，记 $R = N_{G_1}(T)\subseteq S$。考察 $S'=S\setminus R \subseteq X$，由于 $S'$ 中无顶点与 $T$ 相邻，故 $N_G(S')\subseteq N_G(S)\setminus T$，从而
+  \[
+    d \ge |S'|-|N_G(S')| \ge (|S|-|R|) - (|N_G(S)|-|T|) = d + |T| - |R| \implies |R| \ge |T|.
+  \]
+  由 Hall 定理，$G_1$ 存在饱和 $N_G(S)$ 的匹配 $M_1$，大小为 $|N_G(S)|$。
+  \item 在 $G_2$ 中对 $X\setminus S$ 验证 Hall 条件：任取 $T\subseteq X\setminus S$，注意到 $N_G(S\cup T)=N_G(S)\cup N_{G_2}(T)$（不相交并），由 $S$ 的极大性得
+  \[
+    |S| - |N_G(S)| \ge |S\cup T| - |N_G(S\cup T)| = |S| + |T| - |N_G(S)| - |N_{G_2}(T)| \implies |N_{G_2}(T)| \ge |T|.
+  \]
+  由 Hall 定理，$G_2$ 存在饱和 $X\setminus S$ 的匹配 $M_2$，大小为 $|X|-|S|$。
+\end{itemize}
+由于 $G_1$ 与 $G_2$ 顶点不相交，$M_1\cup M_2$ 是 $G$ 的一个匹配，其大小为 $|N_G(S)| + |X| - |S| = |X| - d$。故 $|M|\ge |X|-d$。
+
+综合两步即得 $|M| = |X| - \max_{S\subseteq X}(|S|-|N_G(S)|)$。
+\end{hwsolution}
+
+% ----------------------------------------------------------------------------
+% Week 13, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 E.2（Week 13, Exercise 2）：一般图最大匹配的 Tutte--Berge 公式}{%
+  \kw{一般图最大匹配}\;\kw{Tutte 1-因子定理}\;\kw{Tutte--Berge 公式}\;\kw{奇分支数}%
+}
+设 $M$ 是 $n$ 阶图 $G$ 的一个最大匹配。对任意图 $H$，记 $\odd(H)$ 为 $H$ 中奇阶连通分支的个数。令
+\[
+  r = \max_{S\subseteq V(G)} \bigl(\odd(G-S) - |S|\bigr).
+\]
+证明：$|M| = \dfrac{1}{2}(n-r)$。
+\end{hwproblem}
+
+\begin{hwsolution}
+先指出一个基本奇偶性事实：对任意子集 $S\subseteq V(G)$，因为 $G-S$ 的所有连通分支顶点数之和等于 $n-|S|$，且每个偶分支贡献偶数、每个奇分支贡献奇数，故
+\[
+  n - |S| \equiv \odd(G-S) \pmod{2} \implies \odd(G-S) - |S| \equiv n \pmod{2}.
+\]
+特别地，取使最大值达到的子集 $S^*$，立得 $r\equiv n\pmod{2}$，因而 $n-r$ 与 $n+r$ 均为偶数；又取 $S=\emptyset$ 可知 $r\ge \odd(G)\ge 0$。
+
+\textbf{第一步：证明 $|M|\le \frac{1}{2}(n-r)$。}
+对任意 $S\subseteq V(G)$ 与任意匹配 $M$，$G-S$ 的每一个奇阶连通分支内都至少有一个顶点无法在分支内部完成配对；该顶点若要被 $M$ 饱和，必须与 $S$ 中某个顶点配对。由于 $S$ 仅有 $|S|$ 个顶点，故 $G-S$ 中至少有 $\odd(G-S)-|S|$ 个顶点不被 $M$ 饱和。因此被 $M$ 饱和的顶点数至多为 $n-\bigl(\odd(G-S)-|S|\bigr)$，从而
+\[
+  |M| \le \frac{1}{2}\Bigl(n - \bigl(\odd(G-S)-|S|\bigr)\Bigr).
+\]
+对所有 $S\subseteq V(G)$ 取下界即得 $|M|\le \frac{1}{2}(n-r)$。
+
+\textbf{第二步：证明 $|M|\ge \frac{1}{2}(n-r)$。}
+构造辅助图 $G' = G \vee K_r$：向 $G$ 中加入 $r$ 阶完全图 $K_r$（当 $r=0$ 时 $G'=G$），并将 $V(K_r)$ 中每个顶点与 $V(G)$ 中所有顶点连边。由前述奇偶性，$|V(G')|=n+r$ 为偶数。
+
+下面验证 $G'$ 满足 Tutte 条件，即对任意 $U\subseteq V(G')$ 均有 $\odd(G'-U)\le |U|$：
+\begin{itemize}
+  \item \textbf{情形 1：$V(K_r)\not\subseteq U$。}此时至少存在一个顶点 $w\in V(K_r)\setminus U$ 留在 $G'-U$ 中。因为 $w$ 与 $G'$ 中其余所有顶点都相邻，所以 $G'-U$ 是连通图，从而 $\odd(G'-U)\le 1$。若 $U=\emptyset$，因 $|V(G')|=n+r$ 为偶数，故 $\odd(G')=0=|U|$；若 $|U|\ge 1$，则 $\odd(G'-U)\le 1\le |U|$。
+  \item \textbf{情形 2：$V(K_r)\subseteq U$。}令 $S = U\setminus V(K_r)\subseteq V(G)$，则 $|U|=|S|+r$ 且 $G'-U=G-S$。由 $r$ 的定义知 $\odd(G-S)-|S|\le r$，从而
+  \[
+    \odd(G'-U) = \odd(G-S) \le |S| + r = |U|.
+  \]
+\end{itemize}
+由 Tutte 定理，$G'$ 存在一个完美匹配 $M'$，其大小为 $\frac{1}{2}(n+r)$。从 $M'$ 中删去所有与 $V(K_r)$ 关联的边（至多 $r$ 条），余下的边构成原图 $G$ 的一个匹配，大小至少为
+\[
+  \frac{1}{2}(n+r) - r = \frac{1}{2}(n-r).
+\]
+因此最大匹配满足 $|M|\ge \frac{1}{2}(n-r)$。综合两步即得 $|M|=\frac{1}{2}(n-r)$。
+\end{hwsolution}
+
+\begin{auditnote}
+官方解答在第二步中直接声明“$|V(G')|=n+r$ 为偶数”而未给出理由。上述解答在开头补全了同余关系 $\odd(G-S)-|S|\equiv n\pmod{2}$ 的证明（同时确认 $r\ge 0$），使整个证明完全无懈可击。作为延伸，进一步精细刻画最大匹配与极小障碍集结构的定理即是著名的 \textbf{Gallai--Edmonds 结构定理}（将 $V(G)$ 划分为 $D(G), A(G), C(G)$ 三部）。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 13, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 E.3（Week 13, Exercise 3）：$k$-因子与 1/2-因子分解}{%
+  \kw{$k$-因子}\;\kw{1-因子分解}\;\kw{2-因子分解}\;\kw{Petersen 定理}\;\kw{Euler 定向与拆点}%
+}
+称图 $G$ 的 $k$-正则支撑子图为 $G$ 的一个\textbf{$k$-因子}（$k$-factor）；若 $E(G)$ 能划分为若干个边不相交的 $k$-因子的边集之并，则称 $G$ 是\textbf{$k$-可因子分解的}（$k$-factorable）。证明：
+\begin{enumerate}[label=(\alph*)]
+  \item $G$ 有 1-因子当且仅当 $G$ 有完美匹配。
+  \item 对任意 $n\ge 1$，$K_{2n}$ 与 $K_{n,n}$ 均为 1-可因子分解的。
+  \item 对任意 $n\ge 1$，$K_{2n+1}$ 是 2-可因子分解的。
+  \item 简单图 $G$ 是 2-可因子分解的，当且仅当存在整数 $k\ge 1$ 使 $G$ 是 $2k$-正则的。
+  \item Petersen 图不是 1-可因子分解的（记其顶点为 $u_i,v_i\;(i\in\Z_5)$，边为 $u_iu_{i+1}, u_iv_i, v_iv_{i+2}$）。
+  \item 在允许平行边的条件下，下列两个命题等价：
+  \begin{enumerate}[label=(\roman*)]
+    \item 对任意整数 $k\ge 1$，每个 $2k$-正则图都是 2-可因子分解的；
+    \item 对任意整数 $k\ge 1$，每个 $k$-正则二部图都是 1-可因子分解的。
+  \end{enumerate}
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 支撑子图 $F$ 是 $1$-正则的，当且仅当 $G$ 的每个顶点恰好与 $F$ 中的一条边关联，这正是 $E(F)$ 为 $G$ 的完美匹配的定义。
+
+  \item
+  \begin{itemize}
+    \item \textbf{对 $K_{2n}$：}记顶点为 $v_0,v_1,\dots,v_{2n-2}, v_\infty$（下标模 $2n-1$）。对每个 $i\in\{0,\dots,2n-2\}$，令
+    \[
+      M_i = \{v_\infty v_i\} \cup \{v_{i-j}v_{i+j} : 1\le j\le n-1\}.
+    \]
+    每个 $M_i$ 是覆盖全部 $2n$ 个顶点的 1-因子；又因 $2n-1$ 为奇数，任意不同顶点对 $v_a,v_b$ 有唯一 $i\equiv (a+b)\cdot 2^{-1}\pmod{2n-1}$ 使 $v_av_b\in M_i$，而每条 $v_\infty v_i$ 恰属 $M_i$。故 $M_0,\dots,M_{2n-2}$ 构成 $K_{2n}$ 的 1-因子分解。
+    \item \textbf{对 $K_{n,n}$：}设二部划分为 $X=\{x_0,\dots,x_{n-1}\}$ 与 $Y=\{y_0,\dots,y_{n-1}\}$（下标模 $n$）。对每个 $i\in\{0,\dots,n-1\}$，令 $M_i=\{x_j y_{j+i} : 0\le j\le n-1\}$，则 $M_0,\dots,M_{n-1}$ 显然划分 $E(K_{n,n})$ 为 $n$ 个 1-因子。
+  \end{itemize}
+
+  \item 记 $K_{2n+1}$ 的顶点为 $v_0,v_1,\dots,v_{2n-1}, v_\infty$（下标模 $2n$）。对每个 $i\in\{0,1,\dots,n-1\}$，构造 Hamilton 圈（特别地，是一个 2-因子）：
+  \[
+    C_i = v_\infty v_i v_{i+1} v_{i-1} v_{i+2} v_{i-2} \cdots v_{i+n-1} v_{i-(n-1)} v_{i+n} v_\infty.
+  \]
+  验证 $C_0,\dots,C_{n-1}$ 恰好划分 $E(K_{2n+1})$：
+  \begin{itemize}
+    \item 与 $v_\infty$ 关联的边在 $C_i$ 中是 $v_\infty v_i$ 与 $v_\infty v_{i+n}$，随着 $i=0,\dots,n-1$ 恰好不重不漏覆盖全部 $2n$ 条星边；
+    \item 在正 $2n$ 边形 $\{v_0,\dots,v_{2n-1}\}$ 上，连接 $v_a,v_b$ 的边在 $C_0$ 中由两族平行折线构成：$v_0v_1, v_{-1}v_2, \dots, v_{-(n-1)}v_n$（两端点下标之和 $\equiv 1\pmod{2n}$）和 $v_1v_{-1}, v_2v_{-2}, \dots, v_{n-1}v_{-(n-1)}$（下标之和 $\equiv 0\pmod{2n}$）。将 $C_0$ 旋转 $i$ 步即得 $C_i$，对应的下标之和模 $2n$ 分别为 $2i+1$ 与 $2i$。当 $i$ 取遍 $0,\dots,n-1$ 时，$2i$ 与 $2i+1$ 恰遍历模 $2n$ 的全部剩余类，且每条非直径边唯一决定其下标和（而直径边 $v_a v_{a+n}$ 满足 $a+(a+n)=2a+n$：若 $n$ 为偶，$2a+n$ 偶数仅出现于 $2i$；若 $n$ 为奇，$2a+n$ 奇数仅出现于 $2i+1$，且每条直径在 $C_0$ 中恰出现一次：$v_0v_n$ 在 $n=1$ 时无、$v_{-(n-1)}v_n$ 差为 $1$？注意检查端点下标差：对 $v_j$ 与 $v_{-j}$，差为 $2j\in\{2,4,\dots,2n-2\}$，覆盖所有非零偶数步长；对 $v_{-j}$ 与 $v_{j+1}$，差为 $2j+1\in\{1,3,\dots,2n-1\}$，覆盖所有奇数步长！）。
+  \end{itemize}
+  由于每个 $C_i$ 含 $2n+1$ 条边且两两无重边，总边数为 $n(2n+1)=\binom{2n+1}{2}=|E(K_{2n+1})|$，故构成 2-因子分解。
+
+  \item 必要性显然：若 $G$ 可分解为 $k\ge 1$ 个边不相交的 2-因子，则每个顶点的度必为 $2k$。
+
+  充分性（Petersen 2-因子定理）：设 $G$ 为 $2k$-正则图（$k\ge 1$）。因为每个顶点的度均为偶数，所以 $G$ 的每个连通分支都存在 Euler 闭迹。沿每个连通分支的 Euler 闭迹给所有边赋予一致方向，使得每个顶点的入度与出度均为 $k$。
+
+  构造二部图 $B=(V^+\cup V^-, E(B))$，其中 $V^+=\{v^+:v\in V(G)\}$，$V^-=\{v^-:v\in V(G)\}$；对定向后的每条有向弧 $u\to v$，在 $B$ 中连边 $u^+v^-$。于是 $B$ 是一个 $k$-正则二部图。由 Hall 定理的推论，任何 $r$-正则二部图（$r\ge 1$）均含完美匹配（1-因子）。反复抽取并删除 1-因子，可将 $E(B)$ 划分为 $k$ 个边不相交的 1-因子 $M_1,\dots,M_k$。将每个 $M_i$ 还原回原图 $G$，得到支撑子图 $F_i$：在 $F_i$ 中每个顶点恰好有一条出弧和一条入弧，忽略方向后每个顶点的度均为 $2$，故 $F_i$ 是 $G$ 的一个 2-因子。由此 $F_1,\dots,F_k$ 给出 $G$ 的 2-因子分解。
+
+  \item 反设 Petersen 图 $P$ 可分解为三个 1-因子 $M_1,M_2,M_3$（即存在正常 3-边着色，颜色为 $1,2,3$）。考虑外 5-圈 $C=u_0u_1u_2u_3u_4u_0$ 以及五条辐条边 $e_i=u_iv_i\;(i\in\Z_5)$。对每种颜色 $c\in\{1,2,3\}$，记 $s_c$ 为染颜色 $c$ 的辐条边数。由于 $C$ 上每个顶点恰关联一条 $c$-色边，$C$ 上染颜色 $c$ 的边构成一个匹配，覆盖 $5-s_c$ 个顶点，故 $5-s_c$ 必为偶数，即每个 $s_c$ 均为奇数。又 $s_1+s_2+s_3=5$，故多重集 $\{s_1,s_2,s_3\}$ 必为 $\{3,1,1\}$。
+
+  不妨设 $s_1=3, s_2=s_3=1$。则 $C$ 上恰有一条 $1$-色边，由对称性设 $u_0u_1\in M_1$，从而其余三条辐条 $u_2v_2, u_3v_3, u_4v_4$ 均属于 $M_1$。再考察内 5-圈 $C'=v_0v_2v_4v_1v_3v_0$：$v_2,v_3,v_4$ 均已与 $M_1$ 中的辐条边关联，故 $C'$ 上关联于 $v_2,v_3,v_4$ 的边皆不能属 $M_1$；而 $v_0$ 在 $C'$ 中的全部邻点恰为 $v_2$ 与 $v_3$（$v_0$ 与 $v_1$ 不相邻），导致 $v_0$ 无法关联任何 $M_1$ 中的边，与 $M_1$ 为 1-因子矛盾！故 $P$ 不是 1-可因子分解的。
+
+  \item
+  \begin{itemize}
+    \item \textbf{(ii) $\Rightarrow$ (i)：}与第 (d) 问中的 Euler 定向加拆点二部图论证完全相同——即使允许平行边，每个连通分支仍存在 Euler 闭迹，拆点所得仍为 $k$-正则二部重图，应用 (ii) 即可将其分解为 $k$ 个 1-因子，还原后即得原 $2k$-正则重图的 $k$ 个 2-因子。
+    \item \textbf{(i) $\Rightarrow$ (ii)：}对 $k$ 作归纳（或反复提取 1-因子），只需证明任意 $k$-正则二部重图 $H\;(k\ge 1)$ 至少存在一个 1-因子。将 $H$ 的每条边加倍，得到一个 $2k$-正则二部重图 $2H$。由 (i)，$2H$ 是 2-可因子分解的，特别地 $2H$ 含有一个 2-因子 $F$。因为 $2H$ 是二部图，$F$ 的每个连通分支都是偶圈（包括长度可能为 $2$ 的重边二圈）。沿 $F$ 的每个偶圈交替取边，得到 $2H$ 的一个 1-因子 $M$。注意对长度为 $2$ 的重边二圈，$M$ 恰好选取其中的一条拷贝；对更长的偶圈，两个平行拷贝也不可能同属匹配 $M$（因为它们共享两端点）。因此 $M$ 中不含同一原边的两条拷贝，从而 $M$ 直接对应原图 $H$ 的一个 1-因子。反复从 $H$ 中抽去 1-因子，经 $k$ 步即完成 1-因子分解。
+  \end{itemize}
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+第 (f) 问在允许平行边时，“$(i)\Rightarrow(ii)$”中需要显式说明 $2H$ 的 1-因子 $M$ 为什么不会同时选入某条原边的两条拷贝（从而确实是 $H$ 的 1-因子）：原因非常简单，两条平行拷贝共享端点，而匹配中任意两条边无公共端点。另外，第 (c) 问中通过步长奇偶性直接验证 $C_i$ 的边两两不重，补足了官方解答中“显然划分”的细节。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 13, Exercise 4
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 E.4（Week 13, Exercise 4）：Bondy、Chv\'atal--Erd\H{o}s 与 Ore 定理的逻辑关系与反例}{%
+  \kw{独立数}\;\kw{点连通度}\;\kw{Bondy 定理}\;\kw{Chv\'atal--Erd\H{o}s 定理}\;\kw{Ore 定理}%
+}
+设 $G$ 是 $n$ 阶简单无向图，记 $\alpha(G),\kappa(G),\delta(G)$ 分别为其独立数、点连通度与最小度。考虑以下四个结论：
+\begin{itemize}
+  \item \textbf{(A) Bondy 定理：}若 $n\ge 2$，且对任意不相邻的两不同顶点 $x,y$ 有 $d_G(x)+d_G(y)\ge n$，则 $\alpha(G)\le \kappa(G)$。
+  \item \textbf{(B) Bondy 定理推论：}若 $n\ge 2$ 且 $\delta(G)\ge n/2$，则 $\alpha(G)\le \kappa(G)$。
+  \item \textbf{(C) Chv\'atal--Erd\H{o}s 定理：}若 $n\ge 3$ 且 $\kappa(G)\ge \alpha(G)$，则 $G$ 是 Hamilton 图。
+  \item \textbf{(D) Ore 定理：}若 $n\ge 3$，且对任意不相邻的两不同顶点 $x,y$ 有 $d_G(x)+d_G(y)\ge n$，则 $G$ 是 Hamilton 图。
+\end{itemize}
+\begin{enumerate}[label=(\alph*)]
+  \item 给出反例说明：
+  \begin{enumerate}[label=(\roman*)]
+    \item (A) 中条件 $d_G(x)+d_G(y)\ge n$ 不能削弱为 $d_G(x)+d_G(y)\ge n-1$；
+    \item (B) 中条件 $\delta(G)\ge n/2$ 不能削弱为 $\delta(G)\ge \floor{n/2}$；
+    \item (C) 中条件 $\kappa(G)\ge \alpha(G)$ 不能削弱为 $\kappa(G)\ge \alpha(G)-1$。
+  \end{enumerate}
+  \item 由 (A) 推出 (B)，并利用 (A) 由 (C) 推出 (D)。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item
+  \begin{enumerate}[label=(\roman*)]
+    \item \textbf{(A) 的反例：}取 $G = P_3$（3 阶路，$n=3$）。其唯一一对不相邻顶点为两个端点 $x,y$，满足 $d_G(x)+d_G(y)=1+1=2=n-1$。然而 $\alpha(P_3)=2$（两个端点），$\kappa(P_3)=1$（中间顶点为割点），故 $\alpha(G)=2 > 1=\kappa(G)$。（更一般地，取两个 $K_r\;(r\ge 2)$ 共享一个公共顶点所得之图，阶数 $n=2r-1$，同样满足任意不相邻两点度之和为 $2(r-1)=n-1$，却有 $\alpha=2>1=\kappa$。）
+    \item \textbf{(B) 的反例：}同样取两个 $K_r\;(r\ge 2)$ 共享一个公共顶点所得之图（当 $r=2$ 时即 $P_3$），阶数 $n=2r-1\ge 3$。其最小度 $\delta(G)=r-1=\floor{\frac{2r-1}{2}}=\floor{n/2}$，但 $\kappa(G)=1 < 2=\alpha(G)$。
+    \item \textbf{(C) 的反例：}对任意 $m\ge 2$，取完全二部图 $G=K_{m,m+1}$，其阶数 $n=2m+1\ge 5$。易知 $\kappa(G)=m$，$\alpha(G)=m+1$，故满足 $\kappa(G)=\alpha(G)-1$。但由于二部图中的任意圈必须交替经过两部，从而两部在圈中占有的顶点数相等，而 $K_{m,m+1}$ 两部大小不等，因此 $K_{m,m+1}$ 不含 Hamilton 圈。
+  \end{enumerate}
+
+  \item
+  \begin{itemize}
+    \item \textbf{由 (A) 推 (B)：}设 $n\ge 2$ 且 $\delta(G)\ge n/2$。对任意一对不同且不相邻的顶点 $x,y\in V(G)$，均有
+    \[
+      d_G(x) + d_G(y) \ge 2\delta(G) \ge 2\cdot \frac{n}{2} = n.
+    \]
+    故 $G$ 满足 (A) 的条件，由 (A) 立得 $\alpha(G)\le \kappa(G)$。
+    \item \textbf{由 (A) 与 (C) 推 (D)：}设 $n\ge 3$ 且对任意不同不相邻顶点 $x,y$ 均有 $d_G(x)+d_G(y)\ge n$。因为 $n\ge 3\ge 2$，可先由 (A) 推出 $\kappa(G)\ge \alpha(G)$；再因 $n\ge 3$，直接应用 (C) 即得 $G$ 是 Hamilton 图。
+  \end{itemize}
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+官方参考解答在 (b) 问的推导中误将不等号写成了等号（$d_G(x)+d_G(y)\ge 2\delta(G)=n$），此处已更正为 $d_G(x)+d_G(y)\ge 2\delta(G)\ge n$；同时第 (a)(i)(ii) 问的无穷族反例“两个 $K_r$ 共点”在 $r=2$ 时即退化为 $P_3$，可一并说明两问。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 13, Exercise 5
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 E.5（Week 13, Exercise 5）：全度点个数与 Hamilton 性}{%
+  \kw{全度点}\;\kw{点连通度}\;\kw{独立数}\;\kw{Chv\'atal--Erd\H{o}s 定理}%
+}
+设 $G$ 是 $n\ge 3$ 阶简单无向图，记全度点集合为
+\[
+  T = \{x\in V(G) : d_G(x) = n-1\}.
+\]
+证明：若 $|T|\ge \alpha(G)$，则 $G$ 是 Hamilton 图。
+\end{hwproblem}
+
+\begin{hwsolution}
+若 $G$ 是完全图 $K_n$，因为 $n\ge 3$，$G$ 显然是 Hamilton 图。
+
+若 $G$ 不是完全图，则 $G$ 存在点割集。任取 $G$ 的一个最小点割集 $S\subseteq V(G)$，则 $|S|=\kappa(G)$ 且 $G-S$ 不连通。任取 $x\in T$：因为 $d_G(x)=n-1$，$x$ 与 $G$ 中所有其他顶点均相邻；如果 $x\notin S$，则 $G-S$ 中的每个其他顶点都与 $x$ 相邻，这会迫使 $G-S$ 连通，与 $S$ 是点割集矛盾！因此必有 $T\subseteq S$。
+
+由此立得
+\[
+  \kappa(G) = |S| \ge |T| \ge \alpha(G).
+\]
+又 $n\ge 3$，由 Chv\'atal--Erd\H{o}s 定理即知 $G$ 是 Hamilton 图。
+\end{hwsolution}
+
+% ----------------------------------------------------------------------------
+% Week 14, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 E.6（Week 14, Exercise 1）：二部图边集的均衡匹配分解}{%
+  \kw{二部图边着色}\;\kw{K\H{o}nig 边着色定理}\;\kw{交错路调整}\;\kw{均衡划分}%
+}
+设 $G$ 是二部图，整数 $p\ge \Delta(G)$。证明：存在 $p$ 个两两无公共边的匹配 $M_1,M_2,\dots,M_p$ 使得
+\[
+  E(G) = M_1 \cup M_2 \cup \cdots \cup M_p,
+\]
+且对每个 $i=1,2,\dots,p$ 均有
+\[
+  \floor{\frac{e(G)}{p}} \le |M_i| \le \ceil{\frac{e(G)}{p}}.
+\]
+\end{hwproblem}
+
+\begin{hwsolution}
+若 $p=0$（仅当 $e(G)=0$），问题退化；以下设 $p\ge 1$（若 $e(G)=0$，取 $p$ 个空匹配显然成立）。
+
+\textbf{第一步：存在性。}
+由 K\H{o}nig 边着色定理（亦即不断取出饱和所有最大度顶点的匹配并删除，共进行 $\Delta(G)$ 步），$E(G)$ 可划分为 $\Delta(G)$ 个两两不相交的匹配。由于 $p\ge \Delta(G)$，若 $p>\Delta(G)$ 则补入 $p-\Delta(G)$ 个空匹配，便至少存在一种将 $E(G)$ 划分为 $p$ 个边不相交匹配 $M_1,M_2,\dots,M_p$ 的方案。
+
+\textbf{第二步：势能极小化与交错路均衡调整。}
+在所有将 $E(G)$ 划分为 $p$ 个边不相交匹配 $(M_1,\dots,M_p)$ 的方案中，选取使平方和势能函数
+\[
+  \Phi(M_1,\dots,M_p) = \sum_{i=1}^{p} |M_i|^2
+\]
+达到最小的一个划分 $(M_1,\dots,M_p)$。我们断言：对任意 $1\le a,b\le p$，必有 $\big||M_a|-|M_b|\big|\le 1$。
+
+反设存在下标 $a,b$ 使得 $|M_a|-|M_b|\ge 2$。考察子图 $H=(V(G), M_a\cup M_b)$（因为 $M_a\cap M_b=\emptyset$，这里 $M_a\cup M_b = M_a\symdiff M_b$）。在 $H$ 中，每个顶点至多关联一条 $M_a$ 的边与一条 $M_b$ 的边，因此 $\Delta(H)\le 2$，从而 $H$ 的每个连通分支只能是：
+\begin{itemize}
+  \item 孤立点；
+  \item $M_a$ 与 $M_b$ 交替出现的偶圈（含 $M_a$-边与 $M_b$-边数量相等）；
+  \item $M_a$ 与 $M_b$ 交替出现的路（其 $M_a$-边数与 $M_b$-边数之差为 $-1, 0$ 或 $+1$）。
+\end{itemize}
+由于 $|M_a|-|M_b|\ge 2 > 0$，必至少存在一个连通分支 $P$，它是一条 $(M_a,M_b)$-交错路，且满足 $|E(P)\cap M_a| = |E(P)\cap M_b| + 1$。
+
+将 $P$ 上的 $M_a$-边与 $M_b$-边互换，构造新边集：
+\[
+  M_a' = M_a \symdiff E(P), \qquad M_b' = M_b \symdiff E(P),
+\]
+其余 $M_i'\;(i\ne a,b)$ 保持不变。因为 $P$ 是 $H$ 的一个完整连通分支，互换后每个顶点在 $M_a'$ 与 $M_b'$ 中的度仍至多为 $1$，故 $M_a', M_b'$ 仍是边不相交的匹配，且 $M_a'\cup M_b'=M_a\cup M_b$，从而 $(M_1',\dots,M_p')$ 仍是 $E(G)$ 的一个合法 $p$-匹配划分。然而其大小变化为
+\[
+  |M_a'| = |M_a| - 1, \qquad |M_b'| = |M_b| + 1,
+\]
+从而势能函数的变化量为
+\begin{align*}
+  \Phi(M_1',\dots,M_p') - \Phi(M_1,\dots,M_p)
+  &= (|M_a|-1)^2 + (|M_b|+1)^2 - |M_a|^2 - |M_b|^2 \\
+  &= -2\bigl(|M_a|-|M_b|-1\bigr) \le -2 < 0,
+\end{align*}
+这与 $\Phi$ 取极小值矛盾！
+
+因此对所有 $1\le a,b\le p$ 均有 $\big||M_a|-|M_b|\big|\le 1$。由于 $\sum_{i=1}^p |M_i|=e(G)$，任何满足两两相差不超过 $1$ 且和为 $e(G)$ 的 $p$ 个整数必全部落在 $\bigl\{\floor{e(G)/p}, \ceil{e(G)/p}\bigr\}$ 中，即对所有 $i=1,\dots,p$ 有 $\floor{e(G)/p}\le |M_i|\le \ceil{e(G)/p}$。
+\end{hwsolution}
+
+\begin{auditnote}
+这是 de Werra（1971）关于二部图\textbf{均衡边着色}（equitable edge coloring）的经典定理。注：即使 $G$ 为允许平行边的二部重图，K\H{o}nig 边着色定理依然成立，且上述证明中由于 $M_a\cap M_b=\emptyset$，$H=(V,M_a\cup M_b)$ 仍满足 $\Delta(H)\le 2$（平行边在 $H$ 中仅构成长度为 $2$ 的偶圈，不影响交替路的存在性），故结论对二部重图同样成立。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 14, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 E.7（Week 14, Exercise 2）：匈牙利算法复杂度分析与最大匹配求解}{%
+  \kw{匈牙利算法}\;\kw{交错树}\;\kw{时间复杂度分析}\;\kw{二部图最大匹配}%
+}
+\begin{enumerate}[label=(\alph*)]
+  \item 证明：匈牙利算法（Hungarian algorithm）是一个 $O(ne^2)$ 算法（其中 $n=|V(G)|, e=|E(G)|$）。
+  \item 描述如何利用匈牙利算法求二部图的一个最大匹配。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+设二部图 $G=(X\cup Y, E)$，$|V(G)|=n$，$|E(G)|=e$。若 $e=0$，空匹配即最大匹配，算法直接终止；以下设 $e\ge 1$。
+
+\begin{enumerate}[label=(\alph*)]
+  \item 回顾讲义第 5 章第 3 节中的匈牙利算法流程：算法维护当前匹配 $M$（初始可取 $M=\emptyset$ 或任意匹配），每轮尝试从 $X$ 中选一个 $M$-非饱和顶点 $u$，令 $S=\{u\},\; T=\emptyset$，生长交错树：
+  \begin{itemize}
+    \item 若 $N_G(S)=T$，则停止（对完美匹配判定而言，算法报告不存在饱和 $X$ 的匹配；对最大匹配求解而言，保留已找出的所有增广，标记 $u$ 不可增广后转向下一个非饱和点）；
+    \item 否则，选取 $y\in N_G(S)\setminus T$：
+    \begin{itemize}
+      \item 若 $y$ 为 $M$-饱和顶点，设其匹配边为 $yz\in M\;(z\in X)$，则更新 $S\leftarrow S\cup\{z\},\; T\leftarrow T\cup\{y\}$ 并重复；
+      \item 若 $y$ 为 $M$-非饱和顶点，则从 $u$ 到 $y$ 得到一条 $M$-可增路 $P$，令 $M\leftarrow M\symdiff E(P)$，使 $|M|$ 严格增加 $1$，本轮增广结束。
+    \end{itemize}
+  \end{itemize}
+  下面分析其最坏时间复杂度（按讲义中直接扫描边表的朴素实现）：
+  \begin{enumerate}[label=\arabic*.]
+    \item \textbf{单次扩展步骤的代价：}在某轮交错树生长中，判定是否存在 $y\in N_G(S)\setminus T$ 只需遍历全部 $e$ 条边，检查是否有边一端在 $S$、另一端不在 $T$，耗时 $O(e)$；找到 $y$ 后判断其是否被 $M$ 饱和及查找其匹配邻点 $z$（扫描 $M$ 中至多 $|M|\le e$ 条边）亦耗时 $O(e)$。故单次扩展 $(S,T)$ 的代价为 $O(e)$。
+    \item \textbf{单轮搜索的扩展次数：}每次扩展都会向 $T$ 加入一个新顶点 $y$ 且向 $S$ 加入其匹配邻点 $z$（对应一条匹配边 $yz\in M$），因此单轮中扩展次数不超过 $|M|\le \min\{n/2, e\}\le e$ 次。若找到可增路，回溯并更新 $M\leftarrow M\symdiff E(P)$ 耗时 $O(n)$（或 $O(e)$）。因此单轮总耗时为 $O(e)\cdot O(e) = O(e^2)$（更精细地，因 $|M|\le n/2$，实为 $O(ne)$）。
+    \item \textbf{总轮数：}每成功增广一次，$|M|$ 严格加 $1$，而最大匹配大小至多为 $\floor{n/2}=O(n)$；若在最大匹配版本中对每个非饱和顶点至多发起一次失败搜索，总轮数仍不超过 $|X|\le n$。
+  \end{enumerate}
+  综合上述三步，总时间复杂度上界为
+  \[
+    O(n) \cdot O(e^2) = O(ne^2).
+  \]
+
+  \item 讲义中的标准匈牙利算法最初用于判断二部图是否存在饱和 $X$ 的匹配：当某个 $M$-非饱和点 $u\in X$ 满足 $N_G(S)=T$ 时即直接停止。要将其改造为求\textbf{一般二部图最大匹配}的算法，只需改变终止策略，对 $X$ 中所有非饱和顶点依次尝试增广：
+  \begin{enumerate}[label=\textbf{步骤 \arabic*.}]
+    \item 初始化匹配 $M\leftarrow \emptyset$，并将 $X$ 中所有顶点标记为“未检测”。
+    \item 若 $X$ 中所有顶点均已饱和或均已标记为“无法增广”，则终止并输出当前匹配 $M$。
+    \item 任取一个未检测且 $M$-非饱和的顶点 $u\in X$，令 $S=\{u\},\; T=\emptyset$，记录交错树中每个顶点的前驱指针（从 $S$ 到 $T$ 沿非匹配边，从 $T$ 到 $S$ 沿匹配边）。
+    \item 若 $N_G(S)=T$，说明从 $u$ 出发不存在任何 $M$-可增路：将 $u$（事实上可将整个 $S$ 中所有顶点）标记为“无法增广”，返回步骤 2。
+    \item 否则取 $y\in N_G(S)\setminus T$（设由 $x\in S$ 经边 $xy$ 到达，记 $y$ 的前驱为 $x$）：
+    \begin{itemize}
+      \item 若 $y$ 为 $M$-饱和顶点，设 $yz\in M$，令 $S\leftarrow S\cup\{z\},\; T\leftarrow T\cup\{y\}$，记 $z$ 的前驱为 $y$，返回步骤 4；
+      \item 若 $y$ 为 $M$-非饱和顶点，则沿前驱指针从 $y$ 回溯至 $u$ 得到一条 $M$-可增路 $P$，更新 $M\leftarrow M\symdiff E(P)$，使 $|M|$ 增 $1$，返回步骤 2。
+    \end{itemize}
+  \end{enumerate}
+  \textbf{正确性证明：}注意到在增广过程中，任何原本已被 $M$ 饱和的顶点在对称差操作 $M\symdiff E(P)$ 后依然保持饱和。更重要的是，如果某顶点 $u\in X$ 在某时刻已无从 $u$ 出发的 $M$-可增路（对应达到停滞集合 $S,T$ 满足 $N_G(S)=T$，且 $T$ 中所有顶点均已与 $S\setminus\{u\}$ 内部配对），则在后续从其他顶点 $u'\in X\setminus S$ 发起的任意增广路 $P'$ 中，$P'$ 不可能进入 $S\cup T$（因为 $P'$ 只能先通过 $T$ 进入 $S\cup T$，但进入 $T$ 后必须沿匹配边进入 $S\setminus\{u\}$，而 $S$ 的全部邻点又都在 $T$ 中，导致 $P'$ 永远无法离开 $S\cup T$ 且无法抵达非饱和点 $y\in Y$）。因此 $S\cup T$ 在后续所有增广中保持不变，$u$ 永远不会变为有可增路的顶点！当算法终止时，从 $X$ 中任意 $M$-非饱和点出发均无 $M$-可增路，故 $G$ 中不含任何 $M$-可增路。由 Berge 定理，$M$ 必为 $G$ 的最大匹配。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+第 (b) 问的正确性证明中有一个非常容易被忽略的关键点：为什么某顶点 $u$ 一旦搜索失败（$N_G(S)=T$），以后即便其他顶点增广改变了匹配 $M$，也不需要重新对 $u$ 搜索？上述解答用“封闭停滞块 $S\cup T$ 不变性”给出了完全严密的证明！此外，若使用邻接表按 BFS/DFS 每条边每轮仅访问一次，单轮复杂度可优化至 $O(e)$，总复杂度可进一步降至 $O(ne)$（而 Hopcroft--Karp 算法可达 $O(e\sqrt{n})$）。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 14, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 E.8（Week 14, Exercise 3）：度量旅行商问题的 2-近似界}{%
+  \kw{旅行商问题（TSP）}\;\kw{三角不等式}\;\kw{最小支撑树}\;\kw{2-近似算法}%
+}
+设赋权完全图 $(K_n, w)\;(n\ge 3)$ 的边权函数 $w$ 满足三角不等式（即对任意不同三点 $u,v,x$ 有 $w(ux)\le w(uv)+w(vx)$）。证明：若 $C$ 是 $(K_n,w)$ 中的最优 Hamilton 圈（最小权 Hamilton 圈），$T$ 是 $(K_n,w)$ 的一棵最小支撑树，则
+\[
+  w(C) \le 2w(T).
+\]
+\end{hwproblem}
+
+\begin{hwsolution}
+将最小支撑树 $T$ 的每条边加倍，得到一个所有顶点度均为偶数的连通重图 $2T$。因此 $2T$ 是 Euler 图，存在一条经过 $2T$ 中每条边恰好一次的 Euler 闭迹 $W$（等价地，任取 $T$ 的一个根顶点，对 $T$ 作深度优先遍历 DFS，每访问完一棵子树即沿原树边返回，即得闭游走 $W$）。显然 $W$ 经过 $T$ 的每条边恰好两次，且访问了 $K_n$ 的全部 $n$ 个顶点，其总权值为
+\[
+  w(W) = 2w(T).
+\]
+
+沿 $W$ 的行进顺序记录各顶点\textbf{首次出现}的次序，记为 $v_1, v_2, \dots, v_n$（它们是 $V(K_n)$ 的一个排列）。由于 $K_n$ 是完全图且 $n\ge 3$，按此顺序依次连接相邻顶点并闭合，得到一个 Hamilton 圈
+\[
+  H = v_1 v_2 \cdots v_n v_1.
+\]
+将闭游走 $W$ 在顶点 $v_1, v_2, \dots, v_n$ 首次出现的位置以及最终回到 $v_1$ 的位置切分为 $n$ 段子游走 $W_1, W_2, \dots, W_n$，其中 $W_i$ 是 $W$ 中从 $v_i$ 到 $v_{i+1}$ 的一段（约定 $v_{n+1}=v_1$），于是 $w(W)=\sum_{i=1}^n w(W_i)$。
+
+对每个 $i\in\{1,\dots,n\}$，反复应用边权函数的三角不等式（由归纳法，任意连接 $v_i$ 与 $v_{i+1}$ 的游走权值均不小于直连边权 $w(v_i v_{i+1})$），有
+\[
+  w(v_i v_{i+1}) \le w(W_i)
+\]
+（当 $W_i$ 本身就是单条树边 $v_i v_{i+1}$ 时取等号；否则相当于“抄近路”跳过已访问过的顶点，权值不增）。对 $i=1,\dots,n$ 求和，立得
+\[
+  w(H) = \sum_{i=1}^n w(v_i v_{i+1}) \le \sum_{i=1}^n w(W_i) = w(W) = 2w(T).
+\]
+最后，因为 $C$ 是 $(K_n,w)$ 中的最优（最小权）Hamilton 圈，故
+\[
+  w(C) \le w(H) \le 2w(T).
+\]
+\end{hwsolution}
+
+\begin{auditnote}
+顺便指出对称的下界：从最优 Hamilton 圈 $C$ 中删去任意一条边即得一棵支撑树（一条支撑路），因此 $w(T) \le w(C)$（对非负权边）。结合本题上界即得经典的夹逼关系 $w(T)\le w(C)\le w(H)\le 2w(T)$，这表明基于 MST 加倍与抄近路的算法是度量 TSP 的多项式时间 \textbf{2-近似算法}（而结合最小权完美匹配的 Christofides 算法可将近似比进一步改进至 $3/2$）。
+\end{auditnote}

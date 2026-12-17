@@ -1,0 +1,794 @@
+% ============================================================================
+% Appendix D: Chapter 4 Homework Solutions (Week 9 Ex 3--4, Week 10--11, Week 12 Ex 1)
+% ============================================================================
+\chapter{第 4 章习题讲义：网络流与连通度}\label{app:ch04}
+
+\begin{chaptersummary}[本附录涵盖范围]
+本附录对应正文\textbf{第 4 章（网络流与连通度）}，收录 2026 秋季学期 \textbf{Week 9（习题 3--4）}、\textbf{Week 10（习题 1--3）}、\textbf{Week 11（习题 1--3）} 以及 \textbf{Week 12（习题 1）} 共 9 道课后习题（编号为习题 D.1--D.9）。内容涵盖容量网络的流割恒等式与最大流最小割互补松弛、高最小度图的边连通度紧界、Tutte 三连通图收缩定理、有向图 $k$-强连通的 Menger 扇性质、标号法最大流演练、非负圈向量的有向圈分解、Busacker--Gowen 最小费用流算法原理，以及 Fleury 欧拉回路算法的严格正确性证明。全部解答均已对照官方参考解答与个人作业完成逐行数学审校与细节补全。
+\end{chaptersummary}
+
+% ----------------------------------------------------------------------------
+% Week 9, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 D.1（Week 9, Exercise 3）：流值与 $(x,y)$-边割的净流量恒等式}{%
+  \kw{容量网络}\;\kw{$(x,y)$-流}\;\kw{$(x,y)$-边割}\;\kw{流量守恒}\;\kw{双重求和}%
+}
+设 $N = (D_{xy}, c)$ 是一个容量网络，$B = (S, \overbar{S})$ 是 $D_{xy}$ 中的一个 $(x,y)$-边割（其中 $\overbar{S} = V(D_{xy})\setminus S$，且 $S$ 恰含 $x,y$ 之一）。证明：对 $N$ 中的任意 $(x,y)$-流 $f$，均有
+\[
+  f(B) - f^-(S) = f^+(S) - f^-(S) =
+  \begin{cases}
+    \val f,  & \text{若 } x \in S, \\[2pt]
+    -\val f, & \text{若 } y \in S.
+  \end{cases}
+\]
+\end{hwproblem}
+
+\begin{hwsolution}
+记 $D = D_{xy}$，对任意顶点 $v \in V(D)$ 与顶点子集 $S \subseteq V(D)$，分别用
+\[
+  f^+(v) = \sum_{a \in E^+(v)} f(a), \qquad f^-(v) = \sum_{a \in E^-(v)} f(a)
+\]
+表示流出与流入 $v$ 的总流量，并用
+\[
+  f(B) = f^+(S) = \sum_{a \in (S,\overbar{S})} f(a), \qquad f^-(S) = \sum_{a \in (\overbar{S},S)} f(a)
+\]
+表示由 $S$ 指向 $\overbar{S}$ 以及由 $\overbar{S}$ 指向 $S$ 的弧上流量之和。
+
+考虑对 $S$ 中所有顶点的净流出量求和：
+\[
+  \sum_{v \in S} \bigl(f^+(v) - f^-(v)\bigr)
+  = \sum_{v \in S} \sum_{a \in E^+(v)} f(a) - \sum_{v \in S} \sum_{a \in E^-(v)} f(a).
+\]
+按每条弧 $a = (u, w) \in A(D)$ 的两个端点是否属于 $S$ 进行分类统计其对上式右端的贡献：
+\begin{itemize}
+  \item 若 $u \in S$ 且 $w \in S$（包含起点与终点重合于 $S$ 内的有向环 $u = w$），则 $f(a)$ 在第一项中以 $+1$ 计入一次（来自 $v=u$），在第二项中以 $-1$ 计入一次（来自 $v=w$），净贡献为 $0$；
+  \item 若 $u \in S$ 且 $w \in \overbar{S}$（即 $a \in (S, \overbar{S}) = B$），则 $f(a)$ 仅在第一项中计入一次，净贡献为 $+f(a)$；
+  \item 若 $u \in \overbar{S}$ 且 $w \in S$（即 $a \in (\overbar{S}, S)$），则 $f(a)$ 仅在第二项中计入一次，净贡献为 $-f(a)$；
+  \item 若 $u \in \overbar{S}$ 且 $w \in \overbar{S}$，则 $f(a)$ 在两项中均不出现，净贡献为 $0$。
+\end{itemize}
+由此立得对任意子集 $S \subseteq V(D)$ 均成立的净流量基本恒等式：
+\begin{equation}\label{eq:appD-cut-balance}
+  f(B) - f^-(S) = f^+(S) - f^-(S) = \sum_{v \in S} \bigl(f^+(v) - f^-(v)\bigr).
+\end{equation}
+
+特别地，在 \eqref{eq:appD-cut-balance} 中取 $S = V(D)$（此时 $(V(D), \emptyset) = (\emptyset, V(D)) = \emptyset$），得到
+\[
+  \sum_{v \in V(D)} \bigl(f^+(v) - f^-(v)\bigr) = 0.
+\]
+由 $(x,y)$-流的流量守恒条件，对所有中间顶点 $v \in V(D)\setminus\{x,y\}$ 均有 $f^+(v) - f^-(v) = 0$。故上式化为
+\[
+  \bigl(f^+(x) - f^-(x)\bigr) + \bigl(f^+(y) - f^-(y)\bigr) = 0.
+\]
+依据流值的定义 $\val f = f^+(x) - f^-(x)$，立得收点处的净流出量为
+\[
+  f^+(y) - f^-(y) = -\bigl(f^+(x) - f^-(x)\bigr) = -\val f.
+\]
+
+最后，由于 $B = (S, \overbar{S})$ 是 $(x,y)$-边割，集合 $S$ 恰含 $x$ 与 $y$ 二者之一。将流量守恒条件代入 \eqref{eq:appD-cut-balance}，和式中至多保留一项：
+\begin{itemize}
+  \item 若 $x \in S$（从而 $y \in \overbar{S}$），则 $f(B) - f^-(S) = f^+(S) - f^-(S) = f^+(x) - f^-(x) = \val f$；
+  \item 若 $y \in S$（从而 $x \in \overbar{S}$），则 $f(B) - f^-(S) = f^+(S) - f^-(S) = f^+(y) - f^-(y) = -\val f$。
+\end{itemize}
+命题得证。
+\end{hwsolution}
+
+\begin{auditnote}
+\begin{enumerate}
+  \item 课程通常约定 $(x,y)$-边割 $(S, \overbar{S})$ 默认将源点 $x$ 置于 $S$ 侧、收点 $y$ 置于 $\overbar{S}$ 侧（如此才能保证弱对偶 $\val f \le c(S, \overbar{S})$）；本题特别放宽并同时考察 $y \in S$ 的反向情形，因此在解答中完整验证了两个分支（官方解答末尾仅写出了 $x\in S$ 的表达式）。
+  \item 上述按弧端点分类的论证对允许平行弧、反向平行弧乃至自环的一般有向图均同样成立。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 9, Exercise 4
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 D.2（Week 9, Exercise 4）：最大流与最小割的互补松弛刻画}{%
+  \kw{最大流最小割定理}\;\kw{弱对偶}\;\kw{互补松弛条件}\;\kw{残量网络}\;\kw{增广路}%
+}
+设 $N = (D_{xy}, c)$ 为容量网络，$f$ 为 $N$ 中的一个 $(x,y)$-流，$B = (S, \overbar{S})$ 为 $N$ 中的一个 $(x,y)$-边割（遵循课程约定，$x \in S$ 且 $y \in \overbar{S}$）。证明：
+\begin{enumerate}[label=(\alph*)]
+  \item 若对每条 $a \in (S, \overbar{S})$ 均有 $f(a) = c(a)$，且对每条 $a \in (\overbar{S}, S)$ 均有 $f(a) = 0$，则 $f$ 是最大流且 $B$ 是最小割；
+  \item 若 $f$ 是最大流且 $B$ 是最小割，则对每条 $a \in (S, \overbar{S})$ 均有 $f(a) = c(a)$，且对每条 $a \in (\overbar{S}, S)$ 均有 $f(a) = 0$。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+记割 $B = (S, \overbar{S})$ 的容量为 $c(B) = \sum_{a \in (S, \overbar{S})} c(a)$。对任意可行 $(x,y)$-流 $g$ 与任意 $(x,y)$-边割 $B' = (T, \overbar{T})$（其中 $x \in T, y \in \overbar{T}$），由习题 D.1（$x \in T$ 情形）以及容量限制 $0 \le g(a) \le c(a)$ 可得
+\begin{equation}\label{eq:appD-weak-duality}
+  c(B') - \val g
+  = \sum_{a \in (T, \overbar{T})} \underbrace{\bigl(c(a) - g(a)\bigr)}_{\ge 0}
+  + \sum_{a \in (\overbar{T}, T)} \underbrace{g(a)}_{\ge 0}
+  \ge 0,
+\end{equation}
+即\textbf{弱对偶不等式} $\val g \le c(B')$ 对所有可行流 $g$ 与所有 $(x,y)$-割 $B'$ 恒成立。
+
+\begin{enumerate}[label=(\alph*)]
+  \item 若 $f(a) = c(a)\;(\forall a \in (S, \overbar{S}))$ 且 $f(a) = 0\;(\forall a \in (\overbar{S}, S))$，则将 $g = f, B' = B$ 代入 \eqref{eq:appD-weak-duality} 得两项和均为 $0$，于是 $\val f = c(B)$。再结合弱对偶不等式，对任意可行 $(x,y)$-流 $g$ 与任意 $(x,y)$-边割 $B'$ 均有
+  \[
+    \val g \le c(B) = \val f \le c(B').
+  \]
+  由此立知 $f$ 是最大 $(x,y)$-流，且 $B$ 是最小 $(x,y)$-边割。
+
+  \item 设 $f$ 是最大流，$B = (S, \overbar{S})$ 是最小割。为使论证完全自洽，我们先通过残量网络证明 $\val f = c(B)$（亦即最大流最小割定理的强对偶部分）。
+
+  构造关于流 $f$ 的\textbf{残量网络} $D_f$：其顶点集为 $V(D_f) = V(D_{xy})$；对原网络中每条弧 $a = (u, v) \in A(D_{xy})$：
+  \begin{itemize}
+    \item 若 $c_f(a^+) := c(a) - f(a) > 0$，则在 $D_f$ 中加入正向残量弧 $a^+ = (u, v)$；
+    \item 若 $c_f(a^-) := f(a) > 0$，则在 $D_f$ 中加入反向残量弧 $a^- = (v, u)$。
+  \end{itemize}
+  断言 $D_f$ 中不存在从 $x$ 到 $y$ 的有向路。反设存在一条简单有向 $(x,y)$-路 $P$。由于 $P$ 不重复经过顶点，它不含自环，且对原网络中任一条弧 $a = (u,v)$，不可能同时包含 $a^+$ 与 $a^-$（否则顶点 $u,v$ 均会重复出现）。令
+  \[
+    \varepsilon = \min_{e \in A(P)} c_f(e) > 0,
+  \]
+  并在原网络中定义新流 $g$：
+  \[
+    g(a) = \begin{cases}
+      f(a) + \varepsilon, & a^+ \in A(P), \\
+      f(a) - \varepsilon, & a^- \in A(P), \\
+      f(a),               & \text{其余情形}.
+    \end{cases}
+  \]
+  由 $\varepsilon$ 的选取，对所有弧 $a$ 均有 $0 \le g(a) \le c(a)$；对每个中间顶点 $v \notin \{x,y\}$，沿 $P$ 进入与离开 $v$ 的净流量变化恰好抵消，故流量守恒保持；而在源点 $x$ 处净流出量增加 $\varepsilon$，即 $\val g = \val f + \varepsilon > \val f$，与 $f$ 是最大流矛盾！
+
+  因此，$D_f$ 中无有向 $(x,y)$-路。记 $R \subseteq V(D_{xy})$ 为在 $D_f$ 中可从 $x$ 经有向路到达的所有顶点之集。显然 $x \in R$ 且 $y \notin R$，故 $B_R = (R, \overbar{R})$ 是一个 $(x,y)$-边割。由 $R$ 的极大性，$D_f$ 中不存在从 $R$ 指向 $\overbar{R}$ 的任何残量弧，这意味着：
+  \begin{itemize}
+    \item 对任意 $a \in (R, \overbar{R})$，必有 $a^+ \notin A(D_f)$，即 $c(a) - f(a) = 0 \implies f(a) = c(a)$；
+    \item 对任意 $a \in (\overbar{R}, R)$，必有 $a^- \notin A(D_f)$，即 $f(a) = 0$。
+  \end{itemize}
+  由习题 D.1 得 $\val f = f^+(R) - f^-(R) = c(R, \overbar{R}) = c(B_R)$。又因 $B$ 是最小割，结合弱对偶不等式 \eqref{eq:appD-weak-duality} 有
+  \[
+    \val f \le c(B) \le c(B_R) = \val f,
+  \]
+  故 $c(B) = \val f$。代回 \eqref{eq:appD-weak-duality}（取 $g = f, B' = B$）得
+  \[
+    0 = c(B) - \val f
+    = \sum_{a \in (S, \overbar{S})} \underbrace{\bigl(c(a) - f(a)\bigr)}_{\ge 0}
+    + \sum_{a \in (\overbar{S}, S)} \underbrace{f(a)}_{\ge 0}.
+  \]
+  由于和式中每一项都非负，必有每一项均为 $0$，即对每条 $a \in (S, \overbar{S})$ 均有 $f(a) = c(a)$，且对每条 $a \in (\overbar{S}, S)$ 均有 $f(a) = 0$。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+本题实质上是线性规划对偶视角下最大流与最小割的\textbf{互补松弛定理}：任意最大流在\emph{任意}最小割上都必然满足“正向弧全饱和、反向弧全零流”。在构造残量网络 $D_f$ 时，将每条原弧 $a$ 产生的残量弧标记为 $a^+$ 与 $a^-$（允许重弧），并强调简单有向路 $P$ 不会同时使用 $a^+$ 与 $a^-$，即可严谨处理原网络含有平行弧或反向平行弧的情形。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 10, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 D.3（Week 10, Exercise 1）：高最小度简单图的边连通度等式 $\lambda(G)=\delta(G)$ 与紧性反例}{%
+  \kw{边连通度}\;\kw{最小度}\;\kw{边割计数}\;\kw{直径上界}\;\kw{紧性构造}%
+}
+设 $G$ 是简单图，记 $n = |V(G)|$。
+\begin{enumerate}[label=(\alph*)]
+  \item 证明：若 $\delta(G) \ge \floor{n/2}$，则 $\lambda(G) = \delta(G)$。
+  \item 构造一个满足 $\delta(G) = \floor{n/2} - 1$ 且 $\lambda(G) < \delta(G)$ 的简单图 $G$。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+\begin{enumerate}[label=(\alph*)]
+  \item 当 $n = 1$ 时，$G = K_1$，有 $\lambda(K_1) = 0 = \delta(K_1)$，结论显然成立。以下设 $n \ge 2$。
+
+  由连通度基本不等式知 $\lambda(G) \le \delta(G)$（删去最小度顶点的全部关联边即可分离该顶点），因此只需证明 $\lambda(G) \ge \delta(G)$，即对 $V(G)$ 的任意非空真子集 $X$，边割 $[X, \overbar{X}]$ 的大小均满足 $\abs{[X, \overbar{X}]} \ge \delta(G)$。
+
+  由于 $[X, \overbar{X}] = [\overbar{X}, X]$ 且 $|X| + |\overbar{X}| = n$，不妨设 $1 \le |X| \le \floor{n/2}$。因为 $G$ 是简单图，每个顶点 $v \in X$ 在 $X$ 内部至多有 $|X| - 1$ 个邻点，故至少有 $d_G(v) - (|X| - 1)$ 条关联边连向 $\overbar{X}$。对所有 $v \in X$ 求和得
+  \begin{align*}
+    \abs{[X, \overbar{X}]}
+    &\ge \sum_{v \in X} \bigl(d_G(v) - |X| + 1\bigr) \\
+    &\ge |X|\bigl(\delta(G) - |X| + 1\bigr) \\
+    &= \delta(G) + (|X| - 1)\bigl(\delta(G) - |X|\bigr).
+  \end{align*}
+  由假设 $|X| \ge 1$ 且 $|X| \le \floor{n/2} \le \delta(G)$，可知 $(|X|-1) \ge 0$ 且 $(\delta(G) - |X|) \ge 0$，从而
+  \[
+    \abs{[X, \overbar{X}]} \ge \delta(G).
+  \]
+  对所有非空真子集 $X$ 取最小值即得 $\lambda(G) \ge \delta(G)$，故 $\lambda(G) = \delta(G)$。
+
+  \item 需使 $\delta(G) > \lambda(G) \ge 0$，故须有 $\floor{n/2} - 1 \ge 1$，即 $n \ge 4$。按顶点数奇偶性分别给出极简反例：
+  \begin{itemize}
+    \item \textbf{偶数阶（$n = 2k, k \ge 2$）}：取两个不相交的 $k$ 阶完全图之并 $G = K_k \cup K_k$（最小例子为 $n=4$ 时的 $K_2 \cup K_2$）。此时每个顶点度均为 $k - 1$，故 $\delta(G) = k - 1 = \floor{n/2} - 1 \ge 1$；但 $G$ 不连通，从而 $\lambda(G) = 0 < k - 1 = \delta(G)$。
+    \item \textbf{奇数阶（$n = 2k + 1, k \ge 2$）}：取 $G = K_k \cup K_{k+1}$（最小例子为 $n=5$ 时的 $K_2 \cup K_3$）。此时 $K_k$ 中顶点度为 $k-1$，$K_{k+1}$ 中顶点度为 $k$，故 $\delta(G) = k - 1 = \floor{n/2} - 1 \ge 1$；同时 $G$ 不连通，仍有 $\lambda(G) = 0 < \delta(G)$。
+  \end{itemize}
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+\begin{enumerate}
+  \item \textbf{经由直径的替代证法（Plesn\'ik 定理）}：若简单图 $G$ 满足 $\delta(G) \ge \floor{n/2}$，则对任意不相邻的两顶点 $u, v$，其邻域均落在 $V(G)\setminus\{u,v\}$ 中，从而
+  \[
+    |N(u) \cap N(v)| = |N(u)| + |N(v)| - |N(u)\cup N(v)| \ge 2\floor{n/2} - (n-2) \ge 1
+  \]
+  （无论 $n$ 为偶数 $2k$ 还是奇数 $2k+1$，右端分别为 $2$ 与 $1$，均严格大于 $0$！），故 $\diam(G) \le 2$。而对任意满足 $\diam(G) \le 2$ 的图，取最小边割 $[X, \overbar{X}]$：不可能同时存在 $x \in X$ 在 $\overbar{X}$ 中无邻点且 $y \in \overbar{X}$ 在 $X$ 中无邻点（否则 $\operatorname{dist}_G(x,y)\ge 3$），于是必有一侧（不妨设 $X$）的每个顶点都向 $\overbar{X}$ 至少连一条边，立得 $|X| \le \abs{[X,\overbar{X}]} = \lambda(G) \le \delta(G)$，再代入上文的二次式即得 $\lambda(G) \ge \delta(G)$。
+  \item \textbf{连通反例补充}：第 (b) 问若进一步要求 $G$ 连通，则当 $n \ge 6$（即 $k = \floor{n/2} \ge 3$）时，只需在 $K_k \cup K_{n-k}$ 的两团之间额外添加一条桥边即可：此时两团内仍各有至少 $k-1 \ge 2$ 个未连桥边的顶点，故最小度保持为 $\delta(G) = k - 1 = \floor{n/2} - 1 \ge 2$，而 $G$ 连通且 $\lambda(G) = 1 < \delta(G)$。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 10, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 D.4（Week 10, Exercise 2）：Tutte 三连通图边收缩定理（1961）}{%
+  \kw{3-连通图}\;\kw{边收缩}\;\kw{极小连通分支}\;\kw{Tutte 收缩定理}\;\kw{点割集}%
+}
+设 $G$ 是至少有 $5$ 个顶点的 $3$-连通图（即 $\kappa(G)\ge 3$ 且 $|V(G)|\ge 5$）。证明：存在边 $e \in E(G)$，使得收缩边 $e$ 所得的简单图 $G \cdot e$ 仍然满足 $\kappa(G \cdot e) \ge 3$。（W.\ T.\ Tutte, 1961）
+\end{hwproblem}
+
+\begin{hwsolution}
+这里 $G \cdot e$ 表示将边 $e = uv$ 收缩为一个新顶点 $v_e$，并删去由此产生的自环、将平行边合并为单边后得到的简单图（由于点连通度仅依赖底层简单图，不妨设 $G$ 本身是简单图）。
+
+先记录 $3$-连通图的一个基本性质：
+\begin{quote}
+\emph{性质（*）}：若 $T \subseteq V(G)$ 是 $3$-连通图 $G$ 的一个 $3$-点割，则 $T$ 中每个顶点在 $G - T$ 的每个连通分支中都至少有一个邻点。
+\end{quote}
+\emph{验证}：反设存在 $t \in T$ 与 $G - T$ 的某个连通分支 $C$ 之间无边相连。由于 $G - T$ 至少有两个连通分支，集合 $W := \bigl(V(G)\setminus(T\cup V(C))\bigr) \cup \{t\}$ 非空，且在 $G - (T\setminus\{t\})$ 中 $V(C)$ 与 $W$ 之间无边相连。于是 $T\setminus\{t\}$ 是大小仅为 $2$ 的点割，与 $\kappa(G) \ge 3$ 矛盾！
+
+下面用反证法证明原定理。假设对任意边 $e = uv \in E(G)$，均有 $\kappa(G \cdot e) \le 2$。
+
+\medskip
+\noindent\textbf{第一步：将 $\kappa(G\cdot e)\le 2$ 转化为 $G$ 中的特定 $3$-点割。}
+因为 $|V(G)| \ge 5$，对任意边 $e = uv \in E(G)$，收缩图 $G \cdot e$ 满足 $|V(G \cdot e)| = |V(G)| - 1 \ge 4$。既然 $\kappa(G \cdot e) \le 2 < |V(G\cdot e)| - 1$，故 $G \cdot e$ 并非阶数不超过 $3$ 的完全图，从而必然存在一个大小至多为 $2$ 的点割 $S \subseteq V(G \cdot e)$，使得 $(G \cdot e) - S$ 不连通。
+
+我们断言 $v_e \in S$ 且 $|S| = 2$：
+\begin{itemize}
+  \item 若 $v_e \notin S$，则 $S \subseteq V(G)\setminus\{u,v\}$ 且 $|S| \le 2$。设 $A$ 是 $(G\cdot e) - S$ 中含 $v_e$ 的连通分支，$B$ 是其余某个连通分支；将 $A$ 中的 $v_e$ 还原为 $\{u,v\}$ 后，$(V(A)\setminus\{v_e\})\cup\{u,v\}$ 与 $V(B)$ 在 $G - S$ 中依然无边相连，故 $G - S$ 不连通，与 $\kappa(G) \ge 3$ 矛盾。
+  \item 故必有 $v_e \in S$。令 $S' = (S \setminus \{v_e\}) \cup \{u, v\} \subseteq V(G)$，则图 $G - S'$ 与 $(G \cdot e) - S$ 完全同构，从而 $G - S'$ 不连通。由 $\kappa(G) \ge 3$ 得 $|S'| \ge 3$；另一方面 $|S'| = |S| + 1 \le 3$，因此必有 $|S| = 2$ 且 $|S'| = 3$。
+\end{itemize}
+综上，对 $G$ 的\textbf{每一条边} $uv \in E(G)$，均存在顶点 $w \in V(G)\setminus\{u,v\}$，使得 $\{u, v, w\}$ 是 $G$ 的一个 $3$-点割。
+
+\medskip
+\noindent\textbf{第二步：选取极小分支导出矛盾。}
+考虑全体三元组 $(xy, z, C)$，其中 $xy \in E(G)$，$z \in V(G)\setminus\{x,y\}$ 使 $\{x,y,z\}$ 为 $G$ 的 $3$-点割，且 $C$ 是 $G - \{x,y,z\}$ 的一个连通分支。由 $\kappa(G)\ge 3$ 知 $E(G)\ne\emptyset$，结合第一步知该三元组集合非空。从中选取一个使 $|V(C)|$ \textbf{最小}的三元组 $(xy, z, C)$。
+
+由性质（*），顶点 $z$ 在连通分支 $C$ 中至少有一个邻点 $v \in V(C)$，从而 $zv \in E(G)$。对边 $zv$ 再次应用第一步的结论，存在顶点 $w \in V(G)\setminus\{z,v\}$，使得 $T' := \{z, v, w\}$ 是 $G$ 的一个 $3$-点割。
+
+考察边 $xy$ 的端点在 $G - T'$ 中的位置：
+\begin{itemize}
+  \item 若 $w \notin \{x, y\}$，则 $x, y \in V(G)\setminus T'$ 且由 $xy \in E(G)$ 知 $x, y$ 必落入 $G - T'$ 的\textbf{同一个}连通分支中；
+  \item 若 $w \in \{x, y\}$，则 $\{x,y\}\setminus\{w\}$ 仅含单个顶点，自然也仅落入 $G - T'$ 的一个连通分支中。
+\end{itemize}
+因此，在所有情形下，$\{x, y\}\setminus\{w\}$ 至多与 $G - T'$ 的一个连通分支相交。因为 $G - T'$ 至少有两个连通分支，故必存在 $G - T'$ 的某个连通分支 $C'$，满足
+\[
+  V(C') \cap \{x, y\} = \emptyset.
+\]
+又因 $z \in T'$ 已从 $G - T'$ 中删去，故 $V(C') \cap \{x, y, z\} = \emptyset$，于是 $C'$ 是 $G - \{x, y, z\}$ 的一个连通子图！
+
+另一方面，对 $3$-点割 $T' = \{z, v, w\}$ 与连通分支 $C'$ 应用性质（*），可知顶点 $v$ 在 $C'$ 中至少有一个邻点 $u \in V(C')$。由于 $v \in V(C)$ 且 $u, v \notin \{x, y, z\}$，边 $uv$ 属于 $G - \{x, y, z\}$。因为 $C'$ 连通且 $u \in V(C')$ 与 $v \in V(C)$ 在 $G - \{x, y, z\}$ 中相邻，所以整个连通子图 $C'$ 必被包含在 $v$ 所在的连通分支 $C$ 之内，即 $V(C') \subseteq V(C)$。
+
+最后，因为 $v \in T'$ 而 $C'$ 是 $G - T'$ 的连通分支，故 $v \notin V(C')$；然而 $v \in V(C)$。从而 $V(C') \subseteq V(C) \setminus \{v\}$，立得
+\[
+  |V(C')| \le |V(C)| - 1 < |V(C)|.
+\]
+但 $(zv, w, C')$ 亦是一个合法的三元组，这与 $(xy, z, C)$ 使 $|V(C)|$ 最小矛盾！因此反设不成立，必存在边 $e \in E(G)$ 使得 $\kappa(G \cdot e) \ge 3$。
+\end{hwsolution}
+
+\begin{auditnote}
+\begin{enumerate}
+  \item \textbf{条件 $|V(G)| \ge 5$ 的关键作用}：该条件在第一步中至关重要——它保证收缩图 $G\cdot e$ 至少有 $4$ 个顶点，从而 $\kappa(G\cdot e) \le 2$ 确实蕴含存在大小至多为 $2$ 的真点割集。当 $|V(G)| = 4$ 时定理失效：反例为 $G = K_4$（$\kappa(K_4) = 3$），但对任意边 $e$ 均有 $K_4 \cdot e \cong K_3$，其连通度仅为 $\kappa(K_3) = 2 < 3$。
+  \item 本定理是 \textbf{Tutte 轮图定理}（Wheel Theorem，1961）的核心基石：反复寻找可收缩边，说明每一个 $3$-连通图均可通过不断收缩或删边归约到某个轮图 $W_r$（反之可由轮图经加边与点分裂构造出所有 $3$-连通图）。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 10, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 D.5（Week 10, Exercise 3）：有向图 $k$-强连通的 Menger 扇引理}{%
+  \kw{有向图连通度}\;\kw{Menger 定理}\;\kw{扇引理}\;\kw{辅助顶点构造}\;\kw{反向有向图}%
+}
+设 $D$ 是有向图且 $\kappa(D) \ge k$（$k \ge 1$），设 $x_0, x_1, \dots, x_k$ 是 $D$ 中任意 $k+1$ 个互异顶点。证明：$D$ 中存在 $k$ 条有向 $(x_0, x_i)$-路 $P_i\;(i = 1, 2, \dots, k)$，它们除公共起点 $x_0$ 外两两顶点不交（即 $V(P_i)\cap V(P_j)=\{x_0\},\;\forall i\ne j$）；并且存在 $k$ 条有向 $(x_i, x_0)$-路 $Q_i\;(i = 1, 2, \dots, k)$，它们除公共终点 $x_0$ 外两两顶点不交。
+\end{hwproblem}
+
+\begin{hwsolution}
+先证明出扇（从 $x_0$ 到 $x_1, \dots, x_k$ 的有向路族）的存在性。
+
+构造新有向图 $D'$：在 $D$ 中添加一个新顶点 $y \notin V(D)$，并添加 $k$ 条有向弧 $(x_1, y), (x_2, y), \dots, (x_k, y)$，即
+\[
+  V(D') = V(D) \cup \{y\}, \qquad A(D') = A(D) \cup \bigl\{(x_i, y) : 1 \le i \le k\bigr\}.
+\]
+因为 $x_0, x_1, \dots, x_k$ 互异，所以 $D'$ 中\textbf{不含}弧 $(x_0, y)$，且 $y$ 的入邻点集恰为 $N_{D'}^-(y) = \{x_1, \dots, x_k\}$。
+
+下证 $D'$ 中不存在顶点数小于 $k$ 的 $(x_0, y)$-点分离集。任取子集 $S \subseteq V(D')\setminus\{x_0, y\}$ 且 $|S| < k$。则 $S \subseteq V(D)\setminus\{x_0\}$：
+\begin{enumerate}[label=(\roman*)]
+  \item 由于 $|\{x_1, \dots, x_k\}| = k > |S|$，必存在某个指标 $j \in \{1, \dots, k\}$ 使得 $x_j \notin S$；
+  \item 由 $\kappa(D) \ge k$ 与 $|S| < k$ 知 $D - S$ 仍为强连通有向图；由于 $x_0, x_j \in V(D - S)$，$D - S$ 中必存在一条有向 $(x_0, x_j)$-路 $P$；
+  \item 将弧 $(x_j, y)$ 接在 $P$ 的末尾，便得到 $D' - S$ 中的一条有向 $(x_0, y)$-路。
+\end{enumerate}
+由此可知，任何分离 $x_0$ 与 $y$ 的顶点集 $S \subseteq V(D')\setminus\{x_0, y\}$ 都满足 $|S| \ge k$，即 $\kappa_{D'}(x_0, y) \ge k$。
+
+由于 $(x_0, y) \notin A(D')$，由有向图的\textbf{点形式 Menger 定理}，$D'$ 中存在 $k$ 条内部顶点不交的有向 $(x_0, y)$-路 $P'_1, P'_2, \dots, P'_k$。考察每条路 $P'_r$ 上紧邻终点 $y$ 的前驱顶点 $u_r$：
+\begin{itemize}
+  \item 由 $N_{D'}^-(y) = \{x_1, \dots, x_k\}$，每个 $u_r$ 都属于 $\{x_1, \dots, x_k\}$（特别地 $u_r \ne x_0$，故 $u_r$ 均为 $P'_r$ 的内部顶点）；
+  \item 因 $P'_1, \dots, P'_k$ 内部顶点两两不交，这 $k$ 个前驱顶点 $u_1, \dots, u_k$ 必互不相同，因而恰是 $\{x_1, \dots, x_k\}$ 的一个排列。
+\end{itemize}
+适当重排指标使得 $u_i = x_i\;(1\le i\le k)$，并从 $P'_i$ 中删去末弧 $(x_i, y)$ 与顶点 $y$，即得 $D$ 中的 $k$ 条有向 $(x_0, x_i)$-路 $P_1, P_2, \dots, P_k$。由于 $V(P_i)\setminus\{x_0\} = V(P'_i)\setminus\{x_0, y\}$，且 $P'_1, \dots, P'_k$ 内部顶点不交，立得
+\[
+  V(P_i) \cap V(P_j) = \{x_0\} \qquad (1 \le i < j \le k).
+\]
+
+最后证明入扇（从 $x_1, \dots, x_k$ 到 $x_0$ 的有向路族）的存在性。记 $D^{-1}$ 为将 $D$ 中所有弧反向后得到的反向有向图。对任意顶点子集 $S \subseteq V(D)$，$D^{-1} - S = (D - S)^{-1}$ 强连通当且仅当 $D - S$ 强连通，因此 $\kappa(D^{-1}) = \kappa(D) \ge k$。对 $D^{-1}$ 应用前述结论，存在 $k$ 条除公共起点 $x_0$ 外两两顶点不交的有向 $(x_0, x_i)$-路 $\widetilde{Q}_1, \dots, \widetilde{Q}_k$。将每条路 $\widetilde{Q}_i$ 上所有弧反向，即得 $D$ 中满足 $V(Q_i)\cap V(Q_j)=\{x_0\}\;(i\ne j)$ 的有向 $(x_i, x_0)$-路 $Q_1, \dots, Q_k$。
+\end{hwsolution}
+
+\begin{auditnote}
+\begin{enumerate}
+  \item \textbf{原题英文表述澄清}：第 10 周作业原题写作“$k$ internally vertex-disjoint $(x_0, x_i)$-paths $\dots$, $i=1,2,\dots,k$”，字面上容易与“对每个固定的 $i$ 各有 $k$ 条内部不交的 $(x_0, x_i)$-路”（这直接是 Menger 定理，无需 $k+1$ 个顶点）混淆。结合题意给出了 $k+1$ 个顶点以及教材与官方参考解答，本题所证正是无向图 \textbf{Dirac 扇引理}（Fan Lemma）的有向图推广，即由 $x_0$ 指向（或汇聚于 $x_0$ 的）$k$ 个端点的点不交有向扇。
+  \item 证明中需注意确认 $(x_0, y) \notin A(D')$（由 $x_0, x_1, \dots, x_k$ 互异保证），这是直接套用点形式 Menger 定理的前提条件。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 11, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 D.6（Week 11, Exercise 1）：标号法求解容量网络的最大流}{%
+  \kw{Ford--Fulkerson 标号法}\;\kw{Edmonds--Karp 广度优先策略}\;\kw{增广路}\;\kw{最小割验证}%
+}
+使用标号法求下图所示容量网络 $N = (D_{xy}, c)$ 中的一个最大 $(x,y)$-流（设容量参数 $m \ge 1$，为正整数）。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \node[gnode, minimum size=7pt, label=left:$x$]    (x)  at (0, 0) {};
+  \node[gnode, minimum size=7pt, label=above:$x_1$] (x1) at (2.2, 1.35) {};
+  \node[gnode, minimum size=7pt, label=above:$x_2$] (x2) at (5.0, 1.35) {};
+  \node[gnode, minimum size=7pt, label=above:$x_3$] (x3) at (7.8, 1.35) {};
+  \node[gnode, minimum size=7pt, label=below:$x_4$] (x4) at (2.2, -1.35) {};
+  \node[gnode, minimum size=7pt, label=below:$x_5$] (x5) at (5.0, -1.35) {};
+  \node[gnode, minimum size=7pt, label=below:$x_6$] (x6) at (7.8, -1.35) {};
+  \node[gnode, minimum size=7pt, label=right:$y$]   (y)  at (10.0, 0) {};
+
+  \draw[gdir] (x)  -- node[above left, font=\small]  {$m$} (x1);
+  \draw[gdir] (x1) -- node[above, font=\small]       {$m$} (x2);
+  \draw[gdir] (x2) -- node[above, font=\small]       {$m$} (x3);
+  \draw[gdir] (x3) -- node[above right, font=\small] {$m$} (y);
+
+  \draw[gdir] (x)  -- node[below left, font=\small]  {$m$} (x4);
+  \draw[gdir] (x4) -- node[below, font=\small]       {$m$} (x5);
+  \draw[gdir] (x5) -- node[below, font=\small]       {$m$} (x6);
+  \draw[gdir] (x6) -- node[below right, font=\small] {$m$} (y);
+
+  \draw[gdir] (x5) to[bend left=22] node[left, font=\small]  {$1$} (x2);
+  \draw[gdir] (x2) to[bend left=22] node[right, font=\small] {$1$} (x5);
+\end{tikzpicture}
+\end{center}
+\end{hwproblem}
+
+\begin{hwsolution}
+采用广度优先扫描（先进先出队列 $L$，即 Edmonds--Karp 标号法策略），从零流 $f \equiv 0$（$\val f = 0$）出发逐步寻找 $f$-增广路。下文中，弧旁标注 $(f(a), c(a))$ 表示当前流量与容量，顶点旁标注 $(u^{\pm}, \sigma(v))$ 表示标号，粗红色弧表示本轮找到的增广路。
+
+\medskip
+\noindent\textbf{第一轮标号与增广：}初始化源点标号 $x: (-, \infty)$，队列 $L = [x]$。按队首依次扫描（同层按编号从小到大），标号过程如下表所示：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{cll}
+  \toprule
+  \textbf{当前扫描顶点} & \textbf{新标号顶点及标号} & \textbf{扫描后队列 $L$} \\
+  \midrule
+  ---   & $x: (-, \infty)$ & $[x]$ \\
+  $x$   & $x_1: (x^+, m),\; x_4: (x^+, m)$ & $[x_1, x_4]$ \\
+  $x_1$ & $x_2: (x_1^+, m)$ & $[x_4, x_2]$ \\
+  $x_4$ & $x_5: (x_4^+, m)$ & $[x_2, x_5]$ \\
+  $x_2$ & $x_3: (x_2^+, m)$（$x_5$ 已标号） & $[x_5, x_3]$ \\
+  $x_5$ & $x_6: (x_5^+, m)$（$x_2$ 已标号） & $[x_3, x_6]$ \\
+  $x_3$ & $y: (x_3^+, m)$ & $[x_6, y]$（$y$ 已标号，停止） \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+从 $y$ 逆向回溯标号，得到第一条 $f$-增广路与可增流量：
+\[
+  P_1 = x \to x_1 \to x_2 \to x_3 \to y, \qquad \sigma_{P_1}(y) = m.
+\]
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.92]
+  \node[gnode, minimum size=7pt] (x)  at (0, 0) {};
+  \node[gnode, minimum size=7pt] (x1) at (2.4, 1.45) {};
+  \node[gnode, minimum size=7pt] (x2) at (5.6, 1.45) {};
+  \node[gnode, minimum size=7pt] (x3) at (8.8, 1.45) {};
+  \node[gnode, minimum size=7pt] (x4) at (2.4, -1.45) {};
+  \node[gnode, minimum size=7pt] (x5) at (5.6, -1.45) {};
+  \node[gnode, minimum size=7pt] (x6) at (8.8, -1.45) {};
+  \node[gnode, minimum size=7pt] (y)  at (11.2, 0) {};
+
+  \node[left=3pt of x, font=\footnotesize] {$x\,\textcolor{ThmColor}{(-,\infty)}$};
+  \node[above=3pt of x1, font=\footnotesize] {$x_1\,\textcolor{ThmColor}{(x^+,m)}$};
+  \node[above=3pt of x2, font=\footnotesize] {$x_2\,\textcolor{ThmColor}{(x_1^+,m)}$};
+  \node[above=3pt of x3, font=\footnotesize] {$x_3\,\textcolor{ThmColor}{(x_2^+,m)}$};
+  \node[below=3pt of x4, font=\footnotesize] {$x_4\,\textcolor{ThmColor}{(x^+,m)}$};
+  \node[below=3pt of x5, font=\footnotesize] {$x_5\,\textcolor{ThmColor}{(x_4^+,m)}$};
+  \node[below=3pt of x6, font=\footnotesize] {$x_6\,\textcolor{ThmColor}{(x_5^+,m)}$};
+  \node[right=3pt of y, font=\footnotesize] {$y\,\textcolor{ThmColor}{(x_3^+,m)}$};
+
+  \draw[ghighlight, ->] (x)  -- node[above left, font=\scriptsize, text=ConjColor]  {$(0,m)$} (x1);
+  \draw[ghighlight, ->] (x1) -- node[below, font=\scriptsize, text=ConjColor]       {$(0,m)$} (x2);
+  \draw[ghighlight, ->] (x2) -- node[below, font=\scriptsize, text=ConjColor]       {$(0,m)$} (x3);
+  \draw[ghighlight, ->] (x3) -- node[above right, font=\scriptsize, text=ConjColor] {$(0,m)$} (y);
+
+  \draw[gdir] (x)  -- node[below left, font=\scriptsize]  {$(0,m)$} (x4);
+  \draw[gdir] (x4) -- node[above, font=\scriptsize]       {$(0,m)$} (x5);
+  \draw[gdir] (x5) -- node[above, font=\scriptsize]       {$(0,m)$} (x6);
+  \draw[gdir] (x6) -- node[below right, font=\scriptsize] {$(0,m)$} (y);
+
+  \draw[gdir] (x5) to[bend left=20] node[left, font=\scriptsize]  {$(0,1)$} (x2);
+  \draw[gdir] (x2) to[bend left=20] node[right, font=\scriptsize] {$(0,1)$} (x5);
+\end{tikzpicture}
+\end{center}
+沿 $P_1$ 上每条弧增流 $m$，清除全部标号，得到新流（流量 $\val f = m$）。
+
+\medskip
+\noindent\textbf{第二轮标号与增广：}重新置 $x: (-, \infty)$、$L = [x]$。此时弧 $(x, x_1)$ 已饱和，故扫描 $x$ 仅标号 $x_4$。因 $m \ge 1$，有 $\min(m, 1) = 1$（若 $0 < m < 1$，下表中 $x_2, x_1$ 的增量改为 $m$ 即可）。标号过程如下：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{cll}
+  \toprule
+  \textbf{当前扫描顶点} & \textbf{新标号顶点及标号} & \textbf{扫描后队列 $L$} \\
+  \midrule
+  ---   & $x: (-, \infty)$ & $[x]$ \\
+  $x$   & $x_4: (x^+, m)$ & $[x_4]$ \\
+  $x_4$ & $x_5: (x_4^+, m)$ & $[x_5]$ \\
+  $x_5$ & $x_2: (x_5^+, 1),\; x_6: (x_5^+, m)$ & $[x_2, x_6]$ \\
+  $x_2$ & $x_1: (x_2^-, 1)$（经反向弧 $(x_1, x_2)$） & $[x_6, x_1]$ \\
+  $x_6$ & $y: (x_6^+, m)$ & $[x_1, y]$（$y$ 已标号，停止） \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+从 $y$ 逆向回溯标号，得到第二条 $f$-增广路与可增流量：
+\[
+  P_2 = x \to x_4 \to x_5 \to x_6 \to y, \qquad \sigma_{P_2}(y) = m.
+\]
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.92]
+  \node[gnode, minimum size=7pt] (x)  at (0, 0) {};
+  \node[gnode, minimum size=7pt] (x1) at (2.4, 1.45) {};
+  \node[gnode, minimum size=7pt] (x2) at (5.6, 1.45) {};
+  \node[gnode, minimum size=7pt] (x3) at (8.8, 1.45) {};
+  \node[gnode, minimum size=7pt] (x4) at (2.4, -1.45) {};
+  \node[gnode, minimum size=7pt] (x5) at (5.6, -1.45) {};
+  \node[gnode, minimum size=7pt] (x6) at (8.8, -1.45) {};
+  \node[gnode, minimum size=7pt] (y)  at (11.2, 0) {};
+
+  \node[left=3pt of x, font=\footnotesize] {$x\,\textcolor{ThmColor}{(-,\infty)}$};
+  \node[above=3pt of x1, font=\footnotesize] {$x_1\,\textcolor{ThmColor}{(x_2^-,1)}$};
+  \node[above=3pt of x2, font=\footnotesize] {$x_2\,\textcolor{ThmColor}{(x_5^+,1)}$};
+  \node[above=3pt of x3, font=\footnotesize] {$x_3$};
+  \node[below=3pt of x4, font=\footnotesize] {$x_4\,\textcolor{ThmColor}{(x^+,m)}$};
+  \node[below=3pt of x5, font=\footnotesize] {$x_5\,\textcolor{ThmColor}{(x_4^+,m)}$};
+  \node[below=3pt of x6, font=\footnotesize] {$x_6\,\textcolor{ThmColor}{(x_5^+,m)}$};
+  \node[right=3pt of y, font=\footnotesize] {$y\,\textcolor{ThmColor}{(x_6^+,m)}$};
+
+  \draw[gdir] (x)  -- node[above left, font=\scriptsize]  {$(m,m)$} (x1);
+  \draw[gdir] (x1) -- node[below, font=\scriptsize]       {$(m,m)$} (x2);
+  \draw[gdir] (x2) -- node[below, font=\scriptsize]       {$(m,m)$} (x3);
+  \draw[gdir] (x3) -- node[above right, font=\scriptsize] {$(m,m)$} (y);
+
+  \draw[ghighlight, ->] (x)  -- node[below left, font=\scriptsize, text=ConjColor]  {$(0,m)$} (x4);
+  \draw[ghighlight, ->] (x4) -- node[above, font=\scriptsize, text=ConjColor]       {$(0,m)$} (x5);
+  \draw[ghighlight, ->] (x5) -- node[above, font=\scriptsize, text=ConjColor]       {$(0,m)$} (x6);
+  \draw[ghighlight, ->] (x6) -- node[below right, font=\scriptsize, text=ConjColor] {$(0,m)$} (y);
+
+  \draw[gdir] (x5) to[bend left=20] node[left, font=\scriptsize]  {$(0,1)$} (x2);
+  \draw[gdir] (x2) to[bend left=20] node[right, font=\scriptsize] {$(0,1)$} (x5);
+\end{tikzpicture}
+\end{center}
+沿 $P_2$ 上每条弧增流 $m$，清除标号，此时流量 $\val f = 2m$。
+
+\medskip
+\noindent\textbf{第三轮扫描（终止与最优性验证）：}重新置 $x: (-, \infty)$、$L = [x]$。由于从 $x$ 出发的两条弧 $(x, x_1)$ 与 $(x, x_4)$ 均已饱和，且 $x$ 无入弧，扫描 $x$ 后无新顶点被标号，$L = \emptyset$，算法终止。
+
+此时已标号顶点集为 $S = \{x\}$，对应的 $(x,y)$-边割 $B = (\{x\}, V\setminus\{x\}) = \{(x, x_1), (x, x_4)\}$ 满足
+\[
+  c(B) = c(x, x_1) + c(x, x_4) = 2m = \val f,
+\]
+验证所得流 $f$ 为最大 $(x,y)$-流（最大流值为 $2m$），其各弧流量如下图所示：
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.92]
+  \node[gnode, fill=ThmBg, draw=ThmColor, minimum size=7pt] (x)  at (0, 0) {};
+  \node[gnode, minimum size=7pt] (x1) at (2.4, 1.35) {};
+  \node[gnode, minimum size=7pt] (x2) at (5.6, 1.35) {};
+  \node[gnode, minimum size=7pt] (x3) at (8.8, 1.35) {};
+  \node[gnode, minimum size=7pt] (x4) at (2.4, -1.35) {};
+  \node[gnode, minimum size=7pt] (x5) at (5.6, -1.35) {};
+  \node[gnode, minimum size=7pt] (x6) at (8.8, -1.35) {};
+  \node[gnode, minimum size=7pt] (y)  at (11.2, 0) {};
+
+  \node[left=3pt of x, font=\footnotesize] {$x\,\textcolor{ThmColor}{(-,\infty)}$};
+  \node[above=3pt of x1, font=\footnotesize] {$x_1$};
+  \node[above=3pt of x2, font=\footnotesize] {$x_2$};
+  \node[above=3pt of x3, font=\footnotesize] {$x_3$};
+  \node[below=3pt of x4, font=\footnotesize] {$x_4$};
+  \node[below=3pt of x5, font=\footnotesize] {$x_5$};
+  \node[below=3pt of x6, font=\footnotesize] {$x_6$};
+  \node[right=3pt of y, font=\footnotesize] {$y$};
+
+  \draw[ghighlightblue, ->] (x)  -- node[above left, font=\scriptsize, text=ThmColor]  {$(m,m)$} (x1);
+  \draw[ghighlightblue, ->] (x1) -- node[above, font=\scriptsize, text=ThmColor]       {$(m,m)$} (x2);
+  \draw[ghighlightblue, ->] (x2) -- node[above, font=\scriptsize, text=ThmColor]       {$(m,m)$} (x3);
+  \draw[ghighlightblue, ->] (x3) -- node[above right, font=\scriptsize, text=ThmColor] {$(m,m)$} (y);
+
+  \draw[ghighlightblue, ->] (x)  -- node[below left, font=\scriptsize, text=ThmColor]  {$(m,m)$} (x4);
+  \draw[ghighlightblue, ->] (x4) -- node[below, font=\scriptsize, text=ThmColor]       {$(m,m)$} (x5);
+  \draw[ghighlightblue, ->] (x5) -- node[below, font=\scriptsize, text=ThmColor]       {$(m,m)$} (x6);
+  \draw[ghighlightblue, ->] (x6) -- node[below right, font=\scriptsize, text=ThmColor] {$(m,m)$} (y);
+
+  \draw[gdir] (x5) to[bend left=20] node[left, font=\scriptsize]  {$(0,1)$} (x2);
+  \draw[gdir] (x2) to[bend left=20] node[right, font=\scriptsize] {$(0,1)$} (x5);
+
+  % Minimum cut dashed curve separating {x} from the rest
+  \draw[dashed, thick, color=ConjColor] (1.05, 1.55) to[bend left=18] (1.05, -1.55);
+  \node[font=\scriptsize\sffamily, text=ConjColor, anchor=north] at (0.35, -1.65) {最小割 $B=(\{x\},\overbar{\{x\}})$};
+\end{tikzpicture}
+\end{center}
+\end{hwsolution}
+
+\begin{auditnote}
+本题网络是教材中说明 \textbf{Ford--Fulkerson 伪多项式退化现象} 与 \textbf{Edmonds--Karp 最短增广路改进} 的经典教学示例！如果标号法不遵循广度优先（队列 $L$）而任选增广路，例如交替选取经过中间容量为 $1$ 的弧之长路径 $x\to x_1\to x_2\to x_5\to x_6\to y$ 与 $x\to x_4\to x_5\to x_2\to x_3\to y$（甚至退流反向弧），每次仅能增流 $1$ 单位，需多达 $2m$ 轮才能收敛（与容量数值 $m$ 成正比，对输入比特数呈指数级）；而使用广度优先队列后，每次必选弧数最少的增广路，仅需 $2$ 轮即告终止，完全独立于 $m$ 的大小。
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 11, Exercise 2
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 D.7（Week 11, Exercise 2）：非负圈向量的有向圈非负线性分解}{%
+  \kw{圈向量}\;\kw{流量守恒}\;\kw{有向圈分解}\;\kw{支撑弧集归纳}%
+}
+证明：若 $f$ 是有向图 $D$ 的一个非负圈向量（即对每条弧 $a\in A(D)$ 有 $f(a)\ge 0$，且对每个顶点 $v\in V(D)$ 满足流量守恒 $f^+(v) = f^-(v)$），则 $f$ 可表示为有向圈特征向量的非负线性组合：
+\[
+  f = \sum_{C \in \mathcal{C}(D)} \lambda(C)\chi^C,
+\]
+其中 $\lambda(C) \ge 0$，$\mathcal{C}(D)$ 是 $D$ 中所有有向圈的集合，$\chi^C$ 是有向圈 $C$ 的关联（特征）向量，即
+\[
+  \chi^C(a) = \begin{cases}
+    1, & \text{若 } a \in A(C), \\
+    0, & \text{其余情形}.
+  \end{cases}
+\]
+\end{hwproblem}
+
+\begin{hwsolution}
+记 $f$ 的\textbf{支撑弧集}为
+\[
+  \operatorname{supp}(f) = \bigl\{a \in A(D) : f(a) > 0\bigr\}.
+\]
+对支撑弧集的大小 $s = \abs{\operatorname{supp}(f)}$ 施行数学归纳。
+
+\begin{itemize}
+  \item \textbf{归纳基础（$s = 0$）}：此时 $f \equiv 0$，只需对所有 $C \in \mathcal{C}(D)$ 取 $\lambda(C) = 0$，分解显然成立。
+
+  \item \textbf{归纳步骤（$s \ge 1$）}：假定对所有支撑弧数严格小于 $s$ 的非负圈向量，结论均成立。考察由支撑弧集诱导的子有向图 $H = (V(H), A(H))$，其中 $A(H) = \operatorname{supp}(f)$，$V(H)$ 为 $A(H)$ 中至少一条弧的端点全体。因 $s \ge 1$，$V(H) \ne \emptyset$。
+
+  我们断言 $H$ 中每个顶点的出度均满足 $d_H^+(v) \ge 1$：任取 $v \in V(H)$，若 $v$ 本身已有属于 $A(H)$ 的出弧则 $d_H^+(v) \ge 1$；否则 $v$ 必有至少一条属于 $A(H)$ 的入弧 $a_0$，于是
+  \[
+    f^+(v) = f^-(v) \ge f(a_0) > 0,
+  \]
+  从而必然存在至少一条出弧 $b \in E^+(v)$ 满足 $f(b) > 0$，即 $b \in A(H)$，故仍有 $d_H^+(v) \ge 1$。
+
+  任取 $v_0 \in V(H)$，从 $v_0$ 出发不断沿 $H$ 的出弧前进，生成顶点与弧序列 $v_0, a_0, v_1, a_1, v_2, \dots$（其中 $a_i = (v_i, v_{i+1}) \in A(H)$）。由于 $V(H)$ 有限，必存在首次重复顶点的下标 $q \ge 1$，满足 $v_q = v_p$（其中 $0 \le p < q$），且 $v_p, v_{p+1}, \dots, v_{q-1}$ 互异。于是
+  \[
+    C = v_p a_p v_{p+1} \cdots a_{q-1} v_q
+  \]
+  是 $H$（也是 $D$）中的一个有向圈（当 $q = p+1$ 时为有向自环，同样视为有向圈），且 $A(C) \subseteq \operatorname{supp}(f)$。
+
+  令
+  \[
+    t = \min_{a \in A(C)} f(a) > 0, \qquad f' = f - t\chi^C.
+  \]
+  逐项验证 $f'$ 的性质：
+  \begin{enumerate}[label=(\roman*)]
+    \item \textbf{非负性}：对 $a \notin A(C)$，$f'(a) = f(a) \ge 0$；对 $a \in A(C)$，由 $t$ 的极小性，$f'(a) = f(a) - t \ge 0$。
+    \item \textbf{圈向量性质}：对任意顶点 $v \in V(D)$，有向圈 $C$ 在 $v$ 处的入弧数与出弧数相等（均为 $0$ 或 $1$），故 $(\chi^C)^+(v) - (\chi^C)^-(v) = 0$。由线性性得
+    \[
+      (f')^+(v) - (f')^-(v) = \bigl(f^+(v) - f^-(v)\bigr) - t\bigl((\chi^C)^+(v) - (\chi^C)^-(v)\bigr) = 0.
+    \]
+    \item \textbf{支撑弧数严格减少}：由于 $0 \le f'(a) \le f(a)$，有 $\operatorname{supp}(f') \subseteq \operatorname{supp}(f)$；且存在使 $t$ 达到最小值的弧 $a^* \in A(C) \subseteq \operatorname{supp}(f)$，其满足 $f'(a^*) = f(a^*) - t = 0$，故 $a^* \notin \operatorname{supp}(f')$。从而 $\abs{\operatorname{supp}(f')} \le s - 1 < s$。
+  \end{enumerate}
+  对 $f'$ 应用归纳假设，存在非负系数 $\{\lambda'(C')\}_{C'\in\mathcal{C}(D)}$ 使 $f' = \sum_{C'\in\mathcal{C}(D)} \lambda'(C')\chi^{C'}$。将其加上 $t\chi^C$（即将 $C$ 的系数由 $\lambda'(C)$ 增至 $\lambda'(C) + t > 0$，其余不变），即得 $f$ 的非负有向圈线性分解。
+\end{itemize}
+由数学归纳法，命题对所有非负圈向量成立。
+\end{hwsolution}
+
+\begin{auditnote}
+上述归纳构造同时给出两条极有用的推论：
+\begin{enumerate}
+  \item \textbf{稀疏性上界}：每步剥离至少消除一条支撑弧，故分解中严格为正的系数 $\lambda(C) > 0$ 至多有 $\abs{\operatorname{supp}(f)} \le |A(D)|$ 个；
+  \item \textbf{整性保持}：若 $f$ 为整值非负圈向量，则每步所取 $t = \min_{a\in A(C)} f(a)$ 均为正整数，因而全部系数 $\lambda(C)$ 均为非负整数。本题正是下一题（Busacker--Gowen 最小费用流定理）最自然的流分解工具！
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 11, Exercise 3
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 D.8（Week 11, Exercise 3）：Busacker--Gowen 最小费用流定理（1961）}{%
+  \kw{最小费用流}\;\kw{增量费用网络 $D(f)$}\;\kw{最短路}\;\kw{负圈判别准则}\;\kw{Busacker--Gowen 定理}%
+}
+设 $N = (D_{xy}, c, b)$ 为带单位费用 $b: A(D_{xy}) \to \R$ 的容量费用网络，$f$ 为 $N$ 中的一个 $(x,y)$-流，$P$ 为所有 $f$-增广路中单位费用 $b(P, f)$ 最小的一条增广路；设 $\tilde{f}$ 是沿 $P$ 修正所得的新 $(x,y)$-流。（R.\ G.\ Busacker \& P.\ J.\ Gowen, 1961）
+\begin{enumerate}[label=(\alph*)]
+  \item 证明：若 $f$ 是（同流量值下的）最小费用流，则 $\tilde{f}$ 也是（流量值为 $\val\tilde{f}$ 下的）最小费用流。
+  \item 证明：在 $D$ 中寻找最小费用 $f$-增广路，等价于在增量费用网络 $D(f)$ 中寻找最短有向 $(x,y)$-路。
+\end{enumerate}
+\end{hwproblem}
+
+\begin{hwsolution}
+为便于论证，先证 (b)，再给出 (a) 的两种证明（直接基于习题 D.7 圈分解的自洽证法，以及基于负圈判别定理的官方弧抵消证法）。
+
+回忆增量费用网络 $D(f)$ 的构造：顶点集为 $V(D(f)) = V(D)$；对每条原弧 $a = (u, v) \in A(D)$：
+\begin{itemize}
+  \item 若 $f(a) < c(a)$，则在 $D(f)$ 中加入正向弧 $a^+ = (u, v)$，赋以残量容量 $c_f(a^+) = c(a) - f(a) > 0$ 与弧长 $\ell(a^+) = b(a)$；
+  \item 若 $f(a) > 0$，则在 $D(f)$ 中加入反向弧 $a^- = (v, u)$，赋以残量容量 $c_f(a^-) = f(a) > 0$ 与弧长 $\ell(a^-) = -b(a)$。
+\end{itemize}
+对 $D$ 中任意一条（简单）$f$-增广 $(x,y)$-路 $P$，记 $P^+$ 与 $P^-$ 分别为 $P$ 的正向弧集与反向弧集，则 $P$ 的单位增广费用为
+\[
+  b(P, f) = \sum_{a \in P^+} b(a) - \sum_{a \in P^-} b(a).
+\]
+
+\begin{enumerate}[label=(\alph*)]
+  \item[(b)] \textbf{证明 (b)}：考察映射
+  \[
+    P \;\longmapsto\; P' := \bigl\{a^+ : a \in P^+\bigr\} \cup \bigl\{a^- : a \in P^-\bigr\}.
+  \]
+  一方面，若 $P$ 是 $D$ 中一条简单 $f$-增广 $(x,y)$-路，则对每条 $a \in P^+$ 有 $f(a) < c(a)$（故 $a^+ \in A(D(f))$），对每条 $a \in P^-$ 有 $f(a) > 0$（故 $a^- \in A(D(f))$），因此 $P'$ 是 $D(f)$ 中的一条简单有向 $(x,y)$-路。另一方面，对 $D(f)$ 中任意简单有向 $(x,y)$-路 $P'$，由于 $P'$ 不重复经过顶点，它不含自环，且对每条原弧 $a = (u,v)$ 不可能同时包含 $a^+$ 与 $a^-$（否则 $u, v$ 均重复出现）；将 $P'$ 中每条 $a^+$ 还原为正向通过 $a$、每条 $a^-$ 还原为反向通过 $a$，便唯一对应 $D$ 中的一条简单 $f$-增广 $(x,y)$-路 $P$。
+
+  此外，在此双射下，有向路 $P'$ 在 $D(f)$ 中的总长度恰为
+  \[
+    \ell(P') = \sum_{a \in P^+} \ell(a^+) + \sum_{a \in P^-} \ell(a^-)
+             = \sum_{a \in P^+} b(a) - \sum_{a \in P^-} b(a)
+             = b(P, f).
+  \]
+  因此，$P$ 在 $D$ 中达到所有 $f$-增广路的最小费用 $b(P, f)$，当且仅当其对应路径 $P'$ 是 $D(f)$ 中的最短有向 $(x,y)$-路。
+
+  \item[(a)] \textbf{证明 (a)}：设 $\tilde{f}$ 是沿最小费用 $f$-增广路 $P$ 增流 $\theta$ 所得的新流（其中 $0 < \theta \le \sigma(P) = \min_{e \in A(P')} c_f(e)$），则 $\val\tilde{f} = \val f + \theta$ 且 $b(\tilde{f}) = b(f) + \theta\, b(P, f)$。先验证 $D(f)$ 不含负长有向圈：
+
+  \emph{引理（最小费用流的无负圈性）}：若 $f$ 是最小费用流，则 $D(f)$ 中不存在总长度 $\ell(C) < 0$ 的有向圈 $C$。
+  \emph{证明}：反设存在简单有向圈 $C$ 满足 $\ell(C) < 0$。对每条原弧 $a$，$C$ 不可能同时包含 $a^+$ 与 $a^-$（因 $C$ 为简单圈，唯一可能是二元圈 $\{a^+, a^-\}$，但其长度 $b(a)+(-b(a))=0$，并非负长）。令 $\varepsilon = \min_{e\in A(C)} c_f(e) > 0$，对 $a^+\in A(C)$ 令 $f^*(a) = f(a)+\varepsilon$，对 $a^-\in A(C)$ 令 $f^*(a) = f(a)-\varepsilon$，其余不变，则 $f^*$ 是可行 $(x,y)$-流且 $\val f^* = \val f$，但 $b(f^*) = b(f) + \varepsilon\,\ell(C) < b(f)$，与 $f$ 的最小费用性矛盾！
+
+  下面给出证明 (a) 的两种方法：
+
+  \medskip
+  \noindent\textbf{证法一（经由习题 D.7 非负圈分解，完全自洽）：}
+  任取一个满足 $\val g = \val\tilde{f} = \val f + \theta$ 的可行 $(x,y)$-流 $g$，我们证明 $b(g) \ge b(\tilde{f})$。
+
+  在 $D(f)$ 上由流差 $g - f$ 定义非负向量 $h: A(D(f)) \to \R_{\ge 0}$：对每条原弧 $a \in A(D)$，
+  \begin{itemize}
+    \item 若 $g(a) > f(a)$，则 $f(a) < g(a) \le c(a)$，故 $a^+ \in A(D(f))$，置 $h(a^+) = g(a) - f(a) > 0$（若 $a^-$ 亦存在则置 $h(a^-) = 0$）；
+    \item 若 $g(a) < f(a)$，则 $f(a) > g(a) \ge 0$，故 $a^- \in A(D(f))$，置 $h(a^-) = f(a) - g(a) > 0$（若 $a^+$ 亦存在则置 $h(a^+) = 0$）；
+    \item 若 $g(a) = f(a)$，则将 $a^+, a^-$（若存在）上的 $h$ 均置为 $0$。
+  \end{itemize}
+  直接核算可知：
+  \begin{enumerate}[label=(\roman*)]
+    \item $h$ 的净流出量满足 $h^+(x)-h^-(x) = \val g - \val f = \theta$，$h^+(y)-h^-(y) = -\theta$，且对一切 $v \notin \{x,y\}$ 有 $h^+(v)-h^-(v) = 0$；
+    \item $h$ 的总费用满足
+    \begin{align*}
+      \sum_{e \in A(D(f))} \ell(e) h(e)
+      &= \sum_{g(a)>f(a)} b(a)\bigl(g(a)-f(a)\bigr) + \sum_{g(a)<f(a)} \bigl(-b(a)\bigr)\bigl(f(a)-g(a)\bigr) \\
+      &= \sum_{a \in A(D)} b(a)\bigl(g(a)-f(a)\bigr) = b(g) - b(f).
+    \end{align*}
+  \end{enumerate}
+  在 $D(f)$ 中额外添加一条辅助弧 $e_0 = (y, x)$（令 $\ell(e_0) = 0$），并延拓 $h(e_0) = \theta$，则 $h$ 成为有向图 $D(f) + e_0$ 上的一个非负圈向量。由\textbf{习题 D.7}，存在非负系数 $\lambda(C) \ge 0$ 使得
+  \[
+    h = \sum_{C \in \mathcal{C}(D(f)+e_0)} \lambda(C)\chi^C.
+  \]
+  将 $\mathcal{C}(D(f)+e_0)$ 划分为两族：含弧 $e_0$ 的有向圈族 $\mathcal{C}_1$，以及不含弧 $e_0$ 的有向圈族 $\mathcal{C}_2$（即 $D(f)$ 中的有向圈）。对每个 $C \in \mathcal{C}_1$，删去 $e_0$ 即得 $D(f)$ 中的一条简单有向 $(x,y)$-路 $P_C$，且 $\ell(P_C) = \ell(C)$。比较 $e_0$ 处的分量值与总费用，得
+  \[
+    \sum_{C \in \mathcal{C}_1} \lambda(C) = h(e_0) = \theta,
+    \qquad
+    b(g) - b(f) = \sum_{C \in \mathcal{C}_1} \lambda(C)\,\ell(P_C) + \sum_{C \in \mathcal{C}_2} \lambda(C)\,\ell(C).
+  \]
+  由 (b) 及 $P$ 的最小费用性，对任意 $C \in \mathcal{C}_1$ 均有 $\ell(P_C) \ge b(P, f)$；由前述引理，对任意 $C \in \mathcal{C}_2$ 均有 $\ell(C) \ge 0$。故
+  \[
+    b(g) - b(f) \ge \sum_{C \in \mathcal{C}_1} \lambda(C)\, b(P, f) + 0 = \theta\, b(P, f) = b(\tilde{f}) - b(f),
+  \]
+  即 $b(g) \ge b(\tilde{f})$。由 $g$ 的任意性知 $\tilde{f}$ 是最小费用流！
+
+  \medskip
+  \noindent\textbf{证法二（利用最小费用流负圈判别定理与反向弧抵消）：}
+  由正文的最小费用流负圈判别定理，流 $\tilde{f}$ 是最小费用流当且仅当 $D(\tilde{f})$ 不含负长有向圈。反设 $D(\tilde{f})$ 含有一条负长有向圈 $C$（即 $\ell(C) < 0$）。记 $P'$ 为 $P$ 在 $D(f)$ 中对应的有向 $(x,y)$-路。
+
+  考察弧集 $A(C)$ 与 $A(D(f))$ 的关系：因为 $\tilde{f}$ 仅在 $P$ 的弧上修改了流量，$D(\tilde{f})$ 中任何\emph{不在} $D(f)$ 中出现的弧 $e' \in A(C)\setminus A(D(f))$，必然恰是 $P'$ 中某条弧 $e$ 的反向配对弧 $\bar{e}$（即若 $e = a^+$ 则 $e' = a^-$，若 $e = a^-$ 则 $e' = a^+$），且每对配对弧的总长度为 $\ell(e) + \ell(\bar{e}) = b(a) - b(a) = 0$。
+
+  在多重弧集并 $A(P') \uplus A(C)$ 中，将每条属于 $A(C)\setminus A(D(f))$ 的弧 $e'$ 与其在 $P'$ 中的反向配对弧 $e$ 成对删去，记剩余弧构成的多重有向图为 $H$。则：
+  \begin{itemize}
+    \item $H$ 的每一条弧都属于 $D(f)$，且总长度满足 $\sum_{e\in A(H)} \ell(e) = \ell(P') + \ell(C) < \ell(P')$；
+    \item 每次删去一对反向弧 $(u,v), (v,u)$ 均保持每个顶点的出度与入度之差不变，故
+    \[
+      d_H^+(w) - d_H^-(w) = \begin{cases}
+        1,  & w = x, \\
+        -1, & w = y, \\
+        0,  & w \notin \{x, y\}.
+      \end{cases}
+    \]
+  \end{itemize}
+  给 $H$ 添入一条新弧 $e_0 = (y, x)$ 使全图出入度平衡，反复剥离有向圈（或直接由习题 D.7 整值分解）可将 $A(H)\cup\{e_0\}$ 划分为若干弧不交的有向圈，其中恰有一个圈含 $e_0$。从该圈删去 $e_0$ 得到 $D(f)$ 中一条简单有向 $(x,y)$-路 $Q$，其余圈记为 $C_1, \dots, C_r$（均位于 $D(f)$ 中）。于是
+  \[
+    \ell(Q) + \sum_{i=1}^r \ell(C_i) = \sum_{e \in A(H)} \ell(e) = \ell(P') + \ell(C) < \ell(P').
+  \]
+  由 (b) 与 $P$ 的最优性有 $\ell(Q) \ge \ell(P')$，故 $\sum_{i=1}^r \ell(C_i) < 0$，必存在某个 $C_i$ 满足 $\ell(C_i) < 0$，与 $D(f)$ 无负圈矛盾！因此 $D(\tilde{f})$ 无负圈，$\tilde{f}$ 必为最小费用流。
+\end{enumerate}
+\end{hwsolution}
+
+\begin{auditnote}
+\begin{enumerate}
+  \item \textbf{两种证法对比}：证法一直接串联了上一题（习题 D.7）的非负圈分解定理，甚至无需援引“非最小费用流 $\implies$ 必存在负圈”的较深方向，仅用 3 行即可自证“最小费用流 $\implies$ 无负圈”，逻辑完全闭环，且对任意增广步长 $0 < \theta \le \sigma(P)$ 均成立！证法二则是经典的组合弧抵消技巧。
+  \item \textbf{关于 (b) 中“最短路”的算法意义}：虽然对任意流 $f$，简单 $f$-增广路与 $D(f)$ 中简单有向 $(x,y)$-路的保长双射恒成立，但唯有当 $f$ 为最小费用流（因而 $D(f)$ 无负圈）时，最短有向 $(x,y)$-路才与最短有向途径一致，从而可用 Bellman--Ford 或配合 Johnson 势能的 Dijkstra 算法高效求得。这正是 Busacker--Gowen 连续最短路算法（Successive Shortest Path）从零流（若初始图无负圈）逐步迭代求最小费用最大流的理论基础。
+\end{enumerate}
+\end{auditnote}
+
+% ----------------------------------------------------------------------------
+% Week 12, Exercise 1
+% ----------------------------------------------------------------------------
+\begin{hwproblem}{习题 D.9（Week 12, Exercise 1）：Fleury 欧拉回路算法的正确性证明}{%
+  \kw{欧拉图}\;\kw{欧拉回路}\;\kw{Fleury 算法}\;\kw{桥}\;\kw{数学归纳法}%
+}
+设 $G$ 是欧拉图（连通且所有顶点度数均为偶数，允许重边与自环）。下面给出寻找 $G$ 中欧拉回路的 \textbf{Fleury 算法}：
+\begin{enumerate}[label=\arabic*.]
+  \item 任取起点 $x_0 \in V(G)$，令 $P_0 = x_0$；
+  \item 假设已构造迹 $P_i = x_0 e_1 x_1 \cdots x_{i-1} e_i x_i$，记余图为 $G_i = G - \{e_1, e_2, \dots, e_i\}$。选择边 $e_{i+1} \in E(G_i)$ 满足：
+  \begin{enumerate}[label=(\roman*)]
+    \item $e_{i+1} = x_i x_{i+1}$ 与当前顶点 $x_i$ 关联；
+    \item 除非别无其他可选边，$e_{i+1}$ 不是 $G_i$ 的桥（割边）。
+  \end{enumerate}
+  \item 当步骤 2 无法继续执行时停止，输出所得迹 $P$。
+\end{enumerate}
+证明：若 $G$ 是欧拉图，则 Fleury 算法构造的迹 $P$ 必是 $G$ 的一条欧拉回路。
+\end{hwproblem}
+
+\begin{hwsolution}
+下面给出两种视角互补的严格证明：归纳不变量法（直接刻画每步余图的结构）与反证法（直接分析算法终止状态）。
+
+\medskip
+\noindent\textbf{证法一（归纳不变量法）：}
+对步数 $i \ge 0$ 用数学归纳法证明如下不变量：
+\begin{quote}
+\emph{归纳命题 $I(i)$}：余图 $G_i = G - \{e_1, \dots, e_i\}$ 存在一条从 $x_i$ 到 $x_0$ 的\textbf{欧拉迹} $T_i$（遍历 $E(G_i)$ 中每条边恰好一次；当 $E(G_i) = \emptyset$ 时约定 $x_i = x_0$ 且 $T_i$ 为平凡的 $0$ 长迹）。
+\end{quote}
+
+\begin{itemize}
+  \item \textbf{归纳基础（$i = 0$）}：此时 $G_0 = G$ 且 $x_i = x_0$。因 $G$ 是欧拉图，存在以 $x_0$ 为起点和终点的欧拉回路 $T_0$，故 $I(0)$ 成立。
+
+  \item \textbf{归纳步骤（$I(i) \implies I(i+1)$）}：假设 $I(i)$ 成立且 $E(G_i) \ne \emptyset$。由 $T_i$ 遍历 $E(G_i) \ne \emptyset$ 且始于 $x_i$，可知 $d_{G_i}(x_i) \ge 1$，因此算法在步骤 2 中必能选出一条关联于 $x_i$ 的边 $e_{i+1} = x_i x_{i+1} \in E(G_i)$。记 $G_{i+1} = G_i - e_{i+1}$，分两种情形讨论：
+
+  \begin{enumerate}[label=\textbf{情形 \arabic*：}]
+    \item \textbf{$e_{i+1}$ 是 $G_i$ 的桥。}
+    我们断言此时 $e_{i+1}$ 必是 $G_i$ 中\textbf{唯一}与 $x_i$ 关联的边，即 $d_{G_i}(x_i) = 1$。
+    \emph{证明}：反设 $d_{G_i}(x_i) \ge 2$。记欧拉迹 $T_i$ 的首边为 $e^* = x_i u$。若 $e^*$ 为自环则显然不是桥；否则，由于 $x_i$ 在 $G_i$ 中还关联至少一条不同于 $e^*$ 的边，删去首边 $e^*$ 后余下的迹 $T_i - e^*$（从 $u$ 出发且不再使用 $e^*$）必再次经过 $x_i$！截取 $T_i - e^*$ 从 $u$ 到首次返回 $x_i$ 的一段，即得 $G_i - e^*$ 中连接 $u$ 与 $x_i$ 的一条途径，从而 $e^*$ \textbf{不是} $G_i$ 的桥。既然 $x_i$ 处存在非桥边 $e^*$，由规则 (ii) 算法绝不会选取桥边 $e_{i+1}$，矛盾！
+
+    因此 $d_{G_i}(x_i) = 1$，于是 $e_{i+1}$ 必然就是欧拉迹 $T_i$ 的第一条边。从 $T_i$ 中删去首边 $e_{i+1}$，余下的部分正是 $G_{i+1}$ 中从 $x_{i+1}$ 到 $x_0$ 的一条欧拉迹，故 $I(i+1)$ 成立。
+
+    \item \textbf{$e_{i+1}$ 不是 $G_i$ 的桥。}
+    由 $I(i)$ 知，$G_i$ 的所有边均位于同一个连通分支 $H_i$ 中，且 $x_i, x_0 \in V(H_i)$，同时 $G_i$ 的奇度顶点集恰为 $\{x_i, x_0\}$（当 $x_i \ne x_0$ 时）或 $\emptyset$（当 $x_i = x_0$ 时）。
+
+    由于 $e_{i+1} = x_i x_{i+1}$ 不是 $G_i$ 的桥，删去 $e_{i+1}$ 后子图 $H_i - e_{i+1}$ 依然\textbf{连通}，并且包含 $G_{i+1}$ 的全部边以及顶点 $x_{i+1}, x_0$。核查 $G_{i+1} = G_i - e_{i+1}$ 的顶点度奇偶性：
+    \begin{itemize}
+      \item 若 $x_{i+1} = x_i$（$e_{i+1}$ 为自环），所有顶点度奇偶性不变，故奇度顶点集仍对应 $(x_{i+1}, x_0)$；
+      \item 若 $x_{i+1} \ne x_i$，仅 $x_i$ 与 $x_{i+1}$ 的度奇偶性翻转：于是当 $x_{i+1} = x_0$ 时（此时必有 $x_i \ne x_0$），$x_i$ 与 $x_0$ 均变为偶度，全图无奇度顶点；当 $x_{i+1} \ne x_0$ 时（无论 $x_i = x_0$ 还是 $x_i \ne x_0$），$G_{i+1}$ 的奇度顶点集恰好变为 $\{x_{i+1}, x_0\}$。
+    \end{itemize}
+    特别地，若 $E(G_{i+1}) = \emptyset$，全图无奇度顶点，由上述奇偶分析立知 $x_{i+1} = x_0$，平凡迹满足 $I(i+1)$；若 $E(G_{i+1}) \ne \emptyset$，则 $G_{i+1}$ 的全部边均位于连通分支 $H_i - e_{i+1}$ 内且奇度顶点恰匹配起点 $x_{i+1}$ 与终点 $x_0$，由欧拉迹判定定理，$G_{i+1}$ 存在从 $x_{i+1}$ 到 $x_0$ 的欧拉迹，故 $I(i+1)$ 成立。
+  \end{enumerate}
+\end{itemize}
+
+由归纳法，只要 $E(G_i) \ne \emptyset$，就有 $d_{G_i}(x_i) \ge 1$，算法必能继续执行。因 $E(G)$ 有限，算法必在某步 $m = |E(G)|$ 处因 $E(G_m) = \emptyset$ 而停止；此时由 $I(m)$ 知 $x_m = x_0$。故所得迹 $P = P_m$ 恰好经过 $G$ 的每一条边一次且闭合，即为 $G$ 的一条欧拉回路。
+
+\medskip
+\noindent\textbf{证法二（终止态反证法）：}
+设算法终止时输出迹 $P = x_0 e_1 x_1 \cdots e_m x_m$，余图为 $G_m = G - \{e_1, \dots, e_m\}$。
+
+\textbf{第一步：证明 $P$ 必为闭迹（即 $x_m = x_0$）。}
+反设 $x_m \ne x_0$。则在子图 $P$ 中，终点 $x_m$ 的度 $d_P(x_m)$ 为奇数（每次途经贡献 $2$，最终抵达贡献 $1$）。因为 $G$ 中每个顶点均为偶度，所以 $d_{G_m}(x_m) = d_G(x_m) - d_P(x_m)$ 为奇数，从而 $d_{G_m}(x_m) \ge 1$，与算法在 $x_m$ 处无法继续矛盾！因此 $x_m = x_0$，$P$ 是闭迹。由此亦知对一切 $v \in V(G)$，$d_P(v)$ 为偶数，从而 $d_{G_m}(v) = d_G(v) - d_P(v)$ 均为偶数。
+
+\textbf{第二步：证明 $P$ 用尽了 $G$ 的全部边（即 $E(G_m) = \emptyset$）。}
+反设 $E(G_m) \ne \emptyset$，取 $G_m$ 的一个至少含有一条边的连通分支 $C$。因为算法在 $x_m = x_0$ 处停止，故 $d_{G_m}(x_0) = 0$，从而 $x_0 \notin V(C)$。又因 $G$ 连通，必存在 $G$ 的边连接 $V(C)$ 与 $V(G)\setminus V(C)$；而 $C$ 是 $G_m$ 的连通分支，故这类割边均不属于 $G_m$，必全部属于 $P$。因此 $P$ 与 $V(C)$ 有公共顶点。
+
+取 $P$ 中\textbf{最后一次}落入 $V(C)$ 的顶点 $x_j$（即 $j = \max\{r : x_r \in V(C)\}$）。因 $x_m = x_0 \notin V(C)$，必有 $j < m$，从而边 $e_{j+1} = x_j x_{j+1}$ 满足 $x_j \in V(C)$ 且 $x_{j+1} \notin V(C)$。观察第 $j$ 步后的余图 $G_j = G_m \cup \{e_{j+1}, \dots, e_m\}$：
+\begin{itemize}
+  \item $G_m$ 中没有边跨越 $[V(C), V(G)\setminus V(C)]$；
+  \item 对任意 $t > j+1$，由 $j$ 的极大性，$x_{t-1}, x_t \notin V(C)$，故 $e_t$ 不与 $V(C)$ 关联。
+\end{itemize}
+因此，$e_{j+1}$ 是 $G_j$ 中\textbf{唯一}跨越割 $[V(C), V(G)\setminus V(C)]$ 的边，从而 $e_{j+1}$ 是 $G_j$ 的一座\textbf{桥}！
+
+另一方面，由于 $C$ 连通、非空边且 $x_j \in V(C)$，必存在一条边 $f \in E(C) \subseteq E(G_j)$ 与 $x_j$ 关联。因为 $G_m$ 中每个顶点度为偶数，连通分支 $C$ 本身是一个欧拉图，而欧拉图中不存在桥（若 $f$ 为 $C$ 的桥，则 $C - f$ 的两个连通分支各自恰含一个奇度顶点，与握手引理矛盾）。于是 $f$ 位于 $C$（亦即 $G_j$）的某个圈上，故 $f$ \textbf{不是} $G_j$ 的桥。
+
+由此可见，算法在顶点 $x_j$ 处本有非桥边 $f \in E(G_j)$ 可选，却选取了桥边 $e_{j+1}$，这直接违背了 Fleury 算法的规则 (ii)！矛盾表明 $E(G_m) = \emptyset$。综上，$P$ 是遍历 $E(G)$ 全部边的闭迹，即 $G$ 的欧拉回路。
+\end{hwsolution}
+
+\begin{auditnote}
+在审校证法一时发现一个极易被跳过（包括官方参考解答中直接一笔带过）的关键细节：规则 (ii) 仅说明“当算法选出桥边 $e_{i+1}$ 时，与 $x_i$ 关联的\emph{所有}剩余边都是 $G_i$ 的桥”，而在一般图中一个顶点完全可以同时关联多条桥（例如路 $P_3$ 的中心顶点）。为什么此处能进一步断言 $d_{G_i}(x_i) = 1$？上述证法一中通过追踪归纳欧拉迹 $T_i$ 的首边 $e^*$ 给出了两行式严格补证：一旦 $d_{G_i}(x_i) \ge 2$，$T_i$ 离开 $x_i$ 后必然还会返回 $x_i$，这就立刻迫使首边 $e^*$ 位于一条闭迹上而非桥！补全这一步后，两种证法均完全无懈可击。
+\end{auditnote}

@@ -1,0 +1,1628 @@
+% ============================================================================
+% Chapter 3: Plane Graphs and Planar Graphs (平图与平面图)
+% Merged Bilingual Lecture Notes (USTC Prof. Xinmin Hou: 2022 CN + 2026 EN)
+% ============================================================================
+
+\chapter{平图与平面图}\label{ch:planar}
+
+\begin{chaptersummary}
+本章系统研究图的平面嵌入理论及其几何、代数与算法侧面，是拓扑图论与结构图论的核心入口：
+\begin{itemize}
+  \item \textbf{第~\ref{sec:plane-euler}~节（平图与 Euler 公式）}：引入曲面嵌入与球极平面射影，证明平面嵌入与球面嵌入的等价性；定义平图的面、边界与面度，建立面度握手引理与著名的 \emphcolor{Euler 公式}（及其非连通形式）；借助极大平面图（三角剖分）导出边数上界与最小度上界，由此证明 $K_5$ 与 $K_{3,3}$ 的非平面性，并给出 \emphcolor{Fáry--Wagner 直线嵌入定理}。
+  \item \textbf{第~\ref{sec:kuratowski}~节（Kuratowski 定理）}：引入边的细分与 $H$ 分支概念，采用 H.~Tverberg~(1989) 基于四面体嵌入的精妙证明完整论证 \emphcolor{Kuratowski 定理}；简要介绍 Wagner 与 MacLane 的平面性刻画以及著名的\emphcolor{双圈覆盖猜想}。
+  \item \textbf{第~\ref{sec:dual}~节（对偶图）}：定义平图的\emphcolor{几何对偶图} $G^*$，揭示同构平图可具有不同构的对偶图；证明圈与键的对偶定理、支撑树对偶性及圈空间与割空间的维数对偶，并作为拓展介绍 Whitney 的\emphcolor{组合对偶图}刻画。
+  \item \textbf{第~\ref{sec:polyhedra}~节（正多面体）}：通过凸多面体对应的平图，将 Euler 公式化为凸多面体公式 $V - E + F = 2$，证明凸多面体必含 $3$ 至 $5$ 度面与多面角，并由此完整分类全部五种\emphcolor{正多面体（Plato 体）}及其对偶关系。
+  \item \textbf{第~\ref{sec:pcb-dmp}~节（印刷电路板的设计与平面性算法）}：从单层印刷电路板布线问题出发，介绍平面性检测的预处理规约、$G$ 容许表示与面内可画性，完整阐述 \emphcolor{Demoucron--Malgrange--Pertuiset（DMP）平面性算法}、严格证明其有效性，并辅以平面图与非平面图的逐步演算实例。
+\end{itemize}
+\end{chaptersummary}
+
+% ============================================================================
+\section{平图与 Euler 公式}\label{sec:plane-euler}
+% ============================================================================
+
+\subsection{曲面嵌入、平面图与平图}
+
+\begin{definition}{曲面嵌入与表示}{surface-embedding}
+设 $S$ 是一个给定的曲面（例如平面、球面、环面、双环面等）。如果图 $D$ 能够画在曲面 $S$ 上，使得它的边仅在端点处相交，则称 $D$ \term{可嵌入曲面 $S$}{embeddable in the surface $S$}。$D$ 在曲面 $S$ 上的这种画法 $\widetilde{D}$ 称为 $D$ 在 $S$ 上的一个\term{表示}{representation}。
+\end{definition}
+
+由于图能否嵌入曲面 $S$ 与图中边的方向无关，因此在下面的讨论中只需考虑无向图 $G$ 的嵌入问题。本章仅讨论 $S$ 为平面或球面的情形。事实上，平面嵌入与球面嵌入是完全等价的。
+
+\begin{theorem}{球面嵌入与平面嵌入的等价性}{sphere-plane}
+图 $G$ 可嵌入球面 $S$，当且仅当 $G$ 可嵌入平面 $P$。
+\end{theorem}
+
+\begin{proof}
+考虑\term{球极平面射影}{stereographic projection}（见图~\ref{fig:stereographic}）。设球面 $S$ 与平面 $P$ 相切于南极点，过切点的直径的另一端点（北极点）为 $z$。定义映射 $\phi: S \to P \cup \{\infty\}$ 如下：对任意点 $s \in S \setminus \{z\}$ 与点 $p \in P$，当且仅当 $z, s, p$ 三点共线时，令 $\phi(s) = p$；并规定 $\phi(z) = \infty$。易知 $\phi$ 是从球面 $S$ 到扩充平面 $P \cup \{\infty\}$ 的双射（且是拓扑同胚）。
+
+\begin{itemize}
+  \item 若图 $G$ 可嵌入平面 $P$，设 $\widetilde{G}$ 是 $G$ 在 $P$ 上的一个表示，则 $\phi^{-1}(\widetilde{G})$ 就是 $G$ 在球面 $S$ 上的一个表示（且不经过点 $z$）。
+  \item 反之，设 $\widetilde{G}'$ 是 $G$ 在球面 $S$ 上的一个表示。通过旋转球面，不妨假定北极点 $z$ 既不落在 $\widetilde{G}'$ 的任何顶点上，也不落在 $\widetilde{G}'$ 的任何边上，则 $\phi(\widetilde{G}')$ 即为 $G$ 在平面 $P$ 上的一个表示。
+\end{itemize}
+因此，$G$ 可嵌入球面 $S$ 当且仅当 $G$ 可嵌入平面 $P$。
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.0]
+    % Plane P (perspective parallelogram)
+    \fill[ThmBg!50!white] (-3.8,-0.8) -- (3.8,-0.8) -- (5.0,0.8) -- (-2.6,0.8) -- cycle;
+    \draw[NavyPrimary!70!white, thick] (-3.8,-0.8) -- (3.8,-0.8) -- (5.0,0.8) -- (-2.6,0.8) -- cycle;
+    \node[NavyPrimary, font=\sffamily\bfseries] at (3.75,0.48) {平面 $P$};
+
+    % Sphere S tangent at (0,0)
+    \shade[ball color=ThmBg!80!NavyPrimary, opacity=0.38] (0,1.45) circle (1.45);
+    \draw[NavyPrimary, thick] (0,1.45) circle (1.45);
+    % Equator ellipse
+    \draw[NavyPrimary!60!white, dashed] (-1.45,1.45) arc (180:360:1.45 and 0.42);
+    \draw[NavyPrimary!40!white, dotted] (1.45,1.45) arc (0:180:1.45 and 0.42);
+    \node[NavyPrimary, font=\sffamily\bfseries] at (-1.85,2.45) {球面 $S$};
+
+    % Tangency point & North pole z
+    \coordinate (O) at (0,0);
+    \coordinate (Z) at (0,2.9);
+    \draw[MutedGray, dashed] (O) -- (Z);
+    \fill[NavyPrimary] (O) circle (1.8pt) node[below, font=\footnotesize] {切点};
+    \fill[ConjColor] (Z) circle (2.2pt) node[above=2pt, ConjColor, font=\small] {$z \mapsto \infty$};
+
+    % Projection ray z -> s -> p
+    \coordinate (Spt) at (1.12,0.75);
+    \coordinate (Ppt) at (2.8,0.12);
+    % Compute exact collinearity: Z=(0,2.9), Ppt=(2.8,0.0), line t: (2.8t, 2.9(1-t))
+    % Solve x^2 + (y-1.45)^2 = 1.45^2 => 7.84 t^2 + 1.45^2 (1-2t)^2 = 1.45^2
+    % => (7.84 + 4*2.1025) t^2 - 4*2.1025 t = 0 => 16.25 t = 8.41 => t = 0.5175
+    % => x = 1.449, y = 1.399
+    \coordinate (P1) at (2.8,0.0);
+    \coordinate (S1) at (1.449,1.399);
+    \draw[ConjColor, thick, -{Stealth[length=5pt]}] (Z) -- (P1);
+    \fill[DefColor] (S1) circle (2.2pt) node[above right=1pt, DefColor, font=\small] {$s \in S$};
+    \fill[ThmColor] (P1) circle (2.2pt) node[below=2pt, ThmColor, font=\small] {$p = \phi(s) \in P$};
+
+    % Second ray on left side for visual balance: P2 = (-2.1, -0.2)
+    % Approximate sphere intersection along Z -> (-2.1, -0.2)
+    \coordinate (P2) at (-2.2,-0.15);
+    \coordinate (S2) at (-1.22,1.21);
+    \draw[DefColor, thick, dashed, -{Stealth[length=5pt]}] (Z) -- (P2);
+    \fill[DefColor] (S2) circle (2pt) node[left=2pt, font=\footnotesize, DefColor] {$s'$};
+    \fill[ThmColor] (P2) circle (2pt) node[below=2pt, font=\footnotesize, ThmColor] {$\phi(s')$};
+  \end{tikzpicture}
+  \caption{球极平面射影 $\phi: S \to P \cup \{\infty\}$ 建立球面嵌入与平面嵌入的等价性。}
+  \label{fig:stereographic}
+\end{figure}
+
+\begin{definition}{平面图、非平面图与平图}{planar-plane}
+\begin{enumerate}
+  \item 若图 $G$ 可嵌入平面（或球面），则称 $G$ 为\term{平面图}{planar graph}；不能嵌入平面（或球面）的图称为\term{非平面图}{non-planar graph}。
+  \item 平面图 $G$ 的一个平面表示记作 $\widetilde{G}$。$\widetilde{G}$ 本身可视为与 $G$ 同构的图，称为\term{平图}{plane graph}。
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[“平面图”与“平图”的区分]
+\emphcolor{平面图}（planar graph）是抽象图 $G$ 的结构性质，指“存在某种无交叉的平面画法”；而\emphcolor{平图}（plane graph）$\widetilde{G}$ 指“已经固定在平面上的一个具体无交叉画法”。同一平面图可以有多种拓扑性质不同的平面表示（参见第~\ref{sec:dual}~节图~\ref{fig:noniso-duals}），但正如推论~\ref{cor:face-invariant} 所示，它们总具有相同的面数。在不引起混淆时，常直接称平图 $G$。
+\end{remark}
+
+\begin{example}{平面图 $K_{3,3}^-$ 及其四面体表示}{k33-minus}
+记 $K_{3,3}^-$ 为从完全二部图 $K_{3,3}$ 中删去任意一条边所得的图（例如 $G = K_{3,3} - zw$，二部划分为 $X = \{x, y, z\}$ 与 $Y = \{r, u, w\}$）。图~\ref{fig:k33-minus} 给出了 $K_{3,3}^-$ 的通常画法与它的一个平面表示 $\widetilde{G}$。值得注意的是，$\widetilde{G}$ 也可视为将 $K_{3,3}^-$ 嵌入到正四面体 $T$ 的表面上，使其四个顶点 $x, y, r, u$ 恰好为四面体 $T$ 的四个顶点，其余两个顶点 $w, z$ 分别落在四面体的一对异面棱 $xy$ 与 $ru$ 上，且所有边均沿四面体的棱绘制。这一四面体表示将在第~\ref{sec:kuratowski}~节 Kuratowski 定理的证明中发挥关键作用。
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.0]
+    % Left: abstract K_{3,3}^- = K_{3,3} - zw
+    \begin{scope}[xshift=-3.6cm]
+      \node[gnodeblue] (x) at (-1.4,1.2) {$x$};
+      \node[gnodeblue] (y) at (0,1.2) {$y$};
+      \node[gnodeblue] (z) at (1.4,1.2) {$z$};
+      \node[gnodeteal] (r) at (-1.4,-0.8) {$r$};
+      \node[gnodeteal] (u) at (0,-0.8) {$u$};
+      \node[gnodeteal] (w) at (1.4,-0.8) {$w$};
+      \foreach \a in {x,y} {
+        \foreach \b in {r,u,w} {
+          \draw[gedge] (\a) -- (\b);
+        }
+      }
+      \draw[gedge] (z) -- (r);
+      \draw[gedge] (z) -- (u);
+      \draw[ConjColor, dashed, thick] (z) -- (w);
+      \node[font=\small\sffamily, NavyPrimary] at (0,-1.55) {(a) $G = K_{3,3} - zw$（虚线为缺边）};
+    \end{scope}
+
+    % Right: Plane / tetrahedral embedding of K_{3,3}^-
+    \begin{scope}[xshift=3.2cm]
+      % Outer triangle: x (top), r (bottom-left), u (bottom-right), interior vertex y
+      \node[gnodeblue] (x) at (0,2.0) {$x$};
+      \node[gnodeteal] (r) at (-2.0,-1.0) {$r$};
+      \node[gnodeteal] (u) at (2.0,-1.0) {$u$};
+      \node[gnodeblue] (y) at (0,0.1) {$y$};
+      % w on edge xy, z on edge ru
+      \node[gnodeteal] (w) at (0,1.05) {$w$};
+      \node[gnodeblue] (z) at (0,-1.0) {$z$};
+
+      \draw[gedge] (x) -- (r) -- (z) -- (u) -- (x);
+      \draw[gedge] (x) -- (w) -- (y);
+      \draw[gedge] (y) -- (r);
+      \draw[gedge] (y) -- (u);
+      \node[font=\small\sffamily, NavyPrimary] at (0,-1.55) {(b) 平面表示 $\widetilde{G}$（四面体棱嵌入）};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{平面图 $K_{3,3}^-$ 及其作为四面体棱骨架的平面表示。}
+  \label{fig:k33-minus}
+\end{figure}
+
+\subsection{面、边界与面度}
+
+\begin{intuition}[Jordan 曲线定理的拓扑基础]
+\term{Jordan 曲线定理}{Jordan Curve Theorem} 指出：平面上任意一条简单闭曲线（即与圆周同胚的曲线）将平面划分为两个互不相交的连通开区域——有界的内部区域与无界的外部区域，且该曲线恰好是这两个区域的公共边界。由此，非空平图的边将平面自然地分割为若干连通区域。
+\end{intuition}
+
+\begin{definition}{面、边界与面的度}{face-boundary-degree}
+设 $\widetilde{G}$ 是非空平面图 $G$ 的一个平面表示（即平图）：
+\begin{enumerate}
+  \item $\widetilde{G}$ 将平面 $P$ 划分成的若干极大连通区域称为 $\widetilde{G}$ 的\term{面}{face}。分别用 $F(\widetilde{G})$ 与 $\varphi(\widetilde{G})$ 表示 $\widetilde{G}$ 的面集与面数。
+  \item 在 $\widetilde{G}$ 的所有面中，有且仅有一个包含平面无穷远点 $\infty$ 的无界面，称为 $\widetilde{G}$ 的\term{外部面}{exterior face}；其余不含 $\infty$ 点的有界面称为 $\widetilde{G}$ 的\term{内部面}{interior face}。
+  \item 包围面 $f$ 的诸边所构成的闭链（或若干条点不交闭链的并）称为面 $f$ 的\term{边界}{boundary}，记为 $B_{\widetilde{G}}(f)$。
+  \item 边界 $B_{\widetilde{G}}(f)$ 中边的数目（其中割边计两次）称为面 $f$ 的\term{度}{degree of a face}，记为 $d_{\widetilde{G}}(f)$。对于连通平图，$d_{\widetilde{G}}(f)$ 可直观地理解为：一个人从 $f$ 边界上的某顶点出发，紧贴面 $f$ 的边缘沿边界走一圈回到起点所经过的边数。
+\end{enumerate}
+\end{definition}
+
+关于面与边界，有如下基本观察：
+\begin{itemize}
+  \item 对任何平图 $G$，均有 $\varphi(G) \ge 1$；而且 $\varphi(G) = 1 \iff G$ 是林（无圈图），$\varphi(G) \ge 2 \iff G$ 含有圈。
+  \item 连通平图 $G$ 的每一个内部面与外部面的边界均由 $G$ 中的一条闭链组成；非连通平图 $G$ 的外部面（以及包含其他连通分支的内部面）的边界则由若干条点不交的闭链组成。
+  \item 设 $G$ 是平面图，$x \in V(G)$ 是任意顶点，则存在 $G$ 的平面表示 $\widetilde{G}$，使得 $x$ 位于 $\widetilde{G}$ 的外部面边界上（习题~3.1.2；只需借助定理~\ref{thm:sphere-plane} 的球极平面射影，将北极点 $z$ 选在与 $x$ 关联的某个面的内部即可）。
+\end{itemize}
+
+\begin{example}{平图的面、边界与面度计算}{face-degree-ex}
+考察图~\ref{fig:faces-example} 所示的平图 $G$。外部面 $f_0$ 的边界闭链为
+\[
+  B_G(f_0) = x_3 e_2 x_1 e_1 x_2 e_4 x_6 e_7 x_3 e_8 x_5 e_9 x_5 e_8 x_3.
+\]
+其中边 $e_1$ 位于外部面 $f_0$ 与内部面 $f_2$ 的公共边界上，在 $B_G(f_0)$ 中计 $1$ 次；割边 $e_8$ 两侧均为外部面 $f_0$，在 $B_G(f_0)$ 中出现 $2$ 次；环 $e_9$ 一侧为 $f_0$、另一侧为内部面 $f_1$，在 $B_G(f_0)$ 与 $B_G(f_1)$ 中各计 $1$ 次。由此得 $d_G(f_0) = 7$，$d_G(f_1) = 1$；再观察其余内部面，有 $d_G(f_2) = 3$，$d_G(f_3) = 4$，$d_G(f_4) = 3$，总和 $7+1+3+4+3 = 18 = 2 \times 9 = 2 e(G)$。
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.1]
+    % Vertices
+    \node[gnodeblue] (x1) at (0,2.2) {$x_1$};
+    \node[gnodeblue] (x2) at (2.8,2.2) {$x_2$};
+    \node[gnodeblue] (x3) at (0,0) {$x_3$};
+    \node[gnodeblue] (x6) at (2.8,0) {$x_6$};
+    \node[gnodeblue] (x4) at (1.3,1.0) {$x_4$};
+    \node[gnodeblue] (x5) at (-1.8,0) {$x_5$};
+
+    % Outer square edges
+    \draw[gedge] (x1) -- node[above, font=\footnotesize] {$e_1$} (x2);
+    \draw[gedge] (x1) -- node[left, font=\footnotesize] {$e_2$} (x3);
+    \draw[gedge] (x2) -- node[right, font=\footnotesize] {$e_4$} (x6);
+    \draw[gedge] (x3) -- node[below, font=\footnotesize] {$e_7$} (x6);
+
+    % Interior edges dividing square into f2 (top triangle), f3 (left quad), f4 (bottom-right triangle)
+    \draw[gedge] (x1) -- node[left, font=\footnotesize, pos=0.55] {$e_3$} (x4);
+    \draw[gedge] (x2) -- node[above left, font=\footnotesize, pos=0.5] {$e_5$} (x4);
+    \draw[gedge] (x4) -- node[below left, font=\footnotesize, pos=0.55] {$e_6$} (x6);
+
+    % Bridge e8 and loop e9 at x5
+    \draw[gedge, ConjColor, very thick] (x3) -- node[above, font=\footnotesize, ConjColor] {$e_8$} (x5);
+    \draw[gedge, DefColor, very thick] (x5) .. controls (-3.1,1.05) and (-3.1,-1.05) .. (x5);
+    \node[DefColor, font=\footnotesize] at (-3.1,0) {$e_9$};
+
+    % Face labels
+    \node[font=\small\sffamily\bfseries, ThmColor] at (1.35,1.72) {$f_2$};
+    \node[font=\small\sffamily\bfseries, ThmColor] at (0.65,0.62) {$f_3$};
+    \node[font=\small\sffamily\bfseries, ThmColor] at (2.15,0.75) {$f_4$};
+    \node[font=\small\sffamily\bfseries, DefColor] at (-2.42,0) {$f_1$};
+    \node[font=\small\sffamily\bfseries, NavyPrimary] at (-1.5,1.8) {$f_0$（外部面）};
+  \end{tikzpicture}
+  \caption{平图的面、割边 $e_8$ 与环 $e_9$ 的边界示例（$d_G(f_0) = 7,\; d_G(f_1) = 1$）。}
+  \label{fig:faces-example}
+\end{figure}
+
+平图的面度之和与边数之间满足与“握手引理”完全平行的基本等式：
+
+\begin{theorem}{面度握手定理}{face-handshaking}
+对于任何平图 $G$，均有
+\[
+  \sum_{f \in F(G)} d_G(f) = 2 e(G).
+\]
+\end{theorem}
+
+\begin{proof}
+若 $G$ 是空图，等式两端均为 $0$，结论自然成立。下设 $G$ 非空。
+
+\textbf{方法一（贡献法）}：设 $e$ 是 $G$ 的任意一条边，则 $e$ 要么落在某两个不同面的公共边界上（例如图~\ref{fig:faces-example} 中的边 $e_1$ 位于 $f_0$ 与 $f_2$ 的公共边界上），对两端面度各贡献 $1$；要么是割边，在同一个面的边界上出现两次（例如图~\ref{fig:faces-example} 中的边 $e_8$ 在 $f_0$ 的边界上出现两次），对该面度贡献 $2$。因此每条边对 $\sum_{f \in F(G)} d_G(f)$ 的总贡献恒为 $2$，故
+\[
+  \sum_{f \in F(G)} d_G(f) = 2 e(G).
+\]
+
+\textbf{方法二（双向计数，Double-Counting）}：考虑带权关联对集合 $A = \{(e, f) : e \in B_G(f)\}$，赋权
+\[
+  w(e, f) = \begin{cases}
+    2, & \text{若 } e \text{ 是割边}, \\
+    1, & \text{否则}.
+  \end{cases}
+\]
+按面求和得 $\sum_{(e,f)\in A} w(e,f) = \sum_{f\in F(G)} d_G(f)$；按边求和，每条割边关联 $1$ 个面且权为 $2$，每条非割边关联 $2$ 个面且权各为 $1$，故 $\sum_{(e,f)\in A} w(e,f) = 2 e(G)$。两式相等即得证。
+\end{proof}
+
+\subsection{Euler 公式及其推论}
+
+据信在 1750 年，L.~Euler 发现了著名的 Euler 多面体公式（又称平面图公式），并于 1753 年正式发表。先给出一条刻画边与面边界关系的基础引理。
+
+\begin{lemma}{圈边与割边的面边界性质}{cycle-bridge-face}
+设 $G$ 是连通平图，$e \in E(G)$。
+\begin{enumerate}
+  \item[(i)] 若 $e$ 包含在 $G$ 的某个圈 $C$ 中，则 $e$ 恰好落在 $G$ 的两个不同面的边界上；
+  \item[(ii)] 若 $e$ 是 $G$ 的割边，则 $e$ 恰好落在 $G$ 的一个面的边界上。
+\end{enumerate}
+\end{lemma}
+
+\begin{intuition}
+若 $e$ 位于圈 $C$ 上，由 Jordan 曲线定理，$C$ 将平面分为内部与外部两个区域，故 $e$ 的两侧分别属于内部某面与外部某面，因而是两个不同面的公共边界；删去 $e$ 会将这两个面合并为一个面，使面数减少 $1$。若 $e$ 是割边，则 $G - e$ 不连通，故可绕过 $e$ 的一端在平面内连通 $e$ 的两侧，因此 $e$ 的两侧属于同一个面。
+\end{intuition}
+
+\begin{theorem}{Euler 公式（Euler, 1753）}{euler-formula}
+设 $G$ 是连通平图，其顶点数、边数、面数分别为 $n = |V(G)|$、$m = |E(G)|$ 与 $\varphi = |F(G)|$（亦常记为 $\nu, \varepsilon, \varphi$），则
+\begin{equation}\label{eq:euler}
+  n + \varphi - m = 2 \qquad \bigl(\text{即 } |V(G)| + |F(G)| - |E(G)| = 2\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+下面给出两种证明方法。
+
+\textbf{方法一（支撑树与余树法）}：设 $T$ 是连通平图 $G$ 的一棵支撑树，余树为 $\overline{T} = G - E(T)$。因为 $T$ 是树，故 $\varphi(T) = 1$ 且 $e(\overline{T}) = m - n + 1$。由引理~\ref{lem:cycle-bridge-face}，余树 $\overline{T}$ 中的每条边均落在某个圈上：
+\begin{itemize}
+  \item 从 $G$ 中依次删去余树 $\overline{T}$ 的每条边，每次删边都使面数减少 $1$（至少减少 $1$，且最终变为 $T$），由此得
+  \begin{equation}\label{eq:euler-lb}
+    \varphi(G) - e(\overline{T}) = \varphi(G) - (m - n + 1) \ge \varphi(T).
+  \end{equation}
+  \item 另一方面，从 $T$ 出发依次添回余树 $\overline{T}$ 的每条边，每添一条边至多（事实上恰好）将一个面一分为二，使面数增加 $1$，故
+  \begin{equation}\label{eq:euler-ub}
+    \varphi(G) \le \varphi(T) + e(\overline{T}) = \varphi(T) + m - n + 1.
+  \end{equation}
+\end{itemize}
+联立 \eqref{eq:euler-lb} 与 \eqref{eq:euler-ub} 即得
+\[
+  \varphi(G) = \varphi(T) + m - n + 1 = m - n + 2,
+\]
+即 $n + \varphi - m = 2$。
+
+\textbf{方法二（对面数 $\varphi$ 作归纳）}：对面数 $\varphi \ge 1$ 施归纳。
+\begin{itemize}
+  \item 当 $\varphi = 1$ 时，$G$ 无圈且连通，故 $G$ 是树，于是 $m = n - 1$，显然 $n + \varphi - m = n + 1 - (n - 1) = 2$。
+  \item 假设结论对所有面数小于 $k$（$k \ge 2$）的连通平图均成立。现设 $G$ 是连通平图且 $\varphi(G) = k \ge 2$。于是 $G$ 必含圈 $C$。任取边 $e \in E(C)$，由引理~\ref{lem:cycle-bridge-face}(i)，$G - e$ 仍是连通平图，且
+  \[
+    n(G - e) = n, \qquad e(G - e) = m - 1, \qquad \varphi(G - e) = \varphi(G) - 1 = k - 1.
+  \]
+  由归纳假设，有 $n(G - e) - e(G - e) + \varphi(G - e) = 2$，代入上式即得
+  \[
+    n - (m - 1) + \bigl(\varphi(G) - 1\bigr) = 2 \implies n + \varphi(G) - m = 2.
+  \]
+\end{itemize}
+由数学归纳法，定理得证。
+\end{proof}
+
+Euler 公式有一系列极为重要的直接推论：
+
+\begin{corollary}{非连通平图的 Euler 公式}{euler-disconnected}
+设 $G$ 是具有 $\omega$ 个连通分支的平图，则
+\[
+  n + \varphi - m = 1 + \omega.
+\]
+\end{corollary}
+
+\begin{proof}
+设 $G$ 的 $\omega$ 个连通分支为 $G_1, G_2, \dots, G_\omega$，阶数、边数与内部面数分别为 $n_i, m_i, \varphi_i - 1$。对每个连通分支应用定理~\ref{thm:euler-formula}，得 $n_i + (\varphi_i - 1) - m_i = 1$。注意到各分支共享同一个外部面，故 $G$ 的总面数为 $\varphi = 1 + \sum_{i=1}^{\omega} (\varphi_i - 1)$。将上述 $\omega$ 个等式相加即得 $n + (\varphi - 1) - m = \omega$，即 $n + \varphi - m = 1 + \omega$。
+\end{proof}
+
+\begin{corollary}{面数的表示无关性}{face-invariant}
+平面图 $G$ 的所有平面表示 $\widetilde{G}$ 具有相同的面数 $\varphi(\widetilde{G}) = m - n + 1 + \omega$。
+\end{corollary}
+
+\begin{corollary}{简单二部平面图的边数上界}{bipartite-planar-edges}
+设 $G$ 是 $n$（$n \ge 3$）阶简单二部连通平面图（更一般地，不含三角形的简单平面图），则
+\[
+  e(G) \le 2n - 4.
+\]
+\end{corollary}
+
+\begin{proof}
+若 $G$ 是连通的，取其平面表示 $\widetilde{G}$。若 $\widetilde{G}$ 无圈，则 $e(G) = n - 1 \le 2n - 4$（对 $n \ge 3$ 成立）。若 $\widetilde{G}$ 含圈，因 $G$ 是简单二部图，故不含奇圈（亦无长度 $\le 3$ 的圈），因此每个面 $f \in F(\widetilde{G})$ 的度均满足 $d_{\widetilde{G}}(f) \ge 4$。由定理~\ref{thm:face-handshaking}，有
+\[
+  4\varphi \le \sum_{f \in F(\widetilde{G})} d_{\widetilde{G}}(f) = 2 e(G),
+\]
+即 $\varphi \le \frac{1}{2} e(G)$。代入 Euler 公式~\eqref{eq:euler} 得
+\[
+  2 = n - e(G) + \varphi \le n - e(G) + \frac{1}{2} e(G) = n - \frac{1}{2} e(G),
+\]
+整理即得 $e(G) \le 2n - 4$。（若 $G$ 不连通，只需在保持简单与二部性的前提下在各连通分支间添边使其连通，边数不减，故上界依然成立。）
+\end{proof}
+
+\begin{corollary}{\texorpdfstring{$K_{3,3}$}{K3,3} 的非平面性}{k33-nonplanar}
+完全二部图 $K_{3,3}$ 是非平面图。
+\end{corollary}
+
+\begin{proof}
+$K_{3,3}$ 是 $6$ 阶简单二部连通图，但 $e(K_{3,3}) = 9 > 2 \times 6 - 4 = 8$，与推论~\ref{cor:bipartite-planar-edges} 矛盾。
+\end{proof}
+
+\subsection{极大平面图、三角剖分与 Fáry--Wagner 定理}
+
+\begin{definition}{极大平面图与三角剖分}{maximal-planar}
+设 $G$ 是简单平面图。如果对 $G$ 中任意两个不相邻的顶点 $x$ 与 $y$，图 $G + xy$ 均为非平面图，则称 $G$ 为\term{极大平面图}{maximal planar graph}。极大平面图的平面表示称为\term{三角剖分平图}{triangulation of a plane graph}，简称\term{三角剖分图}{triangulation}。
+\end{definition}
+
+\begin{theorem}{极大平面图的特征}{maximal-planar-char}
+设 $G$ 是 $n$（$n \ge 3$）阶简单平面图，则下列陈述等价：
+\begin{enumerate}
+  \item[(i)] $G$ 是极大平面图；
+  \item[(ii)] 在 $G$ 的每一个平面表示 $\widetilde{G}$ 中，每个面都是三角形（即对所有 $f \in F(\widetilde{G})$ 有 $d_{\widetilde{G}}(f) = 3$）；
+  \item[(iii)] $e(G) = 3n - 6$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) $\Rightarrow$ (ii)：若某平面表示 $\widetilde{G}$ 存在面 $f$ 满足 $d_{\widetilde{G}}(f) \ge 4$（或 $G$ 不连通，从而可跨分支加边），则必可在面 $f$ 的边界上找到两个不相邻的顶点 $x, y$（因为若边界上任意两点相邻，且有至少 $4$ 个不同顶点，则边界含 $K_4$ 的边但面内无边，这与 $x,y$ 沿边界不相邻处存在分离点相矛盾），在面 $f$ 内连边 $xy$ 即得平面图 $G + xy$，与极大性矛盾。
+
+(ii) $\Rightarrow$ (iii)：当所有面均为三角形时，$G$ 必连通，且由定理~\ref{thm:face-handshaking} 有 $3\varphi = \sum_{f} d_{\widetilde{G}}(f) = 2 e(G)$，即 $\varphi = \frac{2}{3} e(G)$。代入 Euler 公式 $n - e(G) + \varphi = 2$，立即得 $e(G) = 3n - 6$。
+
+(iii) $\Rightarrow$ (i)：对任意 $n$（$n \ge 3$）阶简单平面图 $G$，不断在其不相邻顶点间加边直至成为极大平面图 $G'$，则由 (i) $\Rightarrow$ (iii) 知 $e(G) \le e(G') = 3n - 6$。若 $e(G) = 3n - 6$，则无法再添加任何新边而不破坏平面性，故 $G$ 必为极大平面图。
+\end{proof}
+
+由此立即得到一般简单平面图的边数上界、最小度上界与 $K_5$ 的非平面性：
+
+\begin{corollary}{简单平面图的边数上界}{planar-edges}
+若 $G$ 是 $n$（$n \ge 3$）阶简单平面图，则 $e(G) \le 3n - 6$。
+\end{corollary}
+
+\begin{corollary}{简单平面图的最小度上界}{planar-min-degree}
+若 $G$ 是简单平面图，则 $\delta(G) \le 5$。
+\end{corollary}
+
+\begin{proof}
+当 $n = 1, 2$ 时结论显然。当 $n \ge 3$ 时，由握手引理与推论~\ref{cor:planar-edges} 有
+\[
+  \delta(G) \cdot n \le \sum_{x \in V(G)} d_G(x) = 2 e(G) \le 2(3n - 6) = 6n - 12 < 6n,
+\]
+故 $\delta(G) < 6$，即 $\delta(G) \le 5$。
+\end{proof}
+
+\begin{corollary}{\texorpdfstring{$K_5$}{K5} 的非平面性}{k5-nonplanar}
+完全图 $K_5$ 是非平面图。
+\end{corollary}
+
+\begin{proof}
+直接计算边数：$n(K_5) = 5$，但 $e(K_5) = 10 > 3 \times 5 - 6 = 9$，与推论~\ref{cor:planar-edges} 矛盾。
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.0]
+    % K5
+    \begin{scope}[xshift=-3.3cm]
+      \foreach \i in {1,...,5} {
+        \node[gnodeblue] (k\i) at ({90 + (\i-1)*72}:1.45) {$v_{\i}$};
+      }
+      \foreach \i in {1,...,5} {
+        \foreach \j in {\i,...,5} {
+          \ifnum\i<\j
+            \draw[gedge] (k\i) -- (k\j);
+          \fi
+        }
+      }
+      \node[font=\small\sffamily, NavyPrimary] at (0,-1.95) {(a) $K_5$（$n=5,\; m=10 > 3n-6$）};
+    \end{scope}
+
+    % K3,3
+    \begin{scope}[xshift=3.1cm]
+      \foreach \i/\xpos in {1/-1.4, 2/0, 3/1.4} {
+        \node[gnodeblue] (u\i) at (\xpos,1.05) {$x_{\i}$};
+        \node[gnodeteal] (w\i) at (\xpos,-0.95) {$y_{\i}$};
+      }
+      \foreach \i in {1,2,3} {
+        \foreach \j in {1,2,3} {
+          \draw[gedge] (u\i) -- (w\j);
+        }
+      }
+      \node[font=\small\sffamily, NavyPrimary] at (0,-1.95) {(b) $K_{3,3}$（$n=6,\; m=9 > 2n-4$）};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{两个最基本的非平面图：$K_5$ 与 $K_{3,3}$。}
+  \label{fig:k5-k33}
+\end{figure}
+
+下面给出平面图的一个经典几何刻画，它由 K.~Wagner~(1936) 与 I.~Fáry~(1948) 独立发现。
+
+\begin{theorem}{Fáry--Wagner 直线嵌入定理（Wagner, 1936; Fáry, 1948）}{fary-wagner}
+每个简单平面图 $G$ 都有一个平面表示 $\widetilde{G}$，使得其中的每条边都是直线段。
+\end{theorem}
+
+\begin{proof}
+通过添加边将 $G$ 扩充为极大平面图，只需对极大平面图 $G$ 证明定理即可（完成后再删去所添的边）。对阶数 $n \ge 3$ 作数学归纳。
+\begin{itemize}
+  \item 当 $n = 3$ 时，$G \cong K_3$ 是一个三角形，结论显然成立。
+  \item 假设定理对所有阶数小于 $n$ 的极大平面图成立，设 $G$ 是 $n$（$n \ge 4$）阶极大平面图，不妨取其三角剖分表示。选取不在外部面边界上的顶点 $x \in V(G)$，并任取 $y \in N_G(x)$，则边 $xy$ 是某两个内部三角形的公共边，记这两个三角形为 $(z_1, x, y, z_1)$ 与 $(z_2, x, y, z_2)$（见图~\ref{fig:fary-proof}(b)）。
+  \item 考察收缩边 $xy$ 所得的图 $G \cdot xy$，设 $x$ 与 $y$ 收缩合并为新顶点 $p$，再从 $G \cdot xy$ 中删去重边（即合并重边 $xz_1, yz_1$ 为 $pz_1$，合并 $xz_2, yz_2$ 为 $pz_2$）得到简单图 $G'$（见图~\ref{fig:fary-proof}(c)）。显然 $G'$ 仍是平面图，且若 $x, y$ 仅有两个公共邻点 $z_1, z_2$，则由定理~\ref{thm:maximal-planar-char} 有
+  \[
+    e(G') = e(G) - 3 = 3\bigl(n(G) - 1\bigr) - 6 = 3 n(G') - 6,
+  \]
+  故 $G'$ 为 $n - 1$ 阶极大平面图。
+  \item 由归纳假设，$G'$ 存在平面表示 $\widetilde{G}'$，使得其中每条边均为直线段。在 $\widetilde{G}'$ 中，将与 $p$ 关联的直线边 $pz_1$ 与 $pz_2$ 轻微“分裂”，在顶点 $p$ 附近适当位置安放两点 $x, y$ 并用直线段连接 $xy$ 及 $x, y$ 各自的原邻点（见图~\ref{fig:fary-proof}(c)$\to$(b)），形成两个直线三角形 $(z_1, x, y, z_1)$ 与 $(z_2, x, y, z_2)$，同时保持其余直线段互不相交。
+\end{itemize}
+由此得到 $G$ 的直线平面表示 $\widetilde{G}$。由归纳原理，定理得证。
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.92]
+    % (a) A maximal planar graph (K4 + inner vertex or octahedron-like)
+    \begin{scope}[xshift=-5.0cm]
+      \node[gnodeblue] (a1) at (0,1.7) {$v_1$};
+      \node[gnodeblue] (a2) at (-1.6,-1.1) {$v_2$};
+      \node[gnodeblue] (a3) at (1.6,-1.1) {$v_3$};
+      \node[gnodeblue] (a4) at (-0.45,0.2) {$x$};
+      \node[gnodeblue] (a5) at (0.55,-0.15) {$y$};
+      \draw[gedge] (a1) -- (a2) -- (a3) -- (a1);
+      \draw[gedge] (a4) -- (a1) (a4) -- (a2) (a4) -- (a3);
+      \draw[gedge] (a5) -- (a1) (a5) -- (a3);
+      \draw[ghighlight] (a4) -- (a5);
+      \node[font=\footnotesize\sffamily, NavyPrimary] at (0,-1.7) {(a) 极大平面图 $G$};
+    \end{scope}
+
+    % (b) Local neighborhood of edge xy with two triangles (z1,x,y) and (z2,x,y)
+    \begin{scope}[xshift=0cm]
+      \node[gnodeteal] (z1) at (0,1.55) {$z_1$};
+      \node[gnodeteal] (z2) at (0,-1.25) {$z_2$};
+      \node[gnodeblue] (l1) at (-1.55,0.7) {};
+      \node[gnodeblue] (l2) at (-1.55,-0.4) {};
+      \node[gnodeblue] (r1) at (1.55,0.7) {};
+      \node[gnodeblue] (r2) at (1.55,-0.4) {};
+      \node[gnodered] (x) at (-0.52,0.15) {$x$};
+      \node[gnodered] (y) at (0.52,0.15) {$y$};
+
+      \draw[gedge] (z1) -- (l1) -- (l2) -- (z2) -- (r2) -- (r1) -- (z1);
+      \draw[gedge] (x) -- (z1) (x) -- (z2) (x) -- (l1) (x) -- (l2);
+      \draw[gedge] (y) -- (z1) (y) -- (z2) (y) -- (r1) (y) -- (r2);
+      \draw[ghighlight] (x) -- (y);
+      \node[font=\footnotesize\sffamily, NavyPrimary] at (0,-1.7) {(b) 分裂回两个直线三角形};
+    \end{scope}
+
+    % Arrow between (b) and (c)
+    \draw[{Stealth[length=5pt]}-{Stealth[length=5pt]}, NavyPrimary, thick] (2.05,0.15) -- (2.95,0.15)
+      node[midway, above, font=\scriptsize\sffamily] {收缩/分裂};
+
+    % (c) Contracted graph G' with vertex p
+    \begin{scope}[xshift=5.0cm]
+      \node[gnodeteal] (z1) at (0,1.55) {$z_1$};
+      \node[gnodeteal] (z2) at (0,-1.25) {$z_2$};
+      \node[gnodeblue] (l1) at (-1.55,0.7) {};
+      \node[gnodeblue] (l2) at (-1.55,-0.4) {};
+      \node[gnodeblue] (r1) at (1.55,0.7) {};
+      \node[gnodeblue] (r2) at (1.55,-0.4) {};
+      \node[gnodered] (p) at (0,0.15) {$p$};
+
+      \draw[gedge] (z1) -- (l1) -- (l2) -- (z2) -- (r2) -- (r1) -- (z1);
+      \draw[ghighlightblue] (p) -- (z1) (p) -- (z2);
+      \draw[gedge] (p) -- (l1) (p) -- (l2) (p) -- (r1) (p) -- (r2);
+      \node[font=\footnotesize\sffamily, NavyPrimary] at (0,-1.7) {(c) 收缩后的直线表示 $\widetilde{G}'$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{证明 Fáry--Wagner 定理的局部边收缩与三角形分裂示意图。}
+  \label{fig:fary-proof}
+\end{figure}
+
+\begin{remark}[关于分离三角形与收缩边选取的严谨注记]
+在定理~\ref{thm:fary-wagner} 的上述证明中，等式 $e(G') = e(G) - 3$ 要求边 $xy$ 不落在任何\term{分离三角形}{separating triangle}（即内部和外部均含有顶点的 $3$ 圈）上，从而 $x$ 与 $y$ 恰好只有两个公共邻点 $z_1, z_2$。若三角剖分 $G$ 含有分离三角形 $T$，则可直接对 $T$ 及其外部构成的较小三角剖分与 $T$ 及其内部构成的较小三角剖分分别应用归纳假设，再通过仿射变换将后者嵌入前者对应三角形的内部，即可完全避开分离三角形的障碍；而在不含分离三角形的三角剖分中，任意内部边 $xy$ 均满足 $|N_G(x) \cap N_G(y)| = 2$，且在 $\widetilde{G}'$ 中以 $p$ 为中心、充分小半径的圆盘内沿分隔 $x$-邻点与 $y$-邻点的直线微调 $x, y$ 位置，可严格保证所有新线段无交叉。
+\end{remark}
+
+% ============================================================================
+\section{Kuratowski 定理}\label{sec:kuratowski}
+% ============================================================================
+
+上一节已借助 Euler 公式证明了 $K_5$ 与 $K_{3,3}$ 是非平面图。惊人的是，这两个图几乎就是平面性的全部障碍：任何非平面图归根结底都“包含”了 $K_5$ 或 $K_{3,3}$ 的拓扑结构。本节将精确刻画这一结论。
+
+\subsection{边的细分与 \texorpdfstring{$H$}{H} 分支}
+
+\begin{definition}{边的细分与细分图}{subdivision}
+设 $e = xy \in E(G)$。
+\begin{enumerate}
+  \item \term{边的细分}{edge subdivision}是指从图 $G$ 中删去边 $e$，并用一条与 $G$ 内部点不交的、长为 $2$ 的路连接 $x$ 与 $y$ 的操作（即在边 $e$ 上插入一个 $2$ 度新顶点）。
+  \item 图 $G$ 的\term{细分图}{subdivision of a graph}是指对 $G$ 的边进行一系列（允许零次）边细分所得到的图。若两个图具有同构的细分图，则称它们\term{同胚}{homeomorphic}。
+\end{enumerate}
+\end{definition}
+
+显然，在一条边上插入（或反向压缩）一个 $2$ 度顶点不会改变图在平面上的无交叉可画性，因此有如下直接命题（2022 中文版讲义命题~2.1）：
+
+\begin{proposition}{细分不改变平面性}{subdivision-planar}
+图 $G$ 是平面图，当且仅当 $G$ 的任意细分图是平面图。
+\end{proposition}
+
+\begin{definition}{\texorpdfstring{$H$}{H} 分支与接触点集}{h-bridge}
+设 $H$ 是图 $G$ 的一个子图。在边集 $E(G) \setminus E(H)$ 上定义二元关系“$\sim$”如下：$e_1 \sim e_2$ 当且仅当在 $G - E(H)$ 中存在一条链 $W$ 满足：
+\begin{enumerate}
+  \item[(i)] $W$ 的第一条边和最后一条边分别是 $e_1$ 和 $e_2$；
+  \item[(ii)] $W$ 与 $H$ 是内部点不交的（即 $W$ 的内部顶点均不属于 $V(H)$）。
+\end{enumerate}
+易验证“$\sim$”是 $E(G) \setminus E(H)$ 上的等价关系。由关系“$\sim$”的每个等价类在 $G - E(H)$ 中导出的子图称为 $G$ 的\term{$H$ 分支}{$H$-bridge}（亦常称 $H$ 桥）。对于一个 $H$ 分支 $B$，称顶点集
+\[
+  V_G(B, H) = V(B) \cap V(H)
+\]
+为 $B$ 与 $H$ 在 $G$ 中的\term{接触点集}{set of vertices of attachment}。
+\end{definition}
+
+由定义立即可推出：
+\begin{itemize}
+  \item 每个 $H$ 分支 $B$ 都是连通子图，且 $B$ 中任意两顶点均由一条与 $H$ 内部点不交的路相连；
+  \item 任意两个不同的 $H$ 分支是边不交的，且它们至多在接触点集处相交；
+  \item 具体而言，$H$ 分支恰有两种形态：要么是仅含 $H$ 的一条弦（两端点均在 $V(H)$ 中但不在 $E(H)$ 中的单条边）的平凡分支；要么由 $G - V(H)$ 的某个连通分支 $C$ 连同 $C$ 与 $H$ 之间的所有关联边及其在 $H$ 中的端点共同组成。
+\end{itemize}
+
+\begin{example}{圈的 \texorpdfstring{$H$}{H} 分支与接触点集}{h-bridges-example}
+考察图~\ref{fig:h-bridges} 中的图 $G$，取子图 $H$ 为 $9$ 圈 $(x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, x_1)$。此时 $G$ 共有四个 $H$ 分支 $B_1, B_2, B_3, B_4$，它们的接触点集分别为
+\begin{align*}
+  V_G(B_1, H) &= V_G(B_2, H) = \{x_1, x_2, x_3\}, \\
+  V_G(B_3, H) &= \{x_4, x_6, x_7, x_9\}, \qquad
+  V_G(B_4, H) = \{x_5, x_8\}.
+\end{align*}
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.05]
+    % 9-cycle H
+    \foreach \i in {1,...,9} {
+      \node[gnodeblue, minimum size=15pt] (x\i) at ({90 - (\i-1)*40}:2.15) {$x_{\i}$};
+    }
+    \draw[NavyPrimary, very thick]
+      (x1) -- (x2) -- (x3) -- (x4) -- (x5) -- (x6) -- (x7) -- (x8) -- (x9) -- (x1);
+
+    % B1 (outside near x1, x2, x3)
+    \node[gnodered, minimum size=11pt] (b1) at (42:3.1) {};
+    \draw[ConjColor, thick] (b1) -- (x1) (b1) -- (x2) (b1) -- (x3);
+    \node[ConjColor, font=\small\sffamily\bfseries] at (42:3.55) {$B_1$};
+
+    % B2 (inside near x1, x2, x3)
+    \node[gnodeteal, minimum size=11pt] (b2) at (50:1.2) {};
+    \draw[DefColor, thick] (b2) -- (x1) (b2) -- (x2) (b2) -- (x3);
+    \node[DefColor, font=\small\sffamily\bfseries] at (50:0.75) {$B_2$};
+
+    % B3 (connecting x4, x6, x7, x9)
+    \node[gnode, draw=LemColor, fill=LemBg, minimum size=11pt] (b3a) at (-55:1.15) {};
+    \node[gnode, draw=LemColor, fill=LemBg, minimum size=11pt] (b3b) at (155:1.05) {};
+    \draw[LemColor, thick] (b3a) -- (x4) (b3a) -- (x6) (b3a) -- (b3b) (b3b) -- (x7) (b3b) -- (x9);
+    \node[LemColor, font=\small\sffamily\bfseries] at (195:0.45) {$B_3$};
+
+    % B4 (chord x5-x8 drawn outside)
+    \draw[RemColor, thick, dashed] (x5) .. controls (-0.8,-3.1) and (-2.6,-2.1) .. (x8);
+    \node[RemColor, font=\small\sffamily\bfseries] at (-1.75,-2.55) {$B_4$};
+  \end{tikzpicture}
+  \caption{子图 $H = (x_1 x_2 \cdots x_9 x_1)$ 的四个 $H$ 分支 $B_1, B_2, B_3, B_4$。}
+  \label{fig:h-bridges}
+\end{figure}
+
+\subsection{Kuratowski 定理及其 Tverberg 证明}
+
+下述定理给出了平面图的完整拓扑刻画，由波兰数学家 C.~Kuratowski~(1930) 与美国数学家 O.~Frink、P.~A.~Smith~(1930) 独立发现，文献中统称为 Kuratowski 定理。下面给出的是 H.~Tverberg~(1989) 的经典简明证明。
+
+\begin{theorem}{Kuratowski 定理（Kuratowski, 1930）}{kuratowski}
+图 $G$ 是平面图，当且仅当 $G$ 不含 $K_5$ 或 $K_{3,3}$ 的细分图作为子图。
+\end{theorem}
+
+\begin{proof}
+\textbf{必要性}：由推论~\ref{cor:k33-nonplanar} 与推论~\ref{cor:k5-nonplanar}，$K_{3,3}$ 与 $K_5$ 均为非平面图；再由命题~\ref{prop:subdivision-planar}，它们的任何细分图也都是非平面图。而平面图的任何子图仍是平面图，故平面图不可能包含 $K_5$ 或 $K_{3,3}$ 的细分图。
+
+\textbf{充分性}：显然只需对连通简单图加以证明。对于阶数 $n \le 5$ 的简单图，唯一非平面图是 $K_5$，充分性显然成立。
+
+采用反证法。假设定理不成立，取 $G$ 为\emphcolor{阶数 $n$（$n \ge 6$）最小}、且在阶数最小前提下\emphcolor{边数 $e(G)$ 最多}的不含 $K_5$ 或 $K_{3,3}$ 细分图的非平面简单图。
+\begin{itemize}
+  \item 首先，$G$ \emphcolor{不含割点}：若 $G$ 有割点 $v$，则可分解为 $G = G_1 \cup G_2$，其中 $V(G_1) \cap V(G_2) = \{v\}$ 且 $n(G_1), n(G_2) < n$。由阶数最小性，$G_1, G_2$ 均为平面图；令 $v$ 分别落在二者外部面边界上，沿 $v$ 粘合即可得 $G$ 的平面表示，矛盾。
+  \item 其次，$G$ 必包含 $K_5^-$（$K_5$ 删去一条边）或 $K_{3,3}^-$（$K_{3,3}$ 删去一条边）的某个细分图，记作 $H$：事实上，因 $n \ge 6$ 且 $G$ 不含 $K_5$，故 $G$ 不是完全图，存在不相邻顶点 $u, v$。由边数极大性，$G + uv$ 必含 $K_5$ 或 $K_{3,3}$ 的细分图，且该细分图必经过新边 $uv$；删去 $uv$ 后即在 $G$ 中得到 $K_5^-$ 或 $K_{3,3}^-$ 的细分图 $H$。
+\end{itemize}
+
+\textbf{断言}：$G$ 必包含 $K_{3,3}^-$ 的某个细分图。
+
+\emph{断言的证明}：设 $H$ 是 $K_5^-$ 的一个细分图（记 $K_5^-$ 的 $5$ 个原顶点为 $\{a, b, c, d, e\}$，其中 $de$ 为缺边，故 $a, b, c$ 为 $4$ 度点，$d, e$ 为 $3$ 度点）。
+\begin{itemize}
+  \item 若 $H$ 是 $K_5^-$ 的真细分图（即至少有一条边被细分，产生了一个 $2$ 度新顶点 $z$）：
+    \begin{itemize}
+      \item 若 $z$ 落在某条连接两个 $4$ 度点的边（如 $ab$）上，则取二部划分 $X = \{d, e, z\}$ 与 $Y = \{a, b, c\}$，此时 $d, e$ 分别与 $a, b, c$ 由内部点不交的路相连，$z$ 与 $a, b$ 相连（仅缺 $zc$），故 $H$ 本身已含 $K_{3,3}^-$ 的细分图！
+      \item 若 $z$ 落在某条连接 $4$ 度点与 $3$ 度点的边（如 $ad$）上，则取二部划分 $X = \{b, c, z\}$ 与 $Y = \{a, d, e\}$，此时 $b, c$ 分别与 $a, d, e$ 相连，$z$ 与 $a, d$ 相连（仅缺 $ze$），$H$ 同样已含 $K_{3,3}^-$ 的细分图！
+    \end{itemize}
+  \item 若 $H \cong K_5^-$（无边被细分）：由于 $H$ 是平面图而 $G$ 是非平面图，必存在 $G$ 的一个 $H$ 分支 $B$。因为 $G$ 不含割点，$B$ 与 $H$ 至少有两个接触点 $x, y \in V(H)$。设 $P$ 是 $B$ 中的一条 $xy$ 路（见图~\ref{fig:kuratowski-claim}(a)）。必有 $xy \in E(H)$（否则 $x, y$ 恰为 $K_5^-$ 的缺边两端点 $d, e$，$H \cup P$ 将成为 $K_5$ 的细分图，矛盾）。又因 $G$ 是简单图，路 $P$ 至少含一个内部顶点 $z$（即 $n(P) \ge 3$）。此时将原边 $xy$ 替换为路 $P$ 即得 $K_5^-$ 的真细分图，从而按上一段情形，$H \cup P$ 必含 $K_{3,3}^-$ 的细分图（见图~\ref{fig:kuratowski-claim}(b)）。
+\end{itemize}
+断言得证！
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.95]
+    % (a) H U P where H = K5^- (vertices r,u,w,x,y; missing edge xy? No: missing edge ru, P between x and y)
+    % Wait: check relabeling so that X={x,y,z}, Y={r,u,w}, missing P_zw!
+    % Take K5^- on {x, y, r, u, w} with missing edge xy! Then r, u, w are deg-4, x, y are deg-3.
+    % Let P join r and u (adjacent in H) with internal vertex z!
+    % Then X = {x, y, z}, Y = {r, u, w}:
+    %   x adjacent to r, u, w;
+    %   y adjacent to r, u, w;
+    %   z adjacent to r, u (missing zw)!!
+    % YES! Let's verify: in K5^- on {x,y,r,u,w} missing xy, edges are xr,xu,xw, yr,yu,yw, ru,rw,uw (9 edges).
+    % Adding P = (r, ..., z, ..., u) connects r and u (which IS an edge in H!).
+    % Removing rw, uw, ru leaves exactly K_{3,3}^- with X={x,y,z}, Y={r,u,w}, missing zw!
+    \begin{scope}[xshift=-3.6cm]
+      \node[gnodeblue] (r) at (-1.3,1.2) {$r$};
+      \node[gnodeblue] (u) at (1.3,1.2) {$u$};
+      \node[gnodeblue] (w) at (0,0.0) {$w$};
+      \node[gnodeteal] (x) at (-1.3,-1.2) {$x$};
+      \node[gnodeteal] (y) at (1.3,-1.2) {$y$};
+      \node[gnodered] (z) at (0,2.0) {$z$};
+
+      % H = K5^- (missing edge xy)
+      \draw[gedge] (r) -- (u) -- (w) -- (r);
+      \draw[gedge] (x) -- (r) (x) -- (u) (x) -- (w);
+      \draw[gedge] (y) -- (r) (y) -- (u) (y) -- (w);
+      % Path P between r and u via z
+      \draw[ghighlight] (r) to[bend left=20] (z) to[bend left=20] (u);
+      \node[ConjColor, font=\footnotesize\sffamily] at (0.85,1.9) {$P$};
+      \node[font=\small\sffamily, NavyPrimary] at (0,-1.85) {(a) $H \cup P$（$H = K_5^- - xy$，粗线为路 $P$）};
+    \end{scope}
+
+    % (b) Resulting K_{3,3}^- with X={x,y,z}, Y={r,u,w}, missing P_zw
+    \begin{scope}[xshift=3.4cm]
+      \node[gnodeteal] (x) at (-1.4,1.2) {$x$};
+      \node[gnodeteal] (y) at (0,1.2) {$y$};
+      \node[gnodered] (z) at (1.4,1.2) {$z$};
+      \node[gnodeblue] (r) at (-1.4,-0.8) {$r$};
+      \node[gnodeblue] (u) at (0,-0.8) {$u$};
+      \node[gnodeblue] (w) at (1.4,-0.8) {$w$};
+
+      \foreach \a in {x,y} {
+        \foreach \b in {r,u,w} {
+          \draw[gedge] (\a) -- (\b);
+        }
+      }
+      \draw[ghighlight] (z) -- (r);
+      \draw[ghighlight] (z) -- (u);
+      \draw[MutedGray, dashed] (z) -- (w);
+      \node[font=\small\sffamily, NavyPrimary] at (0,-1.85) {(b) $H \cup P$ 中含 $K_{3,3}^-$ 的细分图（缺 $P_{zw}$）};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{断言的证明示意图：由 $K_5^-$ 与 $H$ 分支路 $P$ 导出 $K_{3,3}^-$ 的细分图。}
+  \label{fig:kuratowski-claim}
+\end{figure}
+
+因此，不妨假定 $H$ 是 $K_{3,3}^-$ 的细分图，其“二部划分”为 $\{X, Y\}$，其中 $X = \{x, y, z\}$，$Y = \{r, u, w\}$，不含“边” $P_{zw}$（参见图~\ref{fig:kuratowski-claim}(b)）。考虑到平面嵌入与球面嵌入的等价性（定理~\ref{thm:sphere-plane}），下面试图将 $G$ 嵌入四面体 $T$ 的表面以导出矛盾。
+
+如例~\ref{ex:k33-minus} 与图~\ref{fig:k33-minus}(b) 所示，设四面体 $T$ 的四个顶点为 $x, y, r, u$，将平面图 $H$ 嵌入 $T$ 上，使得除 $x, y, r, u$ 外的所有顶点均落在 $T$ 的棱上，特别地，$w$ 落在棱 $xy$ 的内部，$z$ 落在其异面棱 $ru$ 的内部（见图~\ref{fig:tverberg-tet}）。
+
+\begin{itemize}
+  \item \emphcolor{第一步（$w$ 与 $z$ 均为分支接触点）}：由 $G$ 的非平面性与阶数 $n(G)$ 的最小性可知，$d_G(w) \ge 3$ 且 $d_G(z) \ge 3$（若 $d_G(w) = 2$，将其与相邻两条边压缩为单边——或在两端点已相邻时直接删去 $w$——所得更小阶图仍非平面且不含 $K_5, K_{3,3}$ 细分，矛盾）。而在 $H$ 中 $d_H(w) = d_H(z) = 2$，因此 $w$ 与 $z$ 必分别是某些 $H$ 分支的接触点。
+
+  \item \emphcolor{第二步（大小分支分类）}：设 $B$ 是 $G$ 的任意一个 $H$ 分支。由于 $G$ 不含 $K_{3,3}$ 的细分图，$B$ 与 $H$ 的接触点不能分别落在 $T$ 的两条异面棱的内部（否则：若 $B$ 含棱 $xy$ 与 $ru$ 的内点，例如同时含 $w, z$，则 $H$ 加上 $B$ 中的连接路即得 $K_{3,3}$ 的细分图；对于另外两对异面棱 $xr$ 与 $yu$、$xu$ 与 $yr$，由四面体的对称性同样立即产生 $K_{3,3}$ 的细分图）。进一步，若 $B$ 的接触点不全部落在 $T$ 的同一个面上，则必含 $T$ 的某顶点与对面某棱内点及相邻棱内点，同样可导出 $K_{3,3}$ 的细分图。
+
+  于是，任意 $H$ 分支 $B$ 的接触点集 $V_G(B, H)$ 仅有两类可能：
+  \begin{enumerate}
+    \item 全部落在 $T$ 的某一条棱上，此时称 $B$ 为\term{小分支}{small bridge}；
+    \item 落在 $T$ 的某一个面的两条或三条边界棱上，此时称 $B$ 为\term{大分支}{large bridge}。
+  \end{enumerate}
+  因此，$G$ 的每一个 $H$ 分支的接触点都落在 $T$ 的某一个面上。注意到：不同的大分支的嵌入互不影响，落在不同棱上的小分支的嵌入也互不影响。
+
+  \item \emphcolor{第三步（干涉导致 $K_{3,3}$ 细分图）}：设 $B_w$ 与 $B_z$ 分别是包含 $w$ 与 $z$ 的 $H$ 分支。由 $n(G)$ 的最小性，$G - w$ 与 $G - z$ 均可嵌入四面体 $T$。若 $B_w$ 是小分支（仅在棱 $xy$ 上有接触点），则其不影响其余分支在 $T$ 上的嵌入，从而 $G$ 可嵌入 $T$，矛盾。故 $B_w$ 必为大分支；同理，$B_z$ 也必为大分支。
+
+  因为 $B_w$ 与 $B_z$ 均不干涉其余大分支的嵌入，又 $G$ 不能嵌入 $T$，故 $B_w$ 与 $B_z$ 必定共同干涉某个小分支 $B$ 在 $T$ 上的嵌入。不妨设小分支 $B$ 与 $H$ 的接触点全落在 $T$ 的棱 $xr$ 上（见图~\ref{fig:tverberg-tet}）。此时在棱 $xr$ 上必依次存在四个点 $a, b, b', c$，使得 $b, b'$（允许 $b' = b$）位于 $a$ 与 $c$ 之间，其中 $a, c \in V_G(B, H)$ 是 $B$ 的接触点，$b \in V_G(B_w, H)$ 是 $B_w$ 的接触点，$b' \in V_G(B_z, H)$ 是 $B_z$ 的接触点。
+
+  现作如下替换：将 $H$ 中沿四面体棱 $xr$ 的 $ac$ 路替换为小分支 $B$ 中的一条 $ac$ 路（图~\ref{fig:tverberg-tet} 中绿色粗线），记所得子图为 $H'$（它仍是 $K_{3,3}^-$ 的细分图，保持 $X = \{x, y, z\}$ 与 $Y = \{r, u, w\}$ 不变）；再令 $P$ 是由 $B_w$ 中的 $wb$ 路、棱 $xr$ 上的 $bb'$ 路以及 $B_z$ 中的 $b'z$ 路依次连接而成的 $wz$ 路（图~\ref{fig:tverberg-tet} 中红色粗虚线）。显然 $P$ 与 $H'$ 内部点不交，于是 $H' \cup P$ 恰为 $K_{3,3}$ 的一个细分图，与 $G$ 的选取矛盾！
+\end{itemize}
+由此充分性得证，Kuratowski 定理成立。
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.15]
+    % Tetrahedron T projected on plane: x (top), r (bottom-left), u (bottom-right), y (center)
+    \node[gnodeblue] (x) at (0,2.5) {$x$};
+    \node[gnodeblue] (r) at (-2.7,-1.2) {$r$};
+    \node[gnodeblue] (u) at (2.7,-1.2) {$u$};
+    \node[gnodeblue] (y) at (0.35,0.25) {$y$};
+
+    % Skew-edge vertices w (on xy) and z (on ru)
+    \node[gnodered] (w) at (0.17,1.4) {$w$};
+    \node[gnodered] (z) at (0.0,-1.2) {$z$};
+
+    % Points a, b, b', c along edge xr: x=(0,2.5), r=(-2.7,-1.2), vector = (-2.7,-3.7)
+    \coordinate (a) at (-0.54,1.76);
+    \coordinate (b) at (-1.13,0.95);
+    \coordinate (bp) at (-1.62,0.28);
+    \coordinate (c) at (-2.16,-0.46);
+
+    % Tetrahedron edges of H
+    \draw[gedge] (x) -- (w) -- (y);
+    \draw[gedge] (r) -- (z) -- (u);
+    \draw[gedge] (x) -- (u) (y) -- (r) (y) -- (u);
+    \draw[gedge] (x) -- (a) (a) -- (b) (bp) -- (c) (c) -- (r);
+
+    % Small bridge B: ac-path outside edge xr (thick teal/green)
+    \draw[DefColor, very thick] (a) .. controls (-2.4,1.75) and (-3.25,0.65) .. (c);
+    \node[DefColor, font=\small\sffamily\bfseries] at (-2.68,1.08) {$B$};
+
+    % Path P = wb (in Bw) + bb' (along xr) + b'z (in Bz)
+    \draw[ConjColor, very thick, dashed] (w) .. controls (-0.65,1.25) .. (b);
+    \draw[ConjColor, very thick, dashed] (b) -- (bp);
+    \draw[ConjColor, very thick, dashed] (bp) .. controls (-1.15,-0.55) and (-0.65,-0.85) .. (z);
+
+    \node[ConjColor, font=\small\sffamily\bfseries] at (-0.42,1.56) {$B_w$};
+    \node[ConjColor, font=\small\sffamily\bfseries] at (-1.18,-0.78) {$B_z$};
+
+    % Dots & labels for a, b, b', c
+    \foreach \pt/\lbl/\pos in {a/$a$/above left, b/$b$/left, bp/$b'$/left, c/$c$/below right} {
+      \fill[NavyPrimary] (\pt) circle (2.2pt);
+      \node[\pos=1pt, font=\footnotesize, NavyPrimary] at (\pt) {\lbl};
+    }
+
+    % Legend
+    \draw[DefColor, very thick] (2.6,1.85) -- (3.3,1.85) node[right, font=\footnotesize\sffamily, SlateInk] {$B$ 中 $ac$ 路（构成 $H'$）};
+    \draw[ConjColor, very thick, dashed] (2.6,1.35) -- (3.3,1.35) node[right, font=\footnotesize\sffamily, SlateInk] {$wz$ 路 $P$（构成 $K_{3,3}$ 细分）};
+  \end{tikzpicture}
+  \caption{Tverberg 证明 Kuratowski 定理的四面体 $T$ 辅助图。}
+  \label{fig:tverberg-tet}
+\end{figure}
+
+由 Kuratowski 定理，立即可知所有树都是平面图；同时也可直接判定 Petersen 图是非平面图——事实上，从 Petersen 图中删去任意一条边或适当选取 $6$ 个分支顶点（如图~\ref{fig:petersen-k33} 所示，取 $X = \{x_1, x_2, x_3\}$ 与 $Y = \{y_1, y_2, y_3\}$），即可显式找到 $K_{3,3}$ 的细分图。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.98]
+    % Petersen graph with K_{3,3} subdivision highlighted!
+    % Outer 5-cycle: 1(top), 2, 3, 4, 5; inner 5-star: 1', 2', 3', 4', 5'
+    % Standard K_{3,3} subdivision in Petersen graph:
+    % Delete edge (4', 1')? Check!
+    % Let X = {1, 3, 5'}, Y = {2, 4', 1'}? Let's check paths!
+    % Outer: 1-2-3-4-5-1, inner star: 1'-3'-5'-2'-4'-1', spokes i-i'.
+    % Pick X = {1, 3, 2'}, Y = {2, 1', 4}:
+    %   1 -> 2 (edge 1-2), 1 -> 1' (spoke 1-1'), 1 -> 5 -> 4 (path 1-5-4)!
+    %   3 -> 2 (edge 3-2), 3 -> 3' -> 1' (path 3-3'-1'), 3 -> 4 (edge 3-4)!
+    %   2' -> 2 (spoke 2'-2), 2' -> 4' -> 1' (path 2'-4'-1')? Wait: 2' -> 4 needs 4' too!
+    %   Instead use: 2' -> 4' -> 4 (path 2'-4'-4) and 2' -> 5' -> 3' -> 1' (uses 3'!).
+    % Better! Let X = {1, 3, 5'}, Y = {2, 4, 1'}:
+    %   1 -> 2 (1-2), 1 -> 4 (1-5-4), 1 -> 1' (1-1')
+    %   3 -> 2 (3-2), 3 -> 4 (3-4), 3 -> 1' (3-3'-1')
+    %   5' -> 2 (5'-2'-2), 5' -> 4 (5'-? Wait 5' connects to 5, 2', 3'!).
+    % Check neighbors of 5': 5, 2', 3'.
+    % Let X = {1, 3, 2'}, Y = {2, 4', 5}:
+    %   1 -> 2 (1-2), 1 -> 5 (1-5), 1 -> 4' (1-1'-4')!
+    %   3 -> 2 (3-2), 3 -> 5 (3-3'-5'-5)!, 3 -> 4' (3-4-4')!
+    %   2' -> 2 (2'-2), 2' -> 5 (2'-5'-5)? Uses 5'!
+    % Wait: in Petersen graph, remove vertex 4? Petersen - v has 9 vertices, 12 edges, is it K_{3,3} sub?
+    % K_{3,3} has 6 vertices of deg 3, 9 edges. Adding 3 subdivisions gives 9 vertices, 12 edges!
+    % Delete vertex 4 (deg 3) from Petersen graph! Wait: remaining 9 vertices have 3 vertices of deg 2 (3, 5, 4') and 6 vertices of deg 3 (1, 2, 1', 2', 3', 5')!
+    % Suppress deg-2 vertices 3, 5, 4':
+    %   3 connects 2 and 3' -> path (2 - 3 - 3')
+    %   5 connects 1 and 5' -> path (1 - 5 - 5')
+    %   4' connects 1' and 2' -> path (1' - 4' - 2')
+    % Check remaining edges among {1, 2, 1', 2', 3', 5'}:
+    %   X = {1, 2', 3'}, Y = {2, 1', 5'}!!
+    %   CHECK ALL 9 PATHS!
+    %   1  -> 2 (edge 1-2), 1 -> 1' (edge 1-1'), 1 -> 5' (path 1-5-5')!
+    %   2' -> 2 (edge 2'-2), 2' -> 1' (path 2'-4'-1'), 2' -> 5' (edge 2'-5')!
+    %   3' -> 2 (path 3'-3-2), 3' -> 1' (edge 3'-1'), 3' -> 5' (edge 3'-5')!
+    % ALL 9 PATHS INTERNALLY DISJOINT! Every single vertex except 4 is used! GENIUS!!
+    \foreach \i/\ang in {1/90, 2/18, 3/-54, 4/-126, 5/162} {
+      \coordinate (o\i) at (\ang:2.05);
+      \coordinate (in\i) at (\ang:1.0);
+    }
+
+    % Non-subdivision edges (incident to vertex 4) dashed gray
+    \draw[MutedGray, dashed, thick] (o4) -- (o3) (o4) -- (o5) (o4) -- (in4);
+
+    % K_{3,3} subdivision edges (thick)
+    \draw[NavyPrimary, very thick]
+      (o1) -- (o2) (o1) -- (in1) (o1) -- (o5) -- (in5)
+      (in2) -- (o2) (in2) -- (in4) -- (in1) (in2) -- (in5)
+      (in3) -- (o3) -- (o2) (in3) -- (in1) (in3) -- (in5);
+
+    % Branch vertices X = {1, 2', 3'} (blue), Y = {2, 1', 5'} (teal)
+    \node[gnodeblue, minimum size=17pt] at (o1) {$x_1$};
+    \node[gnodeblue, minimum size=17pt] at (in2) {$x_2$};
+    \node[gnodeblue, minimum size=17pt] at (in3) {$x_3$};
+    \node[gnodeteal, minimum size=17pt] at (o2) {$y_1$};
+    \node[gnodeteal, minimum size=17pt] at (in1) {$y_2$};
+    \node[gnodeteal, minimum size=17pt] at (in5) {$y_3$};
+
+    % Subdivision vertices (3, 5, 4') and unused vertex 4
+    \node[gnode, fill=ConjBg, draw=ConjColor, minimum size=8pt] at (o3) {};
+    \node[gnode, fill=ConjBg, draw=ConjColor, minimum size=8pt] at (o5) {};
+    \node[gnode, fill=ConjBg, draw=ConjColor, minimum size=8pt] at (in4) {};
+    \node[gnode, draw=MutedGray, fill=white, minimum size=8pt] at (o4) {};
+  \end{tikzpicture}
+  \caption{Petersen 图删去一个顶点（左下角空心点）及其三条关联虚边后，恰为 $K_{3,3}$ 的细分图（$X = \{x_1, x_2, x_3\}$，$Y = \{y_1, y_2, y_3\}$，三个红点为细分点）。}
+  \label{fig:petersen-k33}
+\end{figure}
+
+\subsection{其他平面性刻画与双圈覆盖猜想}
+
+除 Kuratowski 定理外，平面图还有若干经典的代数与结构刻画：
+
+\begin{theorem}{Wagner 定理与 MacLane 定理}{wagner-maclane}
+\begin{enumerate}
+  \item \textbf{Wagner 定理（K.~Wagner, 1937）}：图 $G$ 是平面图，当且仅当 $G$ 不含可边收缩为 $K_5$ 或 $K_{3,3}$ 的子图（即不含 $K_5$ 或 $K_{3,3}$ 作为图子式 / \emph{minor}）。
+  \item \textbf{MacLane 定理（S.~MacLane, 1937）}：图 $G$ 是无桥平面图，当且仅当 $G$ 存在一个基圈集（即生成整个圈空间 $\Cspace(G)$ 的一组圈），使其与另一条圈的并恰好包含 $G$ 的每条边两次。
+\end{enumerate}
+\end{theorem}
+
+MacLane 定理中“一组圈恰好覆盖每条边两次”的性质自然引出了结构图论中最著名的公开问题之一——双圈覆盖猜想。
+
+\begin{conjecture}{双圈覆盖猜想（Cycle Double Cover Conjecture, Szekeres 1973; Seymour 1980）}{cdc}
+每一个无桥图（即不含割边的图）都存在一个圈的多重集，恰好将图的每条边覆盖两次。
+\end{conjecture}
+
+\begin{example}{Petersen 图的 5 圈双覆盖}{petersen-cdc}
+虽然 Petersen 图是非平面图，但它满足双圈覆盖猜想。将 Petersen 图的外圈记为 $(1, 2, 3, 4, 5, 1)$，内星形 $5$ 圈记为 $(1', 3', 5', 2', 4', 1')$，辐条为 $i i'$（$i = 1, \dots, 5$）。以下六个 $5$ 圈恰好将 Petersen 图的 $15$ 条边每条覆盖两次（几何上对应十二面体在实射影平面 $\R P^2$ 上的对径商的六个五边形面）：
+\begin{align*}
+  C_1 &= (1, 2, 3, 4, 5, 1), &
+  C_2 &= (1, 2, 2', 4', 1', 1), &
+  C_3 &= (2, 3, 3', 5', 2', 2), \\
+  C_4 &= (3, 4, 4', 1', 3', 3), &
+  C_5 &= (4, 5, 5', 2', 4', 4), &
+  C_6 &= (5, 1, 1', 3', 5', 5).
+\end{align*}
+\end{example}
+
+\begin{remark}[关于双圈覆盖猜想的研究注记]
+对于任意无桥平面图，所有面的边界圈集合天然构成一个双圈覆盖（每条非割边恰落在两个面的边界上）。对于一般无桥图，双圈覆盖猜想被视为图论的核心难题之一（且与 Tutte 整数流猜想紧密相关）。2026 年英文版讲义在此处亦提到了近年来借助人工智能大模型尝试攻克该猜想的课堂趣闻；截至常规数学界共识，该猜想的完整严格证明仍需经过完备的同行评议检验。
+\end{remark}
+
+% ============================================================================
+\section{对偶图}\label{sec:dual}
+% ============================================================================
+
+\subsection{几何对偶图及其基本性质}
+
+\begin{definition}{几何对偶图}{geometric-dual}
+设 $G$ 是一个平图，面集为 $F(G) = \{f_1, f_2, \dots, f_\varphi\}$。按如下方式定义图 $G^*$：
+\begin{itemize}
+  \item $G$ 的每个面 $f_i$ 对应 $G^*$ 中的一个顶点 $f_i^*$，即 $V(G^*) = \{f_1^*, f_2^*, \dots, f_\varphi^*\}$；
+  \item $G$ 的每条边 $e$ 对应 $G^*$ 中的一条边 $e^*$，即 $E(G^*) = \{e^* \mid e \in E(G)\}$；
+  \item $G^*$ 中两顶点 $f_i^*$ 与 $f_j^*$ 由边 $e^*$ 相连，当且仅当 $G$ 中面 $f_i$ 与 $f_j$ 具有公共边界边 $e$（特别地，若 $e$ 是 $G$ 的割边，仅在单个面 $f_i$ 的边界上出现两次，则 $e^*$ 是顶点 $f_i^*$ 上的环）。
+\end{itemize}
+这样得到的图 $G^*$ 称为平图 $G$ 的\term{几何对偶图}{geometric dual graph}。若平图 $G$ 与其几何对偶图同构（$G \cong G^*$），则称 $G$ 为\term{自对偶图}{self-dual graph}（例如 $K_4$ 及所有轮图 $W_n$）。
+\end{definition}
+
+在几何构造上，可在平图 $G$ 的每个面 $f_i$ 内部放置一个顶点 $f_i^*$，并对每条边 $e \in E(G)$，绘制一条仅穿越 $e$ 一次而不穿越其他边的曲线 $e^*$，将其两侧面对应的顶点连接起来（见图~\ref{fig:dual-example}）。由此容易看出，$G^*$ 自身总是连通平图（习题~3.3.1(a)、3.3.2），且当 $G$ 连通时，有 $G^{**} \cong G$（习题~3.3.1(c)）。
+
+由 $G^*$ 的定义，立即有基本数量关系：
+\begin{equation}\label{eq:dual-counts}
+  n(G^*) = \varphi(G), \qquad e(G^*) = e(G), \qquad d_{G^*}(f^*) = d_G(f)\quad (\forall f \in F(G)).
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.1]
+    % Primal plane graph G (thin navy lines)
+    \node[gnode] (v1) at (-1.8,1.2) {};
+    \node[gnode] (v2) at (0.6,1.2) {};
+    \node[gnode] (v3) at (-1.8,-1.0) {};
+    \node[gnode] (v4) at (0.6,-1.0) {};
+    \node[gnode] (v5) at (2.1,0.1) {};
+    \node[gnode] (v6) at (-0.65,-0.25) {}; % pendant vertex inside left face
+
+    \draw[gedge] (v1) -- (v2) -- (v4) -- (v3) -- (v1);
+    \draw[gedge] (v2) -- (v5) -- (v4);
+    \draw[gedge] (v3) -- (v6); % bridge inside f1!
+
+    % Dual vertices f1*, f2*, f0* (thick red)
+    \node[gnodered, minimum size=15pt] (f1) at (-0.9,0.58) {$f_1^*$};
+    \node[gnodered, minimum size=15pt] (f2) at (1.2,0.1) {$f_2^*$};
+    \node[gnodered, minimum size=15pt] (f0) at (-0.3,2.35) {$f_0^*$};
+
+    % Dual edges (thick crimson)
+    % Bridge v3-v6 -> loop at f1* crossing v3-v6 cleanly and enclosing v6
+    \draw[ConjColor, very thick] (f1) .. controls (-1.65,-0.55) and (-0.2,-1.0) .. (-0.25,-0.15) .. controls (-0.28,0.25) and (-0.45,0.45) .. (f1);
+    % Shared edge v2-v4 -> edge f1*-f2*
+    \draw[ConjColor, very thick] (f1) -- (f2);
+    % Edge v1-v2 -> f1*-f0*
+    \draw[ConjColor, very thick] (f1) -- (f0);
+    % Edge v1-v3 -> f1*-f0* curving left
+    \draw[ConjColor, very thick] (f1) .. controls (-2.8,0.6) and (-2.6,2.1) .. (f0);
+    % Edge v3-v4 -> f1*-f0* crossing bottom edge v3-v4 cleanly at x~0.0
+    \draw[ConjColor, very thick] (f1) .. controls (-0.1,-0.1) and (0.2,-0.6) .. (0.05,-1.45) .. controls (-0.2,-2.15) and (-3.3,-1.8) .. (-3.2,0.75) .. controls (-3.1,2.2) and (-1.6,2.5) .. (f0);
+    % Edge v2-v5 -> f2*-f0*
+    \draw[ConjColor, very thick] (f2) .. controls (1.9,1.5) and (1.1,2.2) .. (f0);
+    % Edge v4-v5 -> f2*-f0* curving bottom-right
+    \draw[ConjColor, very thick] (f2) .. controls (2.5,-1.2) and (3.2,1.9) .. (f0);
+
+    % Legend
+    \draw[gedge] (3.3,1.1) -- (4.0,1.1) node[right, font=\footnotesize\sffamily, SlateInk] {原平图 $G$};
+    \draw[ConjColor, very thick] (3.3,0.55) -- (4.0,0.55) node[right, font=\footnotesize\sffamily, SlateInk] {几何对偶图 $G^*$};
+  \end{tikzpicture}
+  \caption{平图 $G$（细线）及其几何对偶图 $G^*$（粗线）：$G$ 中的割边对应 $G^*$ 中的环，两面的多条公共边界边对应 $G^*$ 中的重边。}
+  \label{fig:dual-example}
+\end{figure}
+
+\begin{remark}[几何对偶图依赖于具体平面嵌入]
+值得注意的是，\emphcolor{同构的平图可以有不同构的几何对偶图}。例如图~\ref{fig:noniso-duals} 中的两个 $2$ 连通简单平图 $G_1$ 与 $G_2$ 显然同构（均为 $4$ 圈加一条对角线与一条长 $2$ 路），但它们的几何对偶图并不同构：左图 $G_1$ 的外部面度为 $5$（面度序列为 $(5, 3, 3, 3)$），从而 $G_1^*$ 含有一个 $5$ 度顶点；而右图 $G_2$ 的面度序列为 $(4, 4, 3, 3)$，不含 $5$ 度面，从而 $G_2^*$ 没有 $5$ 度顶点。因此，几何对偶图的概念仅对\emphcolor{平图}有意义，一般不能直接推广到抽象的\emphcolor{平面图}上（除非图是 $3$ 连通的，此时由 Whitney 唯一嵌入定理，平面嵌入本质唯一）。
+\end{remark}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.98]
+    % Left: G1 (5-face on exterior: 1-5-2-3-4-1)
+    \begin{scope}[xshift=-3.6cm]
+      \node[gnodeblue] (v1) at (-1.3,0.9) {$1$};
+      \node[gnodeblue] (v2) at (1.3,0.9) {$2$};
+      \node[gnodeblue] (v3) at (1.3,-1.0) {$3$};
+      \node[gnodeblue] (v4) at (-1.3,-1.0) {$4$};
+      \node[gnodeteal] (v5) at (0,1.95) {$5$};
+
+      \draw[gedge] (v1) -- (v2) -- (v3) -- (v4) -- (v1) -- (v3);
+      \draw[ghighlight] (v1) -- (v5) -- (v2);
+      \node[font=\footnotesize\sffamily, ConjColor] at (0,-1.55) {外部面度 $= 5$（面度：$5,3,3,3$）};
+      \node[font=\small\sffamily, NavyPrimary] at (0,-2.05) {(a) 平图 $G_1$};
+    \end{scope}
+
+    % Right: G2 (vertex 5 drawn inside triangle 123: faces 3, 4, 3, 4)
+    \begin{scope}[xshift=3.4cm]
+      \node[gnodeblue] (v1) at (-1.3,0.9) {$1$};
+      \node[gnodeblue] (v2) at (1.3,0.9) {$2$};
+      \node[gnodeblue] (v3) at (1.3,-1.0) {$3$};
+      \node[gnodeblue] (v4) at (-1.3,-1.0) {$4$};
+      \node[gnodeteal] (v5) at (0.35,0.4) {$5$};
+
+      \draw[gedge] (v1) -- (v2) -- (v3) -- (v4) -- (v1) -- (v3);
+      \draw[ghighlight] (v1) -- (v5) -- (v2);
+      \node[font=\footnotesize\sffamily, DefColor] at (0,-1.55) {无 $5$ 度面（面度：$4,4,3,3$）};
+      \node[font=\small\sffamily, NavyPrimary] at (0,-2.05) {(b) 平图 $G_2 \cong G_1$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{两个同构平图 $G_1 \cong G_2$，其几何对偶图 $G_1^*$ 与 $G_2^*$ 不同构。}
+  \label{fig:noniso-duals}
+\end{figure}
+
+\subsection{圈与键的对偶定理}
+
+平图与其几何对偶图之间最深刻的结构联系在于“圈”与“键（极小边割集）”的完全互换。
+
+\begin{theorem}{圈与键的对偶定理}{cycle-bond-duality}
+设 $G^*$ 是平图 $G$ 的几何对偶图，$B \subseteq E(G)$，令 $B^* = \{e^* \in E(G^*) : e \in B\}$。则：
+\begin{enumerate}
+  \item[(i)] $G[B]$ 是 $G$ 的圈，当且仅当 $B^*$ 是 $G^*$ 的键；
+  \item[(ii)] $B$ 是 $G$ 的键，当且仅当 $G^*[B^*]$ 是 $G^*$ 的圈。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+下面详证 (i)；(ii) 的证明与之完全对偶，留作练习（习题~3.3.4；且当 $G$ 连通时，由 $G^{**} \cong G$ 可直接从 (i) 推出 (ii)）。
+
+\textbf{(i) ($\Rightarrow$)}：设 $G[B]$ 是 $G$ 的一个圈。由 Jordan 曲线定理，圈 $G[B]$ 将平图 $G$ 的面集 $F(G)$ 划分为两个互不相交的非空真子集 $F_1$ 与 $F_2$（分别由落在 $G[B]$ 内部与外部的面组成）。记 $F_1^*, F_2^*$ 为 $G^*$ 中分别对应于 $F_1, F_2$ 的顶点集。
+
+不妨设 $F_1$ 位于 $G[B]$ 的内部。则 $G[B]$ 恰好是 $F_1$ 中所有面之并的边界，也就是说，$B$ 中的每条边 $e$ 都恰好位于 $F_1$ 中某个面与 $F_2$ 中某个面的公共边界上；反之，任何不属 $B$ 的边均位于 $F_1$ 内部或 $F_2$ 内部。因此 $e^* \in B^*$ 当且仅当 $e^*$ 连接 $F_1^*$ 与 $F_2^*$ 中的顶点，即 $B^* = E_{G^*}[F_1^*, F_2^*]$ 是 $G^*$ 的一个边割集。此外，$F_1$ 中任意两个面可在 $G[B]$ 内部经由不穿过 $B$ 的曲线连通，$F_2$ 中任意两个面可在 $G[B]$ 外部连通，故诱导子图 $G^*[F_1^*]$ 与 $G^*[F_2^*]$ 均是连通的（参见图~\ref{fig:cycle-bond-dual}）。由第~2~章键的刻画（习题~2.2.3）可知，$B^* = E_{G^*}[F_1^*, F_2^*]$ 是 $G^*$ 的一个键。
+
+\textbf{(i) ($\Leftarrow$)}：设 $B^*$ 是 $G^*$ 的一个键，要证 $G[B]$ 是 $G$ 的圈。由于 $B^*$ 是连通图 $G^*$ 的极小边割集，存在 $V(G^*)$ 的一个非空二划分 $\{F_1^*, F_2^*\}$，使得 $B^* = E_{G^*}[F_1^*, F_2^*]$ 且 $G^*[F_1^*]$ 与 $G^*[F_2^*]$ 均连通。
+
+记 $F_1, F_2$ 为 $G$ 中分别对应于 $F_1^*, F_2^*$ 的面集，$G_i$（$i=1,2$）为 $F_i$ 中诸面之并。于是 $H = G[B]$ 恰好是区域 $G_1$ 与 $G_2$ 的公共边界，且由于 $G^*[F_1^*]$ 连通，区域 $G_1$ 连通。又因为 $H$ 的每条边都分隔着 $G_1$ 中的面与 $G_2$ 中的面，绕 $H$ 中任意顶点 $v$ 旋转一周时，所经过的面每跨越一条 $B$ 中的边就在 $F_1$ 与 $F_2$ 之间切换一次，故 $v$ 在 $H$ 中的度必为正偶数。因此，子图 $H = G[B]$ 必然包含 $G$ 的某个圈 $C = G[B_0]$（$\emptyset \neq B_0 \subseteq B$）。由已证的“$\Rightarrow$”方向，$B_0^*$ 是 $G^*$ 的键（从而是边割集），且 $B_0^* \subseteq B^*$。根据键 $B^*$ 的极小性，必有 $B_0^* = B^*$，即 $B = B_0$，故 $G[B] = C$ 是 $G$ 的圈。
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.95]
+    % (a) Primal cycle B (6-cycle) and its 6 dual red edges B*
+    \begin{scope}[xshift=-3.6cm]
+      % Outer 6-cycle B around two interior faces f1, f2
+      \node[gnode] (v1) at (-1.5,1.0) {};
+      \node[gnode] (v2) at (0,1.35) {};
+      \node[gnode] (v3) at (1.5,1.0) {};
+      \node[gnode] (v4) at (1.5,-1.0) {};
+      \node[gnode] (v5) at (0,-1.35) {};
+      \node[gnode] (v6) at (-1.5,-1.0) {};
+
+      % Fill interior region F1
+      \fill[ThmBg!75!white] (v1.center) -- (v2.center) -- (v3.center) -- (v4.center) -- (v5.center) -- (v6.center) -- cycle;
+
+      % Interior dividing edge (not in B)
+      \draw[gedge] (v2) -- (v5);
+      % Cycle B (highlighted blue)
+      \draw[ThmColor, very thick] (v1) -- (v2) -- (v3) -- (v4) -- (v5) -- (v6) -- (v1);
+
+      % Exterior edges creating two exterior faces f3, f4 (e.g. a path connecting v3 to v6? Just radial rays to boundary)
+      \node[gnode] (w1) at (0,2.3) {};
+      \node[gnode] (w2) at (0,-2.3) {};
+      \draw[gedge] (v2) -- (w1) (v5) -- (w2);
+
+      % Dual vertices: f1*, f2* inside B; f3*, f4* outside B
+      \node[gnodered, minimum size=15pt] (f1) at (-0.75,0) {$f_1^*$};
+      \node[gnodered, minimum size=15pt] (f2) at (0.75,0) {$f_2^*$};
+      \node[gnodeteal, minimum size=15pt] (f3) at (2.45,0) {$f_3^*$};
+      \node[gnodeteal, minimum size=15pt] (f4) at (-2.45,0) {$f_4^*$};
+
+      % Internal dual edge f1*-f2* (gray/slate)
+      \draw[SlateInk, thick, dashed] (f1) -- (f2);
+      % External dual edges f3*-f4* curving top & bottom
+      \draw[SlateInk, thick, dashed] (f3) .. controls (2.4,2.1) and (0.9,2.1) .. (0,1.85) .. controls (-0.9,2.1) and (-2.4,2.1) .. (f4);
+      \draw[SlateInk, thick, dashed] (f3) .. controls (2.4,-2.1) and (0.9,-2.1) .. (0,-1.85) .. controls (-0.9,-2.1) and (-2.4,-2.1) .. (f4);
+
+      % The 6 dual edges in B* (thick crimson)
+      \draw[ConjColor, very thick] (f1) .. controls (-1.1,1.35) and (-2.1,1.35) .. (f4);
+      \draw[ConjColor, very thick] (f1) -- (f4);
+      \draw[ConjColor, very thick] (f1) .. controls (-1.1,-1.35) and (-2.1,-1.35) .. (f4);
+      \draw[ConjColor, very thick] (f2) .. controls (1.1,1.35) and (2.1,1.35) .. (f3);
+      \draw[ConjColor, very thick] (f2) -- (f3);
+      \draw[ConjColor, very thick] (f2) .. controls (1.1,-1.35) and (2.1,-1.35) .. (f3);
+
+      \node[ThmColor, font=\footnotesize\sffamily\bfseries] at (0.25,1.02) {$B$};
+      \node[font=\small\sffamily, NavyPrimary] at (0,-2.75) {(a) 圈 $B \subseteq G$ 与对偶边割 $B^* \subseteq G^*$};
+    \end{scope}
+
+    % Transition arrow
+    \draw[-{Stealth[length=6pt]}, ConjColor, very thick] (-0.55,0) -- (0.75,0)
+      node[midway, above, font=\footnotesize\sffamily] {删去 $B^*$};
+
+    % (b) G* - B* splits into two connected components G*[F1*] and G*[F2*]
+    \begin{scope}[xshift=3.7cm]
+      % Left component G*[F1*]
+      \draw[ThmColor, dashed, rounded corners=6pt, fill=ThmBg!55!white] (-2.3,-1.35) rectangle (-0.4,1.35);
+      \node[gnodered, minimum size=16pt] (df1) at (-1.35,0.6) {$f_1^*$};
+      \node[gnodered, minimum size=16pt] (df2) at (-1.35,-0.6) {$f_2^*$};
+      \draw[SlateInk, very thick] (df1) -- (df2);
+      \node[ThmColor, font=\footnotesize\sffamily\bfseries] at (-1.35,1.65) {$G^*[F_1^*]$（连通）};
+
+      % Right component G*[F2*]
+      \draw[DefColor, dashed, rounded corners=6pt, fill=DefBg!65!white] (0.4,-1.35) rectangle (2.3,1.35);
+      \node[gnodeteal, minimum size=16pt] (df3) at (1.35,0.6) {$f_3^*$};
+      \node[gnodeteal, minimum size=16pt] (df4) at (1.35,-0.6) {$f_4^*$};
+      \draw[SlateInk, very thick] (df3) to[bend left=22] (df4);
+      \draw[SlateInk, very thick] (df3) to[bend right=22] (df4);
+      \node[DefColor, font=\footnotesize\sffamily\bfseries] at (1.35,1.65) {$G^*[F_2^*]$（连通）};
+
+      \node[font=\footnotesize\sffamily, SlateInk, align=center] at (0,-2.0) {$B^*$ 中每条边连接两连通片\\[-2pt]恢复任意一条即重新连通};
+      \node[font=\small\sffamily, NavyPrimary] at (0,-2.75) {(b) $G^* - B^*$ 恰有两个连通分支（$B^*$ 是键）};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{$G$ 中的圈 $B$ 与几何对偶图 $G^*$ 中的键 $B^*$ 之间的一一对应。}
+  \label{fig:cycle-bond-dual}
+\end{figure}
+
+由定理~\ref{thm:cycle-bond-duality} 可推出支撑树以及圈空间、割空间的优美对偶性。
+
+\begin{corollary}{支撑树的对偶性}{spanning-tree-duality}
+设 $T$ 是连通平图 $G$ 的一棵支撑树，余树为 $\overline{T} = G - E(T)$，令 $E^* = \{e^* \in E(G^*) : e \in E(\overline{T})\}$，则 $T^* = G^*[E^*]$ 是几何对偶图 $G^*$ 的一棵支撑树。
+\end{corollary}
+
+\begin{proof}
+当 $\varphi(G) = 1$ 时，$G = T$，$E^* = \emptyset$，此时 $G^*$ 与 $T^*$ 均为平凡图，结论显然成立。
+
+下设 $\varphi(G) \ge 2$。因为 $G$ 的每个面的边界都含圈，而支撑树 $T$ 不含圈，所以每个面的边界上至少包含一条余树边 $e \in E(\overline{T})$；从而 $G^*$ 的每个顶点都与 $E^*$ 中的边关联，故 $T^*$ 是 $G^*$ 的支撑子图。若 $T^*$ 含有 $G^*$ 的某个圈，则由定理~\ref{thm:cycle-bond-duality}(ii) 知 $E(\overline{T})$ 包含 $G$ 的一个键，这与第~2~章的结论（每个键必与每棵支撑树 $T$ 相交）矛盾！因此 $T^*$ 无圈。最后，由关系式~\eqref{eq:dual-counts} 与 Euler 公式~\eqref{eq:euler} 有
+\[
+  e(T^*) = e(\overline{T}) = e(G) - n + 1 = (\varphi - 2) + 1 = n(G^*) - 1.
+\]
+无圈且有 $n(G^*) - 1$ 条边的支撑子图 $T^*$ 必为 $G^*$ 的支撑树。
+\end{proof}
+
+\begin{corollary}{圈空间与割空间的维数对偶}{cycle-bond-space-duality}
+若 $G$ 是连通平图，则
+\[
+  \dim \Cspace(G^*) = \dim \Bspace(G), \qquad \dim \Bspace(G^*) = \dim \Cspace(G).
+\]
+\end{corollary}
+
+\begin{proof}
+由第~2~章圈空间与割空间的维数公式、关系式~\eqref{eq:dual-counts} 及 Euler 公式有
+\begin{align*}
+  \dim \Cspace(G^*) &= e(G^*) - n(G^*) + 1 = m - \varphi + 1 = n - 1 = \dim \Bspace(G), \\
+  \dim \Bspace(G^*) &= n(G^*) - 1 = \varphi - 1 = m - n + 1 = \dim \Cspace(G).
+\end{align*}
+事实上，由定理~\ref{thm:cycle-bond-duality}，边对应 $e \mapsto e^*$ 直接诱导出 $\F_2$ 上向量空间的同构 $\Cspace(G) \cong \Bspace(G^*)$ 与 $\Bspace(G) \cong \Cspace(G^*)$。
+\end{proof}
+
+\subsection{组合对偶图（选读拓展）}
+
+讲义将\term{组合对偶图}{combinatorial dual graph}列为供感兴趣读者自学的拓展内容。其核心思想是将几何对偶图中“圈 $\leftrightarrow$ 键”的纯组合性质抽离出来，从而摆脱对具体平面画法的依赖。
+
+\begin{definition}{组合对偶图与 Whitney 平面性定理（Whitney, 1932）}{combinatorial-dual}
+设 $G$ 与 $G^*$ 为两个图。若存在边集之间的双射 $\psi: E(G) \to E(G^*)$，使得对任意边子集 $B \subseteq E(G)$，
+\[
+  G[B] \text{ 是 } G \text{ 的圈} \iff \psi(B) \text{ 是 } G^* \text{ 的键}
+\]
+（等价地，以割秩 $r(H) = n(H) - \omega(H)$ 表述，对所有 $S \subseteq E(G)$ 满足 $r(G^*) - r\bigl(G^* - \psi(S)\bigr) = |S| - r(G[S])$），则称 $G^*$ 是 $G$ 的一个\term{组合对偶图}{combinatorial dual}。
+
+\textbf{Whitney 定理（H.~Whitney, 1932）}：一个图 $G$ 是平面图，当且仅当 $G$ 存在组合对偶图。
+\end{definition}
+
+% ============================================================================
+\section{正多面体}\label{sec:polyhedra}
+% ============================================================================
+
+平图理论与三维欧氏空间中凸多面体的几何分类有着深刻的历史联系。
+
+\subsection{凸多面体的 Euler 公式}
+
+\begin{definition}{凸多面体对应的平图}{polyhedron-graph}
+设 $P$ 是三维空间中的一个\term{凸多面体}{convex polyhedron}。以 $P$ 的顶点作为顶点、以 $P$ 的棱作为边所得到的平图（可由中心投影至外接球面再经球极平面射影，或由透视投影得到），称为对应于 $P$ 的平图，记为 $G(P)$。
+\end{definition}
+
+容易看出，凸多面体 $P$ 对应的平图 $G(P)$ 具有如下基本性质：
+\begin{itemize}
+  \item $G(P)$ 是连通简单平图，且最小度 $\delta(G(P)) \ge 3$（每个顶点处至少汇集三条棱，构成至少三面角）；
+  \item $P$ 的面与 $G(P)$ 的面一一对应，每个面都是至少 $3$ 边的多边形（$d(f) \ge 3$）；
+  \item $G(P)$ 的每条边恰好位于两个不同面的公共边界上（无割边）。
+\end{itemize}
+
+习惯上，用 $V, E, F$ 分别表示凸多面体 $P$ 的顶点数、棱数与面数，于是 Euler 公式~\eqref{eq:euler} 写作著名的\term{Euler 凸多面体公式}{Euler polyhedron formula}：
+\begin{equation}\label{eq:euler-poly}
+  V - E + F = 2.
+\end{equation}
+为方便计，用 $V_n$ 与 $F_n$ 分别表示凸多面体 $P$（或平图 $G(P)$）中 $n$ 度顶点（$n$ 面角）与 $n$ 度面（$n$ 边形面）的数目。由于 $n \ge 3$，由握手引理与定理~\ref{thm:face-handshaking}，有
+\begin{equation}\label{eq:poly-handshake}
+  2E = \sum_{n \ge 3} n V_n = \sum_{n \ge 3} n F_n.
+\end{equation}
+
+\begin{theorem}{凸多面体的低度面与低度角存在性}{polyhedron-low-degree}
+每个凸多面体都至少有一个 $n$ 度面（且至少有一个 $n$ 面角），其中 $3 \le n \le 5$。
+\end{theorem}
+
+\begin{proof}
+采用反证法。先证至少存在一个 $3, 4$ 或 $5$ 边形面：假设 $F_3 = F_4 = F_5 = 0$，则由~\eqref{eq:poly-handshake} 得
+\[
+  2E = \sum_{n \ge 6} n F_n \ge 6 \sum_{n \ge 6} F_n = 6F \implies F \le \frac{1}{3} E.
+\]
+另一方面，再次由~\eqref{eq:poly-handshake} 得
+\[
+  2E = \sum_{n \ge 3} n V_n \ge 3 \sum_{n \ge 3} V_n = 3V \implies V \le \frac{2}{3} E.
+\]
+将上述两不等式代入 Euler 凸多面体公式~\eqref{eq:euler-poly}，得
+\[
+  E = V + F - 2 \le \frac{2}{3} E + \frac{1}{3} E - 2 = E - 2,
+\]
+矛盾！由此必有 $F_3 + F_4 + F_5 \ge 1$。在~\eqref{eq:euler-poly} 与~\eqref{eq:poly-handshake} 中，$V_n$ 与 $F_n$ 完全对称，故互换 $V, F$ 的角色（或对对偶图 $G(P)^*$ 施用同样论证）即得 $V_3 + V_4 + V_5 \ge 1$。
+\end{proof}
+
+\subsection{五种正多面体的完全分类}
+
+\begin{definition}{正多面体与 Plato 图}{platonic-solid}
+每个面都是全等的正多边形，并且各个多面角都是全等的多面角的凸多面体，称为\term{正多面体}{regular polyhedron}，亦称\term{Plato 体}{Platonic solid}。正多面体对应的平图称为\term{Plato 图}{Platonic graph}。
+\end{definition}
+
+\begin{remark}[Plato 体的顶点与面数下界]
+由定理~\ref{thm:polyhedron-low-degree} 与正多面体的定义可知，每个 Plato 体均具有 $V = V_k$（$V_k \ge 4$）个度为 $k$ 的顶点和 $F = F_h$（$F_h \ge 4$）个度为 $h$ 的面，其中 $3 \le k \le 5$ 且 $3 \le h \le 5$。
+\end{remark}
+
+下述定理是古希腊数学家 Euclid（约公元前 330--275 年）十三卷巨著《几何原本》中的最后一个定理。借助 Euler 凸多面体公式，可给出其极为简洁的纯组合证明。
+
+\begin{theorem}{正多面体分类定理}{five-platonic}
+三维空间中仅有五种正多面体：正四面体、正六面体（立方体）、正八面体、正十二面体与正二十面体。
+\end{theorem}
+
+\begin{proof}
+设 $P$ 是一个正多面体，$G(P)$ 为其对应的平图。首先，对任意凸多面体，联立~\eqref{eq:euler-poly} 与~\eqref{eq:poly-handshake} 可得恒等式
+\begin{align}
+  -8 &= 4E - 4V - 4F = 2E + 2E - 4V - 4F \nonumber \\
+     &= \sum_{n \ge 3} n F_n + \sum_{n \ge 3} n V_n - 4 \sum_{n \ge 3} V_n - 4 \sum_{n \ge 3} F_n \nonumber \\
+     &= \sum_{n \ge 3} (n - 4) F_n + \sum_{n \ge 3} (n - 4) V_n. \label{eq:poly-identity}
+\end{align}
+由于 $P$ 是正多面体，存在整数 $h \ge 3$（每个面的边数）与 $k \ge 3$（每个顶点的度），使得 $F = F_h$ 且 $V = V_k$。于是~\eqref{eq:poly-identity} 与~\eqref{eq:poly-handshake} 化为
+\begin{align}
+  -8 &= (h - 4) F_h + (k - 4) V_k, \label{eq:plato-1} \\
+  h F_h &= 2E = k V_k. \label{eq:plato-2}
+\end{align}
+由定理~\ref{thm:polyhedron-low-degree}，必有 $3 \le h \le 5$ 且 $3 \le k \le 5$。按 $h$ 的取值分三种情形讨论：
+
+\begin{itemize}
+  \item \textbf{情形 1（$h = 3$）}：由~\eqref{eq:plato-2} 得 $F_3 = \frac{k}{3} V_k$，代入~\eqref{eq:plato-1} 得 $-8 = -\frac{k}{3} V_k + (k - 4) V_k$，即
+  \[
+    12 = (6 - k) V_k.
+  \]
+  分别取 $k = 3, 4, 5$：
+  \begin{itemize}
+    \item $k = 3 \implies V_3 = 4,\; F_3 = 4,\; E = 6$，对应\emphcolor{正四面体}（tetrahedron）；
+    \item $k = 4 \implies V_4 = 6,\; F_3 = 8,\; E = 12$，对应\emphcolor{正八面体}（octahedron）；
+    \item $k = 5 \implies V_5 = 12,\; F_3 = 20,\; E = 30$，对应\emphcolor{正二十面体}（icosahedron）。
+  \end{itemize}
+
+  \item \textbf{情形 2（$h = 4$）}：由~\eqref{eq:plato-1} 直接得 $8 = (4 - k) V_k$。因 $V_k > 0$ 且 $k \ge 3$，仅当 $k = 3$ 时有解，得 $V_3 = 8,\; F_4 = 6,\; E = 12$，对应\emphcolor{正六面体 / 立方体}（cube）。
+
+  \item \textbf{情形 3（$h = 5$）}：由~\eqref{eq:plato-2} 得 $F_5 = \frac{k}{5} V_k$，代入~\eqref{eq:plato-1} 得 $-8 = \frac{k}{5} V_k + (k - 4) V_k$，即
+  \[
+    20 = (10 - 3k) V_k.
+  \]
+  因 $V_k > 0$ 且 $k \ge 3$，仅当 $k = 3$ 时有解，得 $V_3 = 20,\; F_5 = 12,\; E = 30$，对应\emphcolor{正十二面体}（dodecahedron）。
+\end{itemize}
+上述五组解均可通过三维几何构造实现（其对应 Plato 图见图~\ref{fig:platonic-graphs}），故正多面体恰好有五种。
+\end{proof}
+
+表~\ref{tab:platonic} 汇总了全部五种正多面体的组合参数及其几何对偶关系：
+
+\begin{table}[htbp]
+  \centering
+  \caption{五种正多面体（Plato 体）的参数与几何对偶关系总览}
+  \label{tab:platonic}
+  \renewcommand{\arraystretch}{1.22}
+  \small
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{\sffamily 正多面体} & \textbf{\sffamily 顶点数 $V$} & \textbf{\sffamily 棱数 $E$} & \textbf{\sffamily 面数 $F$} & \textbf{\sffamily 点度 $k$} & \textbf{\sffamily 面度 $h$} & \textbf{\sffamily 几何对偶} \\
+    \midrule
+    正四面体（Tetrahedron）   & $4$  & $6$  & $4$  & $3$ & $3$ & 自对偶（正四面体） \\
+    正六面体（Cube）          & $8$  & $12$ & $6$  & $3$ & $4$ & 正八面体 \\
+    正八面体（Octahedron）    & $6$  & $12$ & $8$  & $4$ & $3$ & 正六面体 \\
+    正十二面体（Dodecahedron）& $20$ & $30$ & $12$ & $3$ & $5$ & 正二十面体 \\
+    正二十面体（Icosahedron） & $12$ & $30$ & $20$ & $5$ & $3$ & 正十二面体 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.82]
+    % 1. Tetrahedron (K4)
+    \begin{scope}[xshift=-6.2cm, yshift=1.4cm]
+      \foreach \i in {1,2,3} {
+        \node[gnodefilled] (t\i) at ({90 + (\i-1)*120}:1.2) {};
+      }
+      \node[gnodefilled] (t0) at (0,0) {};
+      \draw[gedge] (t1) -- (t2) -- (t3) -- (t1);
+      \draw[gedge] (t0) -- (t1) (t0) -- (t2) (t0) -- (t3);
+      \node[font=\footnotesize\sffamily, NavyPrimary] at (0,-1.55) {正四面体（$K_4$）};
+    \end{scope}
+
+    % 2. Cube (Q3)
+    \begin{scope}[xshift=-2.1cm, yshift=1.4cm]
+      \foreach \i in {1,...,4} {
+        \node[gnodefilled] (co\i) at ({45 + (\i-1)*90}:1.35) {};
+        \node[gnodefilled] (ci\i) at ({45 + (\i-1)*90}:0.62) {};
+      }
+      \draw[gedge] (co1) -- (co2) -- (co3) -- (co4) -- (co1);
+      \draw[gedge] (ci1) -- (ci2) -- (ci3) -- (ci4) -- (ci1);
+      \foreach \i in {1,...,4} { \draw[gedge] (co\i) -- (ci\i); }
+      \node[font=\footnotesize\sffamily, NavyPrimary] at (0,-1.55) {正六面体（$Q_3$）};
+    \end{scope}
+
+    % 3. Octahedron
+    \begin{scope}[xshift=2.1cm, yshift=1.4cm]
+      \foreach \i in {1,2,3} {
+        \node[gnodefilled] (oo\i) at ({90 + (\i-1)*120}:1.3) {};
+        \node[gnodefilled] (oi\i) at ({270 + (\i-1)*120}:0.58) {};
+      }
+      \draw[gedge] (oo1) -- (oo2) -- (oo3) -- (oo1);
+      \draw[gedge] (oi1) -- (oi2) -- (oi3) -- (oi1);
+      \draw[gedge] (oo1) -- (oi2) (oo1) -- (oi3)
+                   (oo2) -- (oi3) (oo2) -- (oi1)
+                   (oo3) -- (oi1) (oo3) -- (oi2);
+      \node[font=\footnotesize\sffamily, NavyPrimary] at (0,-1.55) {正八面体};
+    \end{scope}
+
+    % 4. Dodecahedron (20 vertices: 4 concentric 5-rings)
+    \begin{scope}[xshift=-3.6cm, yshift=-2.4cm]
+      \foreach \i in {1,...,5} {
+        \node[gnodefilled, minimum size=4pt] (d1\i) at ({90 + (\i-1)*72}:1.55) {};
+        \node[gnodefilled, minimum size=4pt] (d2\i) at ({90 + (\i-1)*72}:1.12) {};
+        \node[gnodefilled, minimum size=4pt] (d3\i) at ({126 + (\i-1)*72}:0.82) {};
+        \node[gnodefilled, minimum size=4pt] (d4\i) at ({126 + (\i-1)*72}:0.42) {};
+      }
+      \draw[gedge] (d11) -- (d12) -- (d13) -- (d14) -- (d15) -- (d11);
+      \draw[gedge] (d41) -- (d42) -- (d43) -- (d44) -- (d45) -- (d41);
+      \foreach \i in {1,...,5} {
+        \draw[gedge] (d1\i) -- (d2\i);
+        \draw[gedge] (d3\i) -- (d4\i);
+      }
+      % Zigzag between d2 and d3: d2_i connects to d3_i and d3_{i-1}
+      \draw[gedge] (d21) -- (d31) -- (d22) -- (d32) -- (d23) -- (d33) -- (d24) -- (d34) -- (d25) -- (d35) -- (d21);
+      \node[font=\footnotesize\sffamily, NavyPrimary] at (0,-1.95) {正十二面体（$V=20,\; F=12$）};
+    \end{scope}
+
+    % 5. Icosahedron (12 vertices: 4 concentric triangles? Or 1 center + 5-ring + 5-ring + 1? Better: 3-6-3 or 3-3-3-3!)
+    % Standard Schlegel diagram of icosahedron (3-fold symmetry):
+    % Outer triangle A1,A2,A3 at 90,210,330 (r=1.65)
+    % Mid-outer triangle B1,B2,B3 at 30,150,270 (r=1.02)
+    % Mid-inner triangle C1,C2,C3 at 90,210,330 (r=0.72)
+    % Inner triangle D1,D2,D3 at 30,150,270 (r=0.33)
+    % Wait: check degrees!
+    % A1(90) adj to A2,A3, B1(30), B2(150), C1(90) -> deg 5!
+    % B1(30) adj to A1(90), A3(330), C1(90), C3(330), D1(30) -> deg 5!
+    % C1(90) adj to A1(90), B1(30), B2(150), D1(30), D2(150) -> deg 5!
+    % D1(30) adj to D2, D3, B1(30), C1(90), C3(330) -> deg 5!
+    % Total edges: 3(A) + 6(A-B) + 3(A-C) + 6(B-C) + 3(B-D) + 6(C-D) + 3(D) = 30! Every face is a triangle!
+    % Wait: check if A-C crosses B-C? A1(90, 1.65) to C1(90, 0.72) is radial; B1(30) and B2(150) are on opposite sides! NO CROSSINGS!!
+    % Check B1(30, 1.02) to D1(30, 0.33) is radial; C1(90) and C3(330) are on opposite sides! NO CROSSINGS!!
+    \begin{scope}[xshift=2.2cm, yshift=-2.4cm]
+      \foreach \i/\ang in {1/90, 2/210, 3/330} {
+        \node[gnodefilled, minimum size=4.5pt] (ia\i) at (\ang:1.62) {};
+        \node[gnodefilled, minimum size=4.5pt] (ic\i) at (\ang:0.74) {};
+      }
+      \foreach \i/\ang in {1/30, 2/150, 3/270} {
+        \node[gnodefilled, minimum size=4.5pt] (ib\i) at (\ang:1.05) {};
+        \node[gnodefilled, minimum size=4.5pt] (id\i) at (\ang:0.34) {};
+      }
+      % Outer A-triangle & inner D-triangle
+      \draw[gedge] (ia1) -- (ia2) -- (ia3) -- (ia1);
+      \draw[gedge] (id1) -- (id2) -- (id3) -- (id1);
+      % Radial A-C and B-D
+      \foreach \i in {1,2,3} {
+        \draw[gedge] (ia\i) -- (ic\i);
+        \draw[gedge] (ib\i) -- (id\i);
+      }
+      % Zigzag A-B: A1(90) to B1(30),B2(150); A2(210) to B2(150),B3(270); A3(330) to B3(270),B1(30)
+      \draw[gedge] (ia1) -- (ib1) -- (ia3) -- (ib3) -- (ia2) -- (ib2) -- (ia1);
+      % Zigzag B-C: B1(30) to C1(90),C3(330); B2(150) to C1(90),C2(210); B3(270) to C2(210),C3(330)
+      \draw[gedge] (ib1) -- (ic1) -- (ib2) -- (ic2) -- (ib3) -- (ic3) -- (ib1);
+      % Zigzag C-D: C1(90) to D1(30),D2(150); C2(210) to D2(150),D3(270); C3(330) to D3(270),D1(30)
+      \draw[gedge] (ic1) -- (id1) -- (ic3) -- (id3) -- (ic2) -- (id2) -- (ic1);
+
+      \node[font=\footnotesize\sffamily, NavyPrimary] at (0,-1.95) {正二十面体（$V=12,\; F=20$）};
+    \end{scope}
+
+    % Duality arrows note on top-right
+    \node[draw=NavyPrimary!40!white, fill=NavyPrimary!4!white, rounded corners=3pt, inner sep=6pt, font=\footnotesize\sffamily, align=left] at (6.0,1.4) {
+      \textbf{\color{NavyPrimary}几何对偶配对：}\\[3pt]
+      正四面体 $\longleftrightarrow$ 正四面体\\
+      正六面体 $\longleftrightarrow$ 正八面体\\
+      正十二面体 $\longleftrightarrow$ 正二十面体
+    };
+  \end{tikzpicture}
+  \caption{五种正多面体对应的平面表示（Plato 图）。}
+  \label{fig:platonic-graphs}
+\end{figure}
+
+% ============================================================================
+\section{印刷电路板的设计与平面性算法}\label{sec:pcb-dmp}
+% ============================================================================
+
+\subsection{印刷电路板设计问题与预处理规约}
+
+在设计与制造印刷电路板（PCB）时，首先遇到的问题是：判定一个给定的电路图能否被印刷在同一层板上使得任意两条导线不交叉短路；若能，如何给出具体的布线方案？这一问题称为\term{印刷电路板设计问题}{printed circuit board layout problem}。将电子元件抽象为顶点、导线抽象为边，问题便归结为：\emphcolor{判定无向图 $G$ 是否为平面图，并在 $G$ 是平面图时构造出它的一个平面表示 $\widetilde{G}$}。
+
+遗憾的是，Kuratowski 定理虽然给出了平面性的完整理论刻画，却没有直接提供高效的判定与画图算法。本节介绍由 G.~Demoucron、Y.~Malgrange 与 R.~Pertuiset~(1964) 提出的多项式时间平面性测试与嵌入算法，简称 \term{DMP 平面性算法}{DMP planarity algorithm}。
+
+在运行 DMP 算法之前，对图 $G$ 进行如下\emphcolor{预处理简化}可大幅减少计算量：
+\begin{enumerate}
+  \item[(a)] 若 $G$ 不连通，则分别测试它的各个连通分支；若 $G$ 含割点，则分别测试它的各个块（$2$ 连通极大子图）。
+  \item[(b)] 删去 $G$ 中的环不影响其平面性；删去平行边（仅保留单边）也不影响其平面性。
+  \item[(c)] 用一条边替代 $G$ 中的 $2$ 度顶点及与之关联的两条边（即压缩 $2$ 度点）不影响其平面性。
+\end{enumerate}
+其中简化步骤 (b) 与 (c) 应反复交错执行，直至不再有环、平行边或 $2$ 度顶点为止。经上述简化后，对所得无割点的连通简单图 $G$（此时 $\delta(G) \ge 3$）可立即施用两条\emphcolor{基本判别法}：
+\begin{enumerate}
+  \item[(f)] 若 $e(G) < 9$ 或 $n(G) < 5$，则 $G$ 必为平面图（习题~3.2.2，因为最小非平面图 $K_5$ 与 $K_{3,3}$ 分别满足 $n=5, m=10$ 与 $n=6, m=9$）；
+  \item[(g)] 若 $e(G) > 3n - 6$ 或 $\delta(G) > 5$，则由推论~\ref{cor:planar-edges} 与推论~\ref{cor:planar-min-degree} 知 $G$ 必为非平面图。
+\end{enumerate}
+
+\subsection{\texorpdfstring{$G$}{G} 容许子图与面内可画性}
+
+\begin{definition}{\texorpdfstring{$G$}{G} 容许表示与面内可画分支}{admissible-drawable}
+\begin{enumerate}
+  \item 设 $G$ 是平面图，$H \subseteq G$，$\widetilde{H}$ 是 $H$ 的一个平面表示。若存在 $G$ 的一个平面表示 $\widetilde{G}$ 使得 $\widetilde{H} \subseteq \widetilde{G}$，则称 $\widetilde{H}$ 是\term{$G$ 容许的}{$G$-admissible}。
+  \item 设 $B$ 是 $G$ 的一个 $H$ 分支（定义~\ref{def:h-bridge}），$f \in F(\widetilde{H})$ 是 $\widetilde{H}$ 的一个面。若 $B$ 与 $H$ 的接触点集满足 $V_G(B, H) \subseteq V\bigl(B_{\widetilde{H}}(f)\bigr)$（简记作 $V_G(B, H) \subseteq B_{\widetilde{H}}(f)$），则称 $B$ \term{在面 $f$ 内可画出}{drawable in the face $f$}。
+  \item 记 $F_G(B, \widetilde{H})$ 为 $\widetilde{H}$ 中所有使 $B$ 可在其内画出的面构成的集合，即
+  \[
+    F_G(B, \widetilde{H}) = \bigl\{f \in F(\widetilde{H}) : B \text{ 在面 } f \text{ 内可画出}\bigr\}.
+  \]
+\end{enumerate}
+\end{definition}
+
+图~\ref{fig:admissible} 展示了一个平面图 $G$ 及其删边子图 $H = G - xy$ 的两个平面表示：其中 (b) 中 $x, y$ 落在同一个面的边界上，故是 $G$ 容许的；而 (c) 中 $x$ 被三角形圈 $(1, 2, 4, 1)$ 与顶点 $y$ 严格分隔，故不是 $G$ 容许的。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.9]
+    % (a) Planar graph G: K4 on {1,2,3,4} (where 3=y) + vertex 5 (=x) inside face 123 adjacent to 1,2,3
+    \begin{scope}[xshift=-4.9cm]
+      \node[gnodeblue] (v1) at (0,1.6) {$1$};
+      \node[gnodeblue] (v2) at (-1.5,-1.0) {$2$};
+      \node[gnodeblue] (v4) at (1.5,-1.0) {$4$};
+      \node[gnodeteal] (y) at (0,0.2) {$y$};
+      \node[gnodered] (x) at (-0.52,0.5) {$x$};
+
+      \draw[gedge] (v1) -- (v2) -- (v4) -- (v1);
+      \draw[gedge] (y) -- (v1) (y) -- (v2) (y) -- (v4);
+      \draw[gedge] (x) -- (v1) (x) -- (v2);
+      \draw[ghighlight] (x) -- (y);
+      \node[font=\footnotesize\sffamily, NavyPrimary] at (0,-1.55) {(a) 平面图 $G$};
+    \end{scope}
+
+    % (b) G-admissible representation of G - xy
+    \begin{scope}[xshift=0cm]
+      \node[gnodeblue] (v1) at (0,1.6) {$1$};
+      \node[gnodeblue] (v2) at (-1.5,-1.0) {$2$};
+      \node[gnodeblue] (v4) at (1.5,-1.0) {$4$};
+      \node[gnodeteal] (y) at (0,0.2) {$y$};
+      \node[gnodered] (x) at (-0.52,0.5) {$x$};
+
+      \draw[gedge] (v1) -- (v2) -- (v4) -- (v1);
+      \draw[gedge] (y) -- (v1) (y) -- (v2) (y) -- (v4);
+      \draw[gedge] (x) -- (v1) (x) -- (v2);
+      \draw[DefColor, dashed, thick] (x) -- (y);
+      \node[font=\footnotesize\sffamily, DefColor] at (0,-1.55) {(b) $G$ 容许的 $\widetilde{H}_1$（$x, y$ 同面）};
+    \end{scope}
+
+    % (c) Non-G-admissible representation of G - xy: draw x OUTSIDE edge 1-2 (in exterior face 1-2-4)!
+    \begin{scope}[xshift=5.1cm]
+      \node[gnodeblue] (v1) at (0,1.6) {$1$};
+      \node[gnodeblue] (v2) at (-1.5,-1.0) {$2$};
+      \node[gnodeblue] (v4) at (1.5,-1.0) {$4$};
+      \node[gnodeteal] (y) at (0,0.2) {$y$};
+      \node[gnodered] (x) at (-1.55,0.85) {$x$};
+
+      \draw[gedge] (v1) -- (v2) -- (v4) -- (v1);
+      \draw[gedge] (y) -- (v1) (y) -- (v2) (y) -- (v4);
+      \draw[gedge] (x) -- (v1) (x) -- (v2);
+      \node[font=\footnotesize\sffamily, ConjColor] at (0,-1.55) {(c) 非 $G$ 容许的 $\widetilde{H}_2$（$x, y$ 无公共面）};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{平面图 $G$ 与子图 $H = G - xy$ 的 $G$ 容许表示和非 $G$ 容许表示对比。}
+  \label{fig:admissible}
+\end{figure}
+
+\begin{theorem}{$G$ 容许性的必要条件}{admissible-necessary}
+设 $\widetilde{H}$ 是平面图 $G$ 容许的平面表示，则对 $G$ 的任意 $H$ 分支 $B$，均有 $F_G(B, \widetilde{H}) \neq \emptyset$。
+\end{theorem}
+
+\begin{proof}
+因 $\widetilde{H}$ 是 $G$ 容许的，故存在 $G$ 的平面表示 $\widetilde{G}$ 满足 $\widetilde{H} \subseteq \widetilde{G}$。由 $H$ 分支的定义，$B$ 是连通的且除接触点外不与 $H$ 相交，因此在 $\widetilde{G}$ 中，$B$ 所对应的子图必完整地落在 $\widetilde{H}$ 的某一个面 $f$ 内部（边界接触点落在 $B_{\widetilde{H}}(f)$ 上），故 $f \in F_G(B, \widetilde{H})$，即 $F_G(B, \widetilde{H}) \neq \emptyset$。
+\end{proof}
+
+\subsection{DMP 平面性算法及其有效性证明}
+
+\begin{algorithmbox}{DMP 平面性算法（Demoucron--Malgrange--Pertuiset, 1964）}{dmp}
+\textbf{输入}：经预处理后的无割点连通简单图 $G$（满足 $n(G) \ge 5,\; 9 \le e(G) \le 3n - 6$）。\\
+\textbf{输出}：判定 $G$ 非平面，或输出 $G$ 的一个平面表示 $\widetilde{G}$。
+\begin{enumerate}
+  \item \textbf{初始化}：任取 $G$ 中的一个圈 $G_1$（因 $G$ 连通且无割点，$G$ 必含圈），画出 $G_1$ 的平面表示 $\widetilde{G}_1$，令 $i \gets 1$。
+  \item \textbf{分支与可画集计算}：若 $E(G) \setminus E(G_i) = \emptyset$，则算法终止并输出平面表示 $\widetilde{G}_i$。否则，确定 $G$ 的所有 $G_i$ 分支，并对每个 $G_i$ 分支 $B$ 求出可画区域集 $F_G(B, \widetilde{G}_i)$。
+  \item \textbf{分支与面的选取}：
+    \begin{itemize}
+      \item 若存在 $G_i$ 分支 $B$ 使得 $F_G(B, \widetilde{G}_i) = \emptyset$，则算法终止，判定 $G$ 为\alertcolor{非平面图}（由定理~\ref{thm:admissible-necessary} 与定理~\ref{thm:dmp-valid} 保证）；
+      \item 否则，若存在 $G_i$ 分支 $B$ 使得 $|F_G(B, \widetilde{G}_i)| = 1$（唯一可画面），则选定此分支 $B$ 并令 $\{f\} = F_G(B, \widetilde{G}_i)$；
+      \item 若不存在此类分支（即所有 $G_i$ 分支均有 $|F_G(B, \widetilde{G}_i)| \ge 2$），则任选一个 $G_i$ 分支 $B$ 并任取 $f \in F_G(B, \widetilde{G}_i)$。
+    \end{itemize}
+  \item \textbf{画路扩展}：在所选分支 $B$ 中任取一条连接两个不同接触点 $x, y \in V_G(B, G_i)$ 且与 $G_i$ 内部点不交的 $xy$ 路 $P_i \subseteq B$。令 $G_{i+1} = G_i \cup P_i$，将路 $P_i$ 画在 $\widetilde{G}_i$ 的面 $f$ 内得到 $G_{i+1}$ 的平面表示 $\widetilde{G}_{i+1}$。令 $i \gets i + 1$，返回第~2~步。
+\end{enumerate}
+\end{algorithmbox}
+
+\begin{theorem}{DMP 平面性算法的有效性}{dmp-valid}
+DMP 平面性算法是正确的：若 $G$ 是平面图，算法必在 $m - n + 1$ 步内终止并输出 $G$ 的一个平面表示；若 $G$ 是非平面图，算法必在第~3~步某次迭代中检测到 $F_G(B, \widetilde{G}_i) = \emptyset$ 而终止。
+\end{theorem}
+
+\begin{proof}
+记 $m = e(G)$，$n = n(G)$。显然若算法在第~2~步因 $E(G) \setminus E(G_i) = \emptyset$ 而终止，则已构造出 $G$ 的平面表示，故 $G$ 必为平面图。因此只需证明：\emphcolor{若 $G$ 是平面图，则算法构造出的序列 $\widetilde{G}_1, \widetilde{G}_2, \dots, \widetilde{G}_{m - n + 1}$ 中每一个 $\widetilde{G}_k$ 都是 $G$ 容许的}。
+
+先计算迭代次数：由 Euler 公式，连通平面图 $G$ 的面数为 $\varphi(G) = m - n + 2$。算法从圈 $\widetilde{G}_1$ 出发，故 $\varphi(\widetilde{G}_1) = 2$。每执行一次第~4~步，在面 $f$ 内画入连接边界上两点的简单路 $P_i$ 将面 $f$ 一分为二，使面数恰好增加 $1$，即
+\[
+  \varphi(\widetilde{G}_{i+1}) = \varphi(\widetilde{G}_i) + 1 = i + 2.
+\]
+因此若每一步的 $\widetilde{G}_i$ 均是 $G$ 容许的，则由定理~\ref{thm:admissible-necessary} 算法不会在第~3~步提前终止，且至多经过 $m - n$ 次扩展后得到 $\widetilde{G}_{m - n + 1}$，其面数已等于 $\varphi(G)$，必然包含 $G$ 的所有边。
+
+下面对 $k = 1, 2, \dots, m - n + 1$ 施归纳法，证明 $\widetilde{G}_k$ 是 $G$ 容许的：
+\begin{itemize}
+  \item \textbf{基础步骤（$k = 1$）}：圈 $G_1$ 的任意平面画法在球面上同胚等价，故 $\widetilde{G}_1$ 显然是 $G$ 容许的。
+  \item \textbf{归纳步骤}：假设对 $1 \le i \le k < m - n + 1$，$\widetilde{G}_i$ 均为 $G$ 容许的。于是存在 $G$ 的一个平面表示 $\widetilde{G}$ 使得 $\widetilde{G}_k \subseteq \widetilde{G}$。设 $B$ 与 $f \in F_G(B, \widetilde{G}_k)$ 是算法第 $k$ 步所选取的 $G_k$ 分支与面。
+
+  \begin{itemize}
+    \item \emph{情形 1：$F_G(B, \widetilde{G}_k) = \{f\}$}。在平面表示 $\widetilde{G}$ 中，分支 $B$ 只能画在唯一的容许面 $f$ 内，从而路 $P_k \subseteq B$ 在 $\widetilde{G}$ 中位于面 $f$ 内。因此算法构造的 $\widetilde{G}_{k+1} = \widetilde{G}_k \cup \widetilde{P}_k$（在面 $f$ 内拓扑等价于 $\widetilde{G}$ 中的对应画法）满足 $\widetilde{G}_{k+1} \subseteq \widetilde{G}$，即 $\widetilde{G}_{k+1}$ 是 $G$ 容许的。
+
+    \item \emph{情形 2：对 $G$ 的每个 $G_k$ 分支 $B'$ 均有 $|F_G(B', \widetilde{G}_k)| \ge 2$}。若在 $\widetilde{G}$ 中 $B$ 恰好画在面 $f$ 内，结论已成立；故不妨设在 $\widetilde{G}$ 中 $B$ 画在了另一个容许面 $f' \in F_G(B, \widetilde{G}_k)$（$f' \neq f$）内。
+
+    由于 $G$ 连通且无割点，每个 $G_k$ 分支 $B'$ 都满足 $|V_G(B', G_k)| \ge 2$。对于分支 $B$，其接触点集 $V_G(B, G_k)$ 完全落在面 $f$ 与面 $f'$ 的公共边界 $B_{\widetilde{G}_k}(f) \cap B_{\widetilde{G}_k}(f')$ 上。更一般地，设 $B'$ 是任意一个在 $\widetilde{G}$ 中画在 $f$ 内且与 $B$ 存在接触点交错冲突的 $G_k$ 分支：因为 $B$ 的至少两个接触点 $u, v$ 同时在 $f$ 与 $f'$ 的边界上，过 $u, v$ 分别穿行 $f$ 与 $f'$ 可构成一条 Jordan 闭曲线，将 $B_{\widetilde{G}_k}(f) \setminus \{u, v\}$ 分隔在两侧，从而任何在 $f$ 内与 $B$ 冲突的分支 $B'$ 只能画在 $f$ 或 $f'$ 中；再由前提 $|F_G(B', \widetilde{G}_k)| \ge 2$，必有 $F_G(B', \widetilde{G}_k) = \{f, f'\}$，故 $V_G(B', G_k)$ 也完全落在 $f$ 与 $f'$ 的公共边界上！
+
+    于是，对所有接触点集包含于 $f$ 与 $f'$ 公共边界上的 $G_k$ 分支 $B'$（包括 $B$ 本身以及在 $f$ 内可能与 $B$ 冲突的所有分支），同时作“面内对调”以构造 $G$ 的新平面表示 $\widetilde{G}'$：若 $B'$ 在 $\widetilde{G}$ 中画在 $f'$ 内，则在 $\widetilde{G}'$ 中改画于 $f$ 内；若 $B'$ 在 $\widetilde{G}$ 中画在 $f$ 内，则在 $\widetilde{G}'$ 中改画于 $f'$ 内（其余分支位置不变）。由此所得的 $\widetilde{G}'$ 仍是 $G$ 的平面表示，且 $B$（从而路 $P_k$）现在位于面 $f$ 中，故 $\widetilde{G}_{k+1} \subseteq \widetilde{G}'$，即 $\widetilde{G}_{k+1}$ 是 $G$ 容许的。
+  \end{itemize}
+\end{itemize}
+由归纳法，算法的有效性得证。
+\end{proof}
+
+\subsection{DMP 算法演算实例}
+
+下面分别给出平面图与非平面图的两个完整 DMP 算法执行实例（对应讲义例~3.5.1 与例~3.5.2）。为简便起见，分支用其边集表示，每步中满足 $|F_G(B, \widetilde{G}_i)| = 1$（唯一可画面）的分支以\textbf{粗体}标出。
+
+\begin{example}{平面图的 DMP 算法演算}{dmp-planar-ex}
+考察 $8$ 阶 $18$ 边图 $G$，其顶点集为 $\{1, 2, 3, 4, 5, 6, 7, 8\}$，边集由 $6$ 圈 $(2, 3, 4, 5, 6, 7, 2)$、两条弦 $\{26, 37\}$、顶点 $1$ 的五条关联边 $\{12, 13, 14, 15, 16\}$ 以及顶点 $8$ 的五条关联边 $\{38, 48, 58, 68, 78\}$ 组成。从圈 $\widetilde{G}_1 = (2, 3, 4, 5, 6, 7, 2)$（内面 $f_1$、外面 $f_0$）出发执行 DMP 算法，全部 $11$ 步（$m - n + 1 = 18 - 8 + 1 = 11$）的演算过程如表~\ref{tab:dmp-planar} 所示。算法最终终止于图~\ref{fig:dmp-examples}(a) 所示的平面表示 $\widetilde{G}_{11}$，故 $G$ 为平面图（且是极大平面图）。
+\end{example}
+
+\begin{table}[htbp]
+  \centering
+  \caption{例~\ref{ex:dmp-planar-ex} 中 DMP 算法的完整 11 步执行记录（粗体为 $|F_G(B, \widetilde{G}_i)| = 1$ 的强制分支）}
+  \label{tab:dmp-planar}
+  \renewcommand{\arraystretch}{1.18}
+  \footnotesize
+  \begin{tabular}{@{}c p{7.1cm} l l@{}}
+    \toprule
+    \textbf{\sffamily 步数 $i$} & \textbf{\sffamily 当前 $G_i$ 分支（边集表示）} & \textbf{\sffamily 选定路 $P_i$} & \textbf{\sffamily 写入面 $f$} \\
+    \midrule
+    $1$ & $\{12,13,14,15,16\},\; \{26\},\; \{38,48,58,68,78\},\; \{37\}$ & $(2,6)$ & 内面 $(2345672)$ \\
+    $2$ & $\{12,13,14,15,16\},\; \mathbf{\{38,48,58,68,78\}},\; \mathbf{\{37\}}$ & $(3,7)$ & 外面 $(2345672)$ \\
+    $3$ & $\mathbf{\{12,13,14,15,16\}},\; \mathbf{\{38,48,58,68,78\}}$ & $(2,1,3)$ & $(234562)$ \\
+    $4$ & $\mathbf{\{14\}},\; \mathbf{\{15\}},\; \mathbf{\{16\}},\; \mathbf{\{38,48,58,68,78\}}$ & $(1,4)$ & $(1345621)$ \\
+    $5$ & $\mathbf{\{15\}},\; \mathbf{\{16\}},\; \mathbf{\{38,48,58,68,78\}}$ & $(1,5)$ & $(145621)$ \\
+    $6$ & $\mathbf{\{16\}},\; \mathbf{\{38,48,58,68,78\}}$ & $(1,6)$ & $(15621)$ \\
+    $7$ & $\mathbf{\{38,48,58,68,78\}}$ & $(3,8,4)$ & $(345673)$ \\
+    $8$ & $\mathbf{\{58\}},\; \mathbf{\{68\}},\; \mathbf{\{78\}}$ & $(5,8)$ & $(8456738)$ \\
+    $9$ & $\mathbf{\{68\}},\; \mathbf{\{78\}}$ & $(6,8)$ & $(856738)$ \\
+    $10$ & $\mathbf{\{78\}}$ & $(7,8)$ & $(86738)$ \\
+    $11$ & 无剩余分支（$E(G) \setminus E(G_{11}) = \emptyset$） & \multicolumn{2}{l}{\textbf{终止：输出平面表示 $\widetilde{G}_{11}$}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{example}{非平面图的 DMP 算法判定}{dmp-nonplanar-ex}
+考察 $8$ 阶图 $H$，其边集由 $8$ 圈 $(1, 2, 3, 4, 8, 7, 6, 5, 1)$ 与八条弦 $\{13, 14, 26, 27, 36, 37, 58, 68\}$ 组成。从圈 $\widetilde{H}_1 = (1, 2, 3, 4, 8, 7, 6, 5, 1)$（内面 $f_1$、外面 $f_0$）出发：
+\begin{enumerate}
+  \item 在 $\widetilde{H}_1$ 中，所有 $8$ 条弦分支均可在 $f_0, f_1$ 中画出。任选弦 $\{13\}$ 画入内面 $f_1$ 得 $\widetilde{H}_2$，内面分裂为 $(1231)$ 与 $(13487651)$。
+  \item 在 $\widetilde{H}_2$ 中，分支 $\mathbf{\{26\}}$ 与 $\mathbf{\{27\}}$ 仅可在外面 $f_0$ 内画出（$|F| = 1$）。选定 $\{26\}$ 画入 $f_0$ 得 $\widetilde{H}_3$，外面分裂为 $(2348762)$ 与 $(26512)$。
+  \item 在 $\widetilde{H}_3$ 中，分支 $\mathbf{\{14\}}$ 与 $\mathbf{\{58\}}$ 仅可在 $(13487651)$ 内画出，分支 $\mathbf{\{27\}}$ 仅可在 $(2348762)$ 内画出。选定 $\{14\}$ 画入 $(13487651)$ 得 $\widetilde{H}_4$，该面分裂为 $(1341)$ 与 $(1487651)$。
+  \item 在 $\widetilde{H}_4$ 中，分支 $\mathbf{\{27\}}, \mathbf{\{36\}}, \mathbf{\{37\}}$ 均仅可在 $(2348762)$ 内画出。选定 $\{27\}$ 画入 $(2348762)$ 得 $\widetilde{H}_5$（见图~\ref{fig:dmp-examples}(b)），该面分裂为 $(234872)$ 与 $(2762)$。
+  \item 考察 $\widetilde{H}_5$ 中的分支 $B = \{36\}$：顶点 $3$ 仅位于面 $(1231), (1341), (234872)$ 的边界上，而顶点 $6$ 仅位于面 $(1487651), (2762), (26512)$ 的边界上，两者毫无公共面，即
+  \[
+    F_H\bigl(\{36\}, \widetilde{H}_5\bigr) = \emptyset!
+  \]
+\end{enumerate}
+算法在第 $5$ 步立即终止，由定理~\ref{thm:admissible-necessary} 与定理~\ref{thm:dmp-valid} 判定 $H$ 是\alertcolor{非平面图}。（事后也可直接验证：$H$ 含 $K_{3,3}$ 的细分图，其二部划分为 $\{1, 3, 7\}$ 与 $\{2, 4, 6\}$，利用路 $1\text{-}5\text{-}6$ 与 $7\text{-}8\text{-}4$ 以及七条直接边！）
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.92]
+    % (a) Final plane drawing G_11 of Example 3.5.1
+    \begin{scope}[xshift=-4.0cm]
+      % 6-cycle (2,3,4,5,6,7,2)
+      \node[gnodeblue, minimum size=15pt] (v2) at (150:1.95) {$2$};
+      \node[gnodeblue, minimum size=15pt] (v3) at (90:1.95) {$3$};
+      \node[gnodeblue, minimum size=15pt] (v4) at (30:1.95) {$4$};
+      \node[gnodeblue, minimum size=15pt] (v5) at (-30:1.95) {$5$};
+      \node[gnodeblue, minimum size=15pt] (v6) at (-90:1.95) {$6$};
+      \node[gnodeblue, minimum size=15pt] (v7) at (210:1.95) {$7$};
+
+      % Vertex 1 inside pentagon (2,3,4,5,6,2), vertex 8 outside pentagon (3,4,5,6,7,3)
+      \node[gnodeteal, minimum size=15pt] (v1) at (0.35,0.0) {$1$};
+      \node[gnodered, minimum size=15pt] (v8) at (2.85,0.2) {$8$};
+
+      % Cycle G1
+      \draw[NavyPrimary, very thick] (v2) -- (v3) -- (v4) -- (v5) -- (v6) -- (v7) -- (v2);
+      % Chord 26 inside
+      \draw[DefColor, thick] (v2) -- (v6);
+      % Edges from 1 to 2,3,4,5,6
+      \foreach \k in {2,3,4,5,6} {
+        \draw[DefColor, thick] (v1) -- (v\k);
+      }
+      % Chord 37 outside (curving top-left)
+      \draw[ConjColor, thick] (v3) .. controls (-2.4,2.0) and (-2.8,-0.2) .. (v7);
+      % Edges from 8 to 3,4,5,6,7 (curving outside on right/bottom)
+      \draw[ConjColor, thick] (v8) .. controls (2.2,2.1) .. (v3);
+      \draw[ConjColor, thick] (v8) -- (v4);
+      \draw[ConjColor, thick] (v8) -- (v5);
+      \draw[ConjColor, thick] (v8) .. controls (2.1,-2.0) .. (v6);
+      \draw[ConjColor, thick] (v8) .. controls (3.3,-2.7) and (-0.9,-3.0) .. (v7);
+
+      \node[font=\small\sffamily, NavyPrimary] at (0.2,-2.95) {(a) 例~\ref{ex:dmp-planar-ex} 的最终平面表示 $\widetilde{G}_{11}$};
+    \end{scope}
+
+    % (b) Step 5 drawing H_5 of Example 3.5.2 showing blocked bridge {36}
+    \begin{scope}[xshift=4.0cm]
+      % 8-cycle (1,2,3,4,8,7,6,5,1) clockwise starting at top-left
+      \node[gnodeblue, minimum size=15pt] (h1) at (112.5:1.95) {$1$};
+      \node[gnodeblue, minimum size=15pt] (h2) at (67.5:1.95) {$2$};
+      \node[gnodeblue, minimum size=15pt] (h3) at (22.5:1.95) {$3$};
+      \node[gnodeblue, minimum size=15pt] (h4) at (-22.5:1.95) {$4$};
+      \node[gnodeblue, minimum size=15pt] (h8) at (-67.5:1.95) {$8$};
+      \node[gnodeblue, minimum size=15pt] (h7) at (-112.5:1.95) {$7$};
+      \node[gnodeblue, minimum size=15pt] (h6) at (-157.5:1.95) {$6$};
+      \node[gnodeblue, minimum size=15pt] (h5) at (157.5:1.95) {$5$};
+
+      % Cycle H1
+      \draw[NavyPrimary, very thick]
+        (h1) -- (h2) -- (h3) -- (h4) -- (h8) -- (h7) -- (h6) -- (h5) -- (h1);
+
+      % Drawn chords in H5:
+      % Inside: 13 and 14
+      \draw[DefColor, thick] (h1) -- (h3);
+      \draw[DefColor, thick] (h1) -- (h4);
+      % Outside: 26 (curving top-left) and 27 (curving right-bottom)
+      \draw[ThmColor, thick] (h2) .. controls (-1.8,3.1) and (-3.5,1.2) .. (h6);
+      \draw[ThmColor, thick] (h2) .. controls (3.3,2.1) and (3.2,-2.6) .. (h7);
+
+      % Blocked chord 36 shown as dashed crimson warning arc
+      \draw[ConjColor, very thick, dashed] (h3) .. controls (0.4,-0.75) .. (h6);
+      \node[ConjColor, font=\scriptsize\sffamily\bfseries, fill=white, inner sep=1pt] at (0.05,-0.55) {$\{36\}$ 无容许面！};
+
+      \node[font=\small\sffamily, NavyPrimary] at (0,-2.95) {(b) 例~\ref{ex:dmp-nonplanar-ex} 停机状态 $\widetilde{H}_5$（$F_H(\{36\},\widetilde{H}_5)=\emptyset$）};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{DMP 平面性算法在平面图（例~\ref{ex:dmp-planar-ex}）与非平面图（例~\ref{ex:dmp-nonplanar-ex}）上的关键输出状态。}
+  \label{fig:dmp-examples}
+\end{figure}
+
+\begin{remark}[本章课后习题]
+本章涵盖 Euler 公式的组合推论（习题~3.1.4、3.1.7、3.1.10）、Kuratowski 定理与外平面图刻画（习题~3.2.1、3.2.6、3.2.7）、几何对偶图性质（习题~3.3.1、3.3.6）以及凸多面体计数问题（习题~3.4.1、3.4.5）等全部课后习题与经独立审校的完整解答，均收录于书末\textbf{附录~\ref{app:ch03}（第~3~章课后习题详解）}，供系统复习与进阶练习参考。
+\end{remark}

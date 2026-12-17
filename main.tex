@@ -1,0 +1,39 @@
+% ============================================================================
+% USTC Graph Theory and Its Applications — Master LaTeX Document
+% ============================================================================
+\documentclass[10.5pt, a4paper, oneside, openany, UTF8, fontset=fandol]{ctexbook}
+
+\input{preamble}
+
+\begin{document}
+
+% --- Cover Page ---
+\input{frontmatter/cover}
+
+% --- Front Matter ---
+\frontmatter
+\input{frontmatter/preface}
+
+\tableofcontents
+\clearpage
+
+% --- Main Matter: Merged Bilingual Lecture Notes (Chapters 1--6) ---
+\mainmatter
+\input{chapters/ch01_basics}
+\input{chapters/ch02_trees_spaces}
+\input{chapters/ch03_planar}
+\input{chapters/ch04_flows_conn}
+\input{chapters/ch05_matchings}
+\input{chapters/ch06_coloring}
+
+% --- Appendix: Chapter-Organized Verified Homework Notes (Appendices A--F) ---
+\setupappendixstyle
+\input{appendix/app_intro}
+\input{appendix/appA_ch01_hw}
+\input{appendix/appB_ch02_hw}
+\input{appendix/appC_ch03_hw}
+\input{appendix/appD_ch04_hw}
+\input{appendix/appE_ch05_hw}
+\input{appendix/appF_ch06_hw}
+
+\end{document}

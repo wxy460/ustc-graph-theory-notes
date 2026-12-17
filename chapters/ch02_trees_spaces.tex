@@ -1,0 +1,1379 @@
+% ============================================================================
+% Chapter 2: 树与图空间 (Trees and Graph Spaces)
+% Merged Bilingual Lecture Notes: 2022 CN + 2026 EN (Prof. Xinmin Hou, USTC)
+% ============================================================================
+
+\chapter{树与图空间}\label{ch:trees-spaces}
+
+\begin{chaptersummary}[本章导览]
+树是最基本却极具结构张力的图类，而由图的圈与边割所张成的向量空间则构成了代数图论与组合优化的枢纽．本章融合 2022 年中文版与 2026 年英文版讲义的全部内容，系统展开七个主题：
+\begin{itemize}
+  \item \textbf{§2.1 树与支撑树}：林、树与外向树的定义，树的等价刻画（K\H{o}nig 定理、$\mathcal{F}$-饱和视角与边数刻画）、叶点与树的中心、Bondy 定理与 Hajnal 问题；支撑林与支撑树、基本圈、余树、边割集与键、基本键的对偶结构．
+  \item \textbf{§2.2 图的向量空间}：顶点空间 $\V(D)$ 与边空间 $\E(D)$，圈空间 $\Cspace(D)$ 与割空间 $\Bspace(D)$ 的正交直和分解 $\E(D)=\Bspace(D)\oplus\Cspace(D)$，基矩阵 $C_F, B_F$ 与关联矩阵 $M$，以及 2026 版新增的 \textbf{Bondy 猜想}与长圈生成圈空间进展（Hartman、Locke 与 Hou--Yin 定理）．
+  \item \textbf{§2.3 支撑树的数目}：幺模矩阵与全幺模矩阵，Tutte（1965）经由 Binet--Cauchy 公式给出的支撑树计数定理、Kirchhoff 矩阵-树定理、竞赛图与 Cayley 公式 $\tau(K_n)=n^{n-2}$（附 Prüfer 序列双射注记），以及删边-缩边递推公式．
+  \item \textbf{§2.4 最小连接问题}：最小支撑树问题、一般支撑树生成算法（BFS/DFS）、Prim 算法与 Kruskal 算法的正确性证明及 Edmonds 多项式复杂度分析框架．
+  \item \textbf{§2.5 最短路问题}：Moore--Dijkstra 算法及其正确性与 $O(n^2)$ 复杂度分析、距离矩阵与图直径计算，以及 2026 版修订的负权边情形（Bellman--Ford、Floyd--Warshall 与负圈/最长路的 NP-困难性）．
+  \item \textbf{§2.6 电网络方程}：以割空间与圈空间刻画 Kirchhoff 电流定律（KCL）与电压定律（KVL），并用正交分解说明线性电阻网络解的唯一性．
+  \item \textbf{§2.7 Berge--Fulkerson 猜想与 Berge 猜想}：无桥立方图上完美匹配覆盖的两个著名未解猜想及已知特殊图类（$3$-边可着色图、Hamilton 图与次 Hamilton 图）．
+\end{itemize}
+\end{chaptersummary}
+
+% ============================================================================
+\section{树与支撑树}\label{sec:trees-spanning}
+% ============================================================================
+
+\subsection{定义与基本性质}\label{subsec:tree-defs}
+
+\begin{definition}{林、树与外向树}{forest-tree}
+\begin{enumerate}
+  \item 不含圈的图称为\term{林}{forest}，亦称\term{无圈图}{acyclic graph}．
+  \item 连通的无圈图称为\term{树}{tree}．
+  \item 若有向图 $D$ 的基础图是树，且存在唯一顶点 $x\in V(D)$ 满足 $d_D^-(x)=0$，而对其余每个顶点 $y\neq x$ 均有 $d_D^-(y)=1$，则称 $D$ 为\term{根在 $x$ 的外向树}{out-tree rooted at $x$}，顶点 $x$ 称为\term{根}{root}．
+\end{enumerate}
+\end{definition}
+
+由于有向图 $D$ 是林当且仅当 $D$ 的每个连通分支都是树，而且 $D$ 是树当且仅当 $D$ 的基础图 $G$ 是树，因而在本节中只需对无向图 $G$ 叙述树与林的基本性质．图~\ref{fig:forest-tree-outtree} 展示了林、树以及根在 $x$ 的外向树的直观示例．
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  % (a) Forest
+  \begin{scope}[xshift=0cm]
+    \node[gnode] (a1) at (0,1.6) {};
+    \node[gnode] (a2) at (0.9,1.6) {};
+    \node[gnode] (a3) at (0.45,0.8) {};
+    \node[gnode] (a4) at (0,0) {};
+    \node[gnode] (a5) at (0.9,0) {};
+    \draw[gedge] (a1)--(a3)--(a2) (a3)--(a4) (a3)--(a5);
+
+    \node[gnode] (b1) at (2.0,1.5) {};
+    \node[gnode] (b2) at (2.0,0.5) {};
+    \node[gnode] (b3) at (2.8,1.0) {};
+    \draw[gedge] (b1)--(b2)--(b3);
+
+    \node[gnode] (c1) at (3.4,1.3) {};
+    \node[font=\small\sffamily] at (1.7,-0.65) {(a) 林（forest）};
+  \end{scope}
+
+  % (b) Tree
+  \begin{scope}[xshift=5.2cm]
+    \node[gnode] (t1) at (0,1.4) {};
+    \node[gnode] (t2) at (1.0,1.0) {};
+    \node[gnode] (t3) at (0,0.3) {};
+    \node[gnode] (t4) at (2.1,1.0) {};
+    \node[gnode] (t5) at (3.0,1.6) {};
+    \node[gnode] (t6) at (3.0,0.85) {};
+    \node[gnode] (t7) at (3.0,0.1) {};
+    \draw[gedge] (t1)--(t2)--(t3) (t2)--(t4) (t4)--(t5) (t4)--(t6) (t4)--(t7);
+    \node[font=\small\sffamily] at (1.5,-0.65) {(b) 树（tree）};
+  \end{scope}
+
+  % (c) Out-tree rooted at x
+  \begin{scope}[xshift=10.3cm]
+    \node[gnodeblue] (r) at (1.6,1.8) {$x$};
+    \node[gnode] (o1) at (0.6,0.95) {};
+    \node[gnode] (o2) at (2.6,0.95) {};
+    \node[gnode] (o3) at (0.0,0.0) {};
+    \node[gnode] (o4) at (1.2,0.0) {};
+    \node[gnode] (o5) at (2.1,0.0) {};
+    \node[gnode] (o6) at (3.1,0.0) {};
+    \draw[gdir] (r)--(o1);
+    \draw[gdir] (r)--(o2);
+    \draw[gdir] (o1)--(o3);
+    \draw[gdir] (o1)--(o4);
+    \draw[gdir] (o2)--(o5);
+    \draw[gdir] (o2)--(o6);
+    \node[font=\small\sffamily] at (1.6,-0.65) {(c) 根在 $x$ 的外向树};
+  \end{scope}
+\end{tikzpicture}
+\caption{林、树与根在 $x$ 的外向树示意图．}\label{fig:forest-tree-outtree}
+\end{figure}
+
+下面的经典定理从“唯一路径”、“极小连通”与“极大无圈”三个对偶角度刻画了树．
+
+\begin{theorem}{树的等价刻画}{tree-equiv}
+设 $G$ 是简单图，则下列四个论断等价：
+\begin{enumerate}
+  \item[(1)] $G$ 是树；
+  \item[(2)] （D. K\H{o}nig, 1936）$G$ 中任意两个不同顶点恰由一条路所连接；
+  \item[(3)] $G$ 连通，且对任意 $e\in E(G)$ 均有 $\omega(G-e)=2$；
+  \item[(4)] $G$ 不含圈，但对 $G$ 中任意一对不相邻顶点 $x,y$，$G+xy$ 都含圈．
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+我们按 $(1)\Rightarrow (2)\Rightarrow (3)\Rightarrow (4)\Rightarrow (1)$ 的顺序循环证明．
+
+\textbf{$(1)\Rightarrow (2)$}：因 $G$ 连通，任意两不同顶点 $x,y\in V(G)$ 之间至少存在一条 $xy$-路．假设存在两条不同的 $xy$-路 $P_1$ 与 $P_2$，则 $P_1\cup P_2$ 包含一条闭链（从 $x$ 沿 $P_1$ 至 $y$，再沿 $P_2$ 返回 $x$）．事实上，考虑 $P_1$ 与 $P_2$ 的对称差或将闭链中抵消后的闭迹分解为若干边不交圈的并，由于 $P_1\neq P_2$，此分解中至少含有一个圈，与 $G$ 无圈矛盾．故 $x,y$ 之间恰有一条路．
+
+\textbf{$(2)\Rightarrow (3)$}：由 (2) 显然知 $G$ 连通．任取 $e=xy\in E(G)$，则单边路 $xey$ 是 $G$ 中唯一的 $xy$-路，因此在 $G-e$ 中 $x$ 与 $y$ 不连通，即 $x$ 和 $y$ 分属 $G-e$ 的不同连通分支，故 $\omega(G-e)\ge 2$．又删除一条边至多使连通分支数增加 $1$，故 $\omega(G-e)\le \omega(G)+1=2$，从而 $\omega(G-e)=2$．
+
+\textbf{$(3)\Rightarrow (4)$}：先证 $G$ 不含圈．若 $G$ 含圈 $C$，取 $e=xy\in E(C)$，则 $C-e$ 是 $G-e$ 中的 $xy$-路，从而 $G-e$ 仍连通，即 $\omega(G-e)=1$，与 (3) 矛盾．再对 $G$ 中任意不相邻顶点 $x,y$，由 $G$ 连通知 $G$ 中存在 $xy$-路 $P$，于是 $P+xy$ 是 $G+xy$ 中的圈．
+
+\textbf{$(4)\Rightarrow (1)$}：只需证明 $G$ 连通．假设 $G$ 不连通，取其两个不同连通分支 $G_1,G_2$ 及顶点 $x\in V(G_1)$，$y\in V(G_2)$．因 $G$ 无圈且 $x,y$ 在 $G$ 中不连通，添加边 $xy$ 后仍无圈（任何经过 $xy$ 的圈都会给出 $G$ 中的一条 $xy$-路），与 (4) 矛盾．故 $G$ 连通且无圈，即为树．
+\end{proof}
+
+\begin{remark}[饱和图视角（2022 版补充）]
+给定一族图 $\mathcal{F}$，若图 $G$ 不含 $\mathcal{F}$ 中的任何图作为子图（即 $\mathcal{F}$-free），但对任意 $e\in E(\compl{G})$，$G+e$ 均包含至少一个同构于某 $F\in\mathcal{F}$ 的子图，则称 $G$ 是\term{$\mathcal{F}$-饱和的}{$\mathcal{F}$-saturated}．定理~\ref{thm:tree-equiv}(4) 恰好表明：在简单图类中，树等价于 $\mathcal{C}_{\ge 3}$-饱和图（其中 $\mathcal{C}_{\ge 3}$ 为所有圈组成的图族）．
+\end{remark}
+
+\begin{theorem}{树的边数刻画}{tree-edges}
+图 $G$ 是 $n$ 阶树当且仅当 $G$ 连通且 $e(G)=n-1$．
+\end{theorem}
+
+\begin{proof}
+\textbf{（$\Rightarrow$）}：若 $G$ 是树，则 $G$ 连通．对边数 $e(G)\ge 0$ 施归纳法证明 $e(G)=n-1$．当 $e(G)=0$ 时，$G$ 连通且无边，故 $n=1$，结论成立．假设结论对边数小于 $e(G)$ 的所有树成立，现设 $G$ 是边数 $e(G)\ge 1$ 的树．任取 $e\in E(G)$，由定理~\ref{thm:tree-equiv}(3) 知 $\omega(G-e)=2$．设 $G_1,G_2$ 为 $G-e$ 的两个连通分支，则它们均是树且 $e(G_i)<e(G)$（$i=1,2$）．由归纳假设 $e(G_i)=\abs{V(G_i)}-1$，因此
+\[
+  e(G) = e(G_1) + e(G_2) + 1 = (\abs{V(G_1)}-1) + (\abs{V(G_2)}-1) + 1 = n - 1.
+\]
+
+\textbf{（$\Leftarrow$）}：对顶点数 $n\ge 1$ 施归纳法证明连通且满足 $e(G)=n-1$ 的图 $G$ 不含圈．当 $n=1$ 时，$e(G)=0$，$G$ 为平凡图，显然无圈．假设对 $n\ge 1$ 阶图结论成立，现设 $G$ 是 $n+1$ 阶连通图且 $e(G)=n$．因 $G$ 连通且 $n+1\ge 2$，故 $\delta(G)\ge 1$．若 $\delta(G)\ge 2$，由握手引理得
+\[
+  2n = 2e(G) = \sum_{x\in V(G)} d_G(x) \ge 2(n+1),
+\]
+矛盾．因此存在 $x\in V(G)$ 使得 $d_G(x)=1$．于是 $G-x$ 是 $n$ 阶连通图且 $e(G-x)=n-1$．由归纳假设 $G-x$ 无圈；又度为 $1$ 的顶点 $x$ 不可能位于任何圈上，故 $G$ 亦无圈，因而是树．
+\end{proof}
+
+\begin{corollary}{林的边数刻画}{forest-edges}
+$n$ 阶图 $G$ 是林当且仅当 $e(G) = n - \omega(G)$．
+\end{corollary}
+
+\begin{proof}
+设 $G$ 的连通分支为 $G_1,\dots,G_\omega$（其中 $\omega=\omega(G)$）．对每个连通分支 $G_i$，必有 $e(G_i)\ge \abs{V(G_i)}-1$（例如依次删去圈上边直至无圈，再由定理~\ref{thm:tree-edges}），且等号成立当且仅当 $G_i$ 是树．对 $i=1,\dots,\omega$ 求和得
+\[
+  e(G) = \sum_{i=1}^{\omega} e(G_i) \ge \sum_{i=1}^{\omega}(\abs{V(G_i)}-1) = n - \omega(G),
+\]
+故等号成立当且仅当每个 $G_i$ 都是树，即 $G$ 是林．
+\end{proof}
+
+\begin{corollary}{叶点的存在性}{forest-leaves}
+无孤立点的林至少有 $2\omega(G)$ 个 $1$ 度顶点．特别地，非平凡树至少有两个 $1$ 度顶点．在树中，$1$ 度顶点称为\term{叶点}{leaf}（或\term{叶}{leaf}），与叶点相邻的顶点称为\term{支撑点}{support vertex}．
+\end{corollary}
+
+\begin{proof}
+设 $G$ 是无孤立点的 $n$ 阶林，则 $\delta(G)\ge 1$．令 $X=\set{x\in V(G) : d_G(x)=1}$．由握手引理与推论~\ref{cor:forest-edges}，
+\[
+  2(n-\omega(G)) = 2e(G) = \sum_{x\in V(G)} d_G(x) \ge \abs{X} + 2(n-\abs{X}) = 2n - \abs{X},
+\]
+整理即得 $\abs{X}\ge 2\omega(G)$．当 $G$ 为非平凡树时，$\omega(G)=1$ 且无孤立点，故至少有 $2$ 个叶点．
+\end{proof}
+
+\begin{proposition}{树的中心（Jordan, 1869）}{tree-center}
+设 $T$ 是一棵树，顶点 $u$ 的离心率 $e(u)=\max_{v\in V(T)} d_T(u,v)$，令 $\rad(T)=\min_{u\in V(T)} e(u)$ 为 $T$ 的半径，所有满足 $e(u)=\rad(T)$ 的顶点构成 $T$ 的\term{中心}{center}．则每棵树的中心要么是一个单顶点，要么是一对相邻顶点（即同构于 $K_1$ 或 $K_2$）．
+\end{proposition}
+
+\begin{proof}
+对顶点数 $n=\abs{V(T)}$ 施归纳法．当 $n=1,2$ 时，所有顶点均在中心中，分别同构于 $K_1, K_2$．现设 $n\ge 3$，令 $T'$ 为同时删去 $T$ 的所有叶点所得的图．由推论~\ref{cor:forest-leaves}，$T'$ 非空且仍为一棵树．对任意非叶顶点 $u\in V(T')$，从 $u$ 出发的最长路的终点必是 $T$ 的叶点，因此删去所有叶点恰好使每个 $u\in V(T')$ 的离心率减少 $1$，即 $e_{T'}(u)=e_T(u)-1$；同时每个叶点 $w$ 必与某 $u\in V(T')$ 相邻，且 $e_T(w)=e_T(u)+1>e_T(u)$，故叶点绝不可能在 $T$ 的中心内．由此 $T$ 与 $T'$ 具有完全相同的中心．由归纳假设结论成立．
+\end{proof}
+
+作为林与树在极值集合论中的一个精妙应用，我们给出 Bondy 的著名定理．
+
+\begin{theorem}{Bondy 定理（1972）}{bondy-sets}
+设 $\mathcal{A}=\set{A_1,A_2,\dots,A_n}$ 是集合 $X=\set{1,2,\dots,n}$ 的 $n$ 个互不相同的子集构成的子集族，则存在元素 $x\in X$，使得 $A_1\setminus\set{x}, A_2\setminus\set{x},\dots,A_n\setminus\set{x}$ 仍互不相同．
+\end{theorem}
+
+\begin{proof}
+注意到，若对某 $i\in X$ 及 $A,B\in\mathcal{A}$ 有 $A\setminus\set{i}=B\setminus\set{i}$，则或者 $A=B\cup\set{i}$，或者 $B=A\cup\set{i}$，即 $A$ 与 $B$ 的对称差为
+\[
+  A\symdiff B = (A\cup B)\setminus(A\cap B) = \set{i}.
+\]
+据此构造边标号图 $G$：令 $V(G)=\set{A_1,A_2,\dots,A_n}$，且
+\[
+  A_iA_j\in E(G)\ \text{并赋予边标号}\ l(A_iA_j)=x \iff A_i\symdiff A_j = \set{x}.
+\]
+记 $L(E)=\set{l(e) : e\in E(G)}$ 为 $G$ 的边标号集．所要证明的结论等价于 $L(E)\subsetneq X$，即 $\abs{L(E)}<n$．
+
+若 $G$ 不含圈，则 $G$ 为 $n$ 阶林，故 $\abs{L(E)}\le e(G)\le n-1$，结论直接成立．现设 $G$ 含圈 $C=(A_{i_1},A_{i_2},\dots,A_{i_s},A_{i_1})$．由于对称差运算满足结合律与消去律（$A\symdiff A=\emptyset$），有
+\[
+  A_{i_1}\symdiff A_{i_s}
+  = (A_{i_1}\symdiff A_{i_2})\symdiff(A_{i_2}\symdiff A_{i_3})\symdiff\cdots\symdiff(A_{i_{s-1}}\symdiff A_{i_s})
+  \subseteq \bigcup_{j=1}^{s-1} (A_{i_j}\symdiff A_{i_{j+1}}).
+\]
+这说明圈 $C$ 上边 $A_{i_1}A_{i_s}$ 的标号必在 $C$ 的其余边中再次出现；由对称性，$C$ 上每条边的标号在 $C$ 上至少出现两次．因此，从 $G$ 中删去 $C$ 上任意一条边所得图 $G'$ 满足 $L(E(G'))=L(E(G))$．若 $G'$ 仍含圈，则重复上述删边操作，最终得到一个 $n$ 阶林 $F$，满足 $L(E(F))=L(E(G))$．从而
+\[
+  \abs{L(E(G))} = \abs{L(E(F))} \le e(F) \le n-1.
+\]
+于是存在 $x\in X\setminus L(E(G))$，该 $x$ 即为所求元素．
+\end{proof}
+
+\begin{openproblem}{Hajnal 问题（1972）}{hajnal-1972}
+设 $n>k$ 且 $m = 1 + \sum_{i=0}^{k-1}\binom{n}{i}$．若 $\mathcal{A}=\set{A_1,A_2,\dots,A_m}$ 是 $X=\set{1,2,\dots,n}$ 的 $m$ 个互不相同子集构成的子集族，是否必存在 $x\in X$，使得 $\set{A\setminus\set{x} : A\in\mathcal{A}}$ 至少包含 $1 + \sum_{i=0}^{k-1}\binom{n-1}{i}$ 个互不相同的子集？
+\end{openproblem}
+
+\begin{remark}[Sauer--Shelah 引理的联系]
+与上述问题密切相关的是 Sauer（1972）证明的著名结论：在相同假设下，存在 $X$ 的一个 $(n-k)$ 元子集 $X'$，使得 $\set{A\setminus X' : A\in\mathcal{A}}$ 包含全部 $2^k$ 个互不相同的子集（即 $\mathcal{A}$ 打碎了某一个 $k$ 元子集 $X\setminus X'$）．
+\end{remark}
+
+% ----------------------------------------------------------------------------
+\subsection{支撑林与支撑树}\label{subsec:spanning-trees}
+
+\begin{definition}{支撑林与支撑树}{spanning-forest-tree}
+设 $F$ 是图 $D$ 的支撑子图，且满足 $\omega(F)=\omega(D)$：
+\begin{itemize}
+  \item 若 $F$ 是林，则称 $F$ 为 $D$ 的\term{支撑林}{spanning forest}；
+  \item 若 $F$ 是树（此时 $D$ 必连通），则称 $F$ 为 $D$ 的\term{支撑树}{spanning tree}．
+\end{itemize}
+\end{definition}
+
+\begin{theorem}{支撑树的存在性（D. K\H{o}nig, 1936）}{spanning-tree-exists}
+每个连通图都包含支撑树．
+\end{theorem}
+
+\begin{proof}
+设 $G$ 是连通图，在 $G$ 的所有连通支撑子图中取边数最少的一个，记为 $T$．则对任意 $e\in E(T)$，$T-e$ 必不连通，从而 $\omega(T-e)=2$．由定理~\ref{thm:tree-equiv}(3) 知 $T$ 是树，故 $T$ 是 $G$ 的支撑树．
+\end{proof}
+
+\begin{corollary}{支撑林存在性与边数下界}{spanning-forest-bound}
+每个图 $G$ 都包含支撑林（连通时即支撑树），且 $e(G) \ge \abs{V(G)} - \omega(G)$．
+\end{corollary}
+
+\begin{theorem}{基本圈定理（D. K\H{o}nig, 1936）}{fundamental-cycle}
+设 $F$ 是图 $G$ 的支撑林．对任意 $e\in E(G)\setminus E(F)$，$F+e$ 含有且仅含有一个圈，称为 $G$ 关于支撑林 $F$ 的\term{基本圈}{fundamental cycle}．
+\end{theorem}
+
+\begin{proof}
+任取 $e\in E(G)\setminus E(F)$．因为 $\omega(F)=\omega(G)$，$e$ 的两个端点必位于 $F$ 的同一个连通分支（树）中，故它们在 $F$ 中由路相连，从而 $F+e$ 至少含有一个圈．
+
+假设 $F+e$ 含有两个不同的圈 $C_1$ 和 $C_2$．因为 $F$ 无圈，故必有 $e\in E(C_1)\cap E(C_2)$．于是 $(C_1\cup C_2)-e$ 包含 $F$ 中的一条非空闭迹（或取对称差 $E(C_1)\symdiff E(C_2)\subseteq E(F)$，其每个顶点度均为偶数），从而必在 $F$ 中导出一个圈 $C'$，与 $F$ 是林矛盾．因此 $F+e$ 恰含一个圈．
+\end{proof}
+
+\begin{corollary}{基本圈数目与圈秩}{betti-number}
+对 $n$ 阶图 $G$ 及任意固定的支撑林 $F$，$G$ 关于 $F$ 恰有 $e(G) - n + \omega(G)$ 个互不相同的基本圈．数
+\[
+  \nu(G) = e(G) - n + \omega(G)
+\]
+称为 $G$ 的\term{圈秩}{cycle rank}，亦称为\term{Betti 数}{Betti number}．
+\end{corollary}
+
+% ----------------------------------------------------------------------------
+\subsection{余树与边割集}\label{subsec:cotree-bond}
+
+\begin{definition}{余图、余林、余树与边割集、键}{cotree-bond}
+\begin{enumerate}
+  \item 设 $H$ 是 $G$ 的子图，称 $G-E(H)$ 为 $H$ 在 $G$ 中的\term{余图}{cograph}，记为 $\overbar{H}(G)$（特别地，$\overbar{H}(K_n)=H^c$）．
+  \item 若 $F$（或 $T$）是 $G$ 的支撑林（或支撑树），则称 $\overbar{F}(G)$（或 $\overbar{T}(G)$）为 $G$ 的\term{余林}{coforest}（或\term{余树}{cotree}）．在不致混淆时，简记为 $\overbar{F}$（或 $\overbar{T}$），有时也以 $F,\overbar{F}$ 直接代指其边集 $E(F), E(\overbar{F})$．
+  \item 设 $B\subseteq E(G)$ 非空．若存在非空真子集 $S\subsetneq V(G)$ 使得 $B = E_G[S, \bar{S}]$（简记 $[S,\bar{S}]$），则称 $B$ 为 $G$ 的\term{边割集}{edge-cut set}．
+  \item 若边割集 $B$ 的任何非空真子集都不是边割集，则称 $B$ 为\term{极小边割集}{minimal edge-cut set}，亦称为\term{键}{bond}．
+  \item 边数为 $1$ 的边割集（必为键）称为\term{割边}{cut edge}，亦称为\term{桥}{bridge}．
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}{键的连通分支刻画}{bond-components}
+设 $B$ 是图 $G$ 的边割集，则 $B$ 是极小边割集（键）当且仅当 $\omega(G-B) = \omega(G) + 1$．
+\end{proposition}
+
+\begin{proof}
+（$\Rightarrow$）设 $B=E_G[S,\bar{S}]$ 是键．因为 $B$ 非空且为边割集，必有 $\omega(G-B)\ge \omega(G)+1$．假设 $\omega(G-B)\ge \omega(G)+2$．考虑 $G$ 中与 $B$ 相交的连通分支：若 $B$ 同时切割了 $G$ 的两个不同连通分支 $H_1,H_2$，则 $B' = B\cap E(H_1) = E_G[S\cap V(H_1), \overbar{S\cap V(H_1)}]$ 是 $B$ 的非空真子集且为边割集，矛盾；若 $B$ 仅位于一个连通分支 $H$ 中，但 $H-B$ 至少有三个连通分支，取其中一个连通分支的顶点集 $U$，则 $B' = E_G[U,\bar{U}]\subsetneq B$（因为其余两个分支与 $B$ 的交不可能全在 $E_G[U,\bar{U}]$ 中，否则 $H$ 不连通），而 $B'$ 是非空边割集，仍与 $B$ 的极小性矛盾．故 $\omega(G-B)=\omega(G)+1$．
+
+（$\Leftarrow$）若边割集 $B=E_G[S,\bar{S}]$ 满足 $\omega(G-B)=\omega(G)+1$，则删去 $B$ 恰好把 $G$ 的某一个连通分支 $H$ 分裂为两个连通分支 $H_1=G[S\cap V(H)]$ 与 $H_2=G[\bar{S}\cap V(H)]$，且 $B$ 中每一条边都连接 $H_1$ 与 $H_2$（否则 $B$ 还将切割其它分支或引起更多分支分裂）．于是对 $B$ 的任意真子集 $B'\subsetneq B$，$H-B'$ 中至少保留一条连接 $H_1$ 与 $H_2$ 的边，故 $\omega(G-B')=\omega(G)$，从而 $B'$ 不是边割集．因此 $B$ 是键．
+\end{proof}
+
+\begin{remark}[关于条件“$B$ 是边割集”的说明]
+在命题~\ref{prop:bond-components} 中，预先要求 $B$ 是边割集是必要的：例如在三角形 $K_3$ 上粘接一条桥 $e$，若取 $B=\set{e, e'}$（其中 $e'$ 是三角形的一条边），则 $\omega(G-B)=\omega(G)+1$，但 $B$ 并非边割集，也不是极小边割集．当 $B$ 是边割集时，该等价条件完全成立．
+\end{remark}
+
+图~\ref{fig:spanning-cotree-bond} 展示了支撑树 $T$、余树 $\overbar{T}$、基本圈以及边割集与键之间的几何对偶关系．
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % (a) Spanning tree T, cotree \bar{T}, fundamental cycle
+  \begin{scope}[xshift=0cm]
+    \node[gnode] (v1) at (0,1.6) {};
+    \node[gnode] (v2) at (1.5,2.2) {};
+    \node[gnode] (v3) at (3.0,1.6) {};
+    \node[gnode] (v4) at (3.0,0.2) {};
+    \node[gnode] (v5) at (1.5,-0.2) {};
+    \node[gnode] (v6) at (0,0.2) {};
+    % Tree edges (thick blue)
+    \draw[ghighlightblue] (v1)--(v2)--(v3)--(v4)--(v5) (v2)--(v6);
+    % Cotree edges (dashed/thin)
+    \draw[gedge, dashed] (v1)--(v6);
+    \draw[gedge, dashed] (v3)--(v5);
+    \draw[ghighlight, dashed] (v6)--(v5) node[midway, below, font=\footnotesize\color{ConjColor}] {$e$};
+    \node[font=\footnotesize\sffamily\color{ThmColor}] at (2.1,2.25) {$T$};
+    \node[font=\small\sffamily] at (1.5,-0.9) {(a) 支撑树 $T$（蓝粗边）与基本圈 $T+e$};
+  \end{scope}
+
+  % (b) Edge-cut set (not minimal)
+  \begin{scope}[xshift=5.2cm]
+    \node[gnode] (u1) at (0,1.5) {};
+    \node[gnode] (u2) at (0,0.2) {};
+    \node[gnode] (u3) at (1.4,0.85) {};
+    \node[gnode] (u4) at (2.8,1.5) {};
+    \node[gnode] (u5) at (2.8,0.2) {};
+    \draw[gedge] (u1)--(u2) (u4)--(u5);
+    \draw[ghighlight] (u1)--(u3) (u2)--(u3) (u3)--(u4) (u3)--(u5);
+    \draw[ConjColor!60, densely dotted, thick] (0.65,1.85) to[out=-75,in=75] (0.65,-0.15);
+    \draw[ConjColor!60, densely dotted, thick] (2.15,1.85) to[out=-105,in=105] (2.15,-0.15);
+    \node[font=\small\sffamily] at (1.4,-0.9) {(b) 非极小边割集（$\omega(G-B)=3$）};
+  \end{scope}
+
+  % (c) Bond (minimal edge-cut set)
+  \begin{scope}[xshift=10.0cm]
+    \node[gnode] (w1) at (0,1.5) {};
+    \node[gnode] (w2) at (0,0.2) {};
+    \node[gnode] (w3) at (1.4,0.85) {};
+    \node[gnode] (w4) at (2.8,1.5) {};
+    \node[gnode] (w5) at (2.8,0.2) {};
+    \draw[gedge] (w1)--(w2) (w1)--(w3) (w2)--(w3) (w4)--(w5);
+    \draw[ghighlight] (w3)--(w4) (w3)--(w5);
+    \draw[ConjColor!70, densely dotted, thick] (2.15,1.85) to[out=-105,in=105] (2.15,-0.15);
+    \node[font=\footnotesize\sffamily\color{ConjColor}] at (2.15,1.95) {$B$};
+    \node[font=\small\sffamily] at (1.4,-0.9) {(c) 键 $B$（$\omega(G-B)=2$）};
+  \end{scope}
+\end{tikzpicture}
+\caption{支撑树与基本圈、一般边割集与键的对比．}\label{fig:spanning-cotree-bond}
+\end{figure}
+
+与基本圈定理（定理~\ref{thm:fundamental-cycle}）完全对偶，余林与键满足如下基本键定理．
+
+\begin{theorem}{基本键定理（D. K\H{o}nig, 1936）}{fundamental-bond}
+设 $F$ 是非空图 $G$ 的支撑林，$e\in E(F)$，则：
+\begin{enumerate}
+  \item[(i)] 余林 $\overbar{F}$ 不含键；
+  \item[(ii)] $\overbar{F}+e$ 含有且仅含有一个键，称为 $G$ 关于 $F$ 的\term{基本键}{fundamental bond}．
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+（i）从 $G$ 中删去 $\overbar{F}$ 后余下支撑林 $F$，满足 $\omega(F)=\omega(G)$，因此 $\overbar{F}$ 不是 $G$ 的边割集，其任何子集也均不是边割集，从而 $\overbar{F}$ 不含键．
+
+（ii）我们采用 2026 版讲义中完全自包含的直接证明．设 $F$ 中包含边 $e$ 的那个连通分支（树）在删去 $e$ 后分裂为顶点集分别为 $S$ 和 $S'$ 的两个连通分支（子树）．在图 $G$ 中，$F$ 中唯一连接 $S$ 与 $S'$ 的边即为 $e$，其余连接 $S$ 与 $S'$ 的边都属于 $\overbar{F}$．因此边割集 $B = E_G[S, S']$ 满足 $B\subseteq \overbar{F}\cup\set{e} = \overbar{F}+e$．又 $G[S]$ 与 $G[S']$ 分别包含来自 $F-e$ 的支撑树，故二者均连通，且其余连通分支未受影响，从而 $\omega(G-B)=\omega(G)+1$．由命题~\ref{prop:bond-components} 知 $B$ 是包含于 $\overbar{F}+e$ 的键．
+
+再证唯一性．设 $B'$ 是包含于 $\overbar{F}+e$ 的任意一个键．由 (i) 知 $B'\nsubseteq \overbar{F}$，故必有 $e\in B'$．因 $B'$ 是键，存在划分 $[U,\bar{U}]$ 使得 $B'=E_G[U,\bar{U}]$ 且 $B'$ 分离 $e$ 的两个端点．由于 $B'$ 不含 $F-e$ 中的任何边，故 $F-e$ 中每条边的两端点必须落入 $U$ 或 $\bar{U}$ 的同一侧．因为 $F[S]$ 与 $F[S']$ 均连通，于是 $S$ 的全部顶点必落入同一侧，$S'$ 的全部顶点必落入另一侧．由此 $B'=E_G[S,S']=B$，即 $B$ 是 $\overbar{F}+e$ 中唯一的键．
+\end{proof}
+
+\begin{remark}[2022 版对称差证法]
+2022 中文版讲义中，(ii) 的唯一性亦可用对称差给出与定理~\ref{thm:fundamental-cycle} 高度对称的证明：若 $\overbar{F}+e$ 含两个不同键 $B_1,B_2$，则由 (i) 知 $e\in B_1\cap B_2$，从而对称差 $B_1\symdiff B_2 \subseteq (B_1\cup B_2)\setminus\set{e} \subseteq \overbar{F}$ 是非空边割集（见附录~\ref{app:ch02} 习题 2.1.16），进而包含一个键，与 (i) 矛盾．
+\end{remark}
+
+\begin{corollary}{基本键的数目}{fundamental-bond-count}
+对图 $G$ 及任意固定的支撑林 $F$，$G$ 关于 $F$ 恰有 $\abs{V(G)}-\omega(G)$ 个互不相同的基本键．
+\end{corollary}
+
+% ============================================================================
+\section{图的向量空间}\label{sec:graph-spaces}
+% ============================================================================
+
+\subsection{顶点空间与边空间}\label{subsec:vertex-edge-space}
+
+设 $D$ 是图，$V(D)=\set{u_1,u_2,\dots,u_n}$，$E(D)=\set{a_1,a_2,\dots,a_m}$．为统一起见，本节中 $D$ 均视为有向图（对无向图，可任意赋予一个定向后讨论）．
+
+\begin{definition}{顶点空间与边空间}{vertex-edge-space}
+\begin{enumerate}
+  \item $D$ 的\term{顶点空间}{vertex space} $\V(D)$ 定义为所有从 $V(D)$ 到实数集 $\R$ 的函数在逐点加法与数乘运算下构成的实向量空间：
+  \[
+    \V(D) = (\set{f : V(D)\to\R},\; +,\; \text{数乘}).
+  \]
+  定义指示函数 $u_i(u_j)=\delta_{ij}$（$j=i$ 时取 $1$，否则取 $0$），则 $u_1,\dots,u_n$ 构成 $\V(D)$ 的一组标准基，故 $\dim\V(D)=n$．对 $f\in\V(D)$，若 $f(u_i)=x_i$，则 $f=\sum_{i=1}^n x_i u_i$，并按坐标记为 $f=(x_1,x_2,\dots,x_n)$．
+
+  \item $D$ 的\term{边空间}{edge space} $\E(D)$ 定义为所有从 $E(D)$ 到 $\R$ 的函数在逐点加法与数乘下构成的实向量空间：
+  \[
+    \E(D) = (\set{g : E(D)\to\R},\; +,\; \text{数乘}).
+  \]
+  类似定义标准基 $a_1,\dots,a_m$（$a_i(a_j)=\delta_{ij}$），则 $\dim\E(D)=m$．对 $g\in\E(D)$，若 $g(a_i)=y_i$，则 $g=\sum_{i=1}^m y_i a_i$，记为 $g=(y_1,y_2,\dots,y_m)$．
+\end{enumerate}
+\end{definition}
+
+在 $\E(D)$ 上自然地装备标准欧氏内积：对 $f,g\in\E(D)$，
+\[
+  \inner{f}{g} = \sum_{a\in E(D)} f(a)g(a).
+\]
+当 $w\in\E(D)$ 时，称二元组 $(D,w)$ 为\term{加权图}{weighted graph}，$w$ 称为\term{权函数}{weight function}，$w(a)$ 称为边 $a$ 的\term{权}{weight}．权函数常以\term{加权矩阵}{weight matrix}形式给出（它是邻接矩阵的推广：当 $w\equiv 1$ 时即为邻接矩阵）；当权代表距离或费用时，分别称为\term{距离矩阵}{distance matrix}和\term{费用矩阵}{cost matrix}．对任意边子集 $B\subseteq E(D)$，记
+\[
+  w(B) = \sum_{a\in B} w(a).
+\]
+对任意顶点子集 $S\subset V(D)$，记 $E_D^+(S) = (S,\bar{S})$ 为起点在 $S$、终点在 $\bar{S}$ 的边集，$E_D^-(S) = (\bar{S},S)$ 为起点在 $\bar{S}$、终点在 $S$ 的边集，并令
+\[
+  w^+(S) = w(E_D^+(S)), \qquad w^-(S) = w(E_D^-(S)).
+\]
+当 $S=\set{u}$ 为单点集时，简记为 $E^+(u), E^-(u)$ 及 $w^+(u), w^-(u)$．
+
+% ----------------------------------------------------------------------------
+\subsection{圈空间与割空间}\label{subsec:cycle-cut-space}
+
+\begin{definition}{圈向量与圈空间}{cycle-space}
+设 $f\in\E(D)$．若对每个顶点 $u\in V(D)$ 都满足流守恒方程
+\begin{equation}\label{eq:cycle-vec}
+  f^+(u) = f^-(u), \qquad \forall u\in V(D),
+\end{equation}
+则称 $f$ 为 $D$ 的\term{圈向量}{cycle vector}．$D$ 的所有圈向量构成 $\E(D)$ 的一个子空间，称为 $D$ 的\term{圈空间}{cycle space}，记为 $\Cspace(D)$．
+\end{definition}
+
+任取 $D$ 中的一个圈 $C$（不必是有向圈），为其指定一个正向；记 $C^+$ 为 $C$ 中方向与该正向一致的边集，$C^-$ 为方向相反的边集．定义 $f_C\in\E(D)$ 为
+\[
+  f_C(a) = \begin{cases}
+    1,  & \text{若 } a\in C^+, \\
+    -1, & \text{若 } a\in C^-, \\
+    0,  & \text{若 } a\notin C^+\cup C^-.
+  \end{cases}
+\]
+容易验证 $f_C$ 在每个顶点处均满足~\eqref{eq:cycle-vec}，故 $f_C\in\Cspace(D)$，称为圈 $C$ 的\term{圈向量}{cycle vector of $C$}．由推论~\ref{cor:betti-number}，固定支撑林 $F$ 后，$D$ 有 $m-n+\omega$ 个基本圈 $C_1,\dots,C_{m-n+\omega}$，且每条余林边 $a_i\in E(\overbar{F})$ 仅出现在 $C_i$ 中，因而 $f_{C_1},\dots,f_{C_{m-n+\omega}}$ 线性无关．由此立得
+\[
+  \dim\Cspace(D) \ge m - n + \omega.
+\]
+
+\begin{definition}{割向量与割空间}{cut-space}
+对任意 $p\in\V(D)$，定义 $\delta p\in\E(D)$ 为
+\begin{equation}\label{eq:cut-vec}
+  \delta p(a) = p(x) - p(y), \qquad \forall a=(x,y)\in E(D),
+\end{equation}
+称 $\delta p$ 为 $D$ 的\term{割向量}{cut vector}．$D$ 的所有割向量构成 $\E(D)$ 的一个子空间，称为 $D$ 的\term{割空间}{cut space}，记为 $\Bspace(D)$．
+\end{definition}
+
+设 $B=E_D[S,\bar{S}]$ 是 $D$ 中的键，定义 $g_B\in\E(D)$ 为
+\[
+  g_B(a) = \begin{cases}
+    1,  & \text{若 } a\in (S,\bar{S}), \\
+    -1, & \text{若 } a\in (\bar{S},S), \\
+    0,  & \text{若 } a\notin B.
+  \end{cases}
+\]
+令 $p\in\V(D)$ 为集合 $S$ 的特征函数（$u\in S$ 时 $p(u)=1$，$u\notin S$ 时 $p(u)=0$），则 $g_B = \delta p\in\Bspace(D)$，称 $g_B$ 为键 $B$ 的\term{割向量}{cut vector of $B$}．由推论~\ref{cor:fundamental-bond-count}，固定支撑林 $F$ 后，$D$ 有 $n-\omega$ 个基本键，且每条树边 $a_j\in E(F)$ 仅出现在对应的基本键 $B_j$ 中，因而这 $n-\omega$ 个基本割向量线性无关，故
+\[
+  \dim\Bspace(D) \ge n - \omega.
+\]
+
+下面的基本定理揭示了关联矩阵、割空间与圈空间之间的深刻正交对偶关系．
+
+\begin{theorem}{割空间与圈空间的正交对偶}{cut-cycle-orthogonal}
+设 $M$ 是有向图 $D$ 的关联矩阵，则 $\Bspace(D)$ 恰好是 $M$ 的行空间 $\mathcal{M}$，而 $\Cspace(D)$ 是 $\Bspace(D)$ 在 $\E(D)$ 中的正交补．
+\end{theorem}
+
+\begin{proof}
+记 $m_u = (m_u(a_1),\dots,m_u(a_m))\in\E(D)$ 为 $M$ 中对应于顶点 $u\in V(D)$ 的行向量，即
+\[
+  m_u(a) = \begin{cases}
+    1,  & \text{若 } a\in E^+(u), \\
+    -1, & \text{若 } a\in E^-(u), \\
+    0,  & \text{其它}.
+  \end{cases}
+\]
+若 $g\in\Bspace(D)$，则存在 $p\in\V(D)$ 使 $g=\delta p$．于是对任意边 $a=(x,y)\in E(D)$，
+\[
+  g(a) = \delta p(a) = p(x) - p(y) = \sum_{u\in V(D)} p(u)\, m_u(a),
+\]
+即 $g = \sum_{u\in V(D)} p(u) m_u \in \mathcal{M}$，故 $\Bspace(D)\subseteq\mathcal{M}$．反之，对任意顶点 $x\in V(D)$，取 $p_x\in\V(D)$ 为单点指示函数（$p_x(x)=1$，其余取 $0$），则 $m_x = \delta p_x\in\Bspace(D)$．因 $\Bspace(D)$ 是子空间，故 $\mathcal{M}\subseteq\Bspace(D)$，从而 $\Bspace(D)=\mathcal{M}$．
+
+再证 $\Cspace(D)=\Bspace(D)^\perp$．对任意 $f\in\E(D)$，
+\begin{align*}
+  f\in\Cspace(D)
+  &\iff f^+(x) - f^-(x) = 0, \quad \forall x\in V(D) \\
+  &\iff \sum_{a\in E^+(x)} f(a) - \sum_{a\in E^-(x)} f(a) = 0, \quad \forall x\in V(D) \\
+  &\iff \sum_{a\in E(D)} m_x(a) f(a) = 0, \quad \forall x\in V(D) \\
+  &\iff f \perp m_x,\ \forall x\in V(D) \iff f\in \mathcal{M}^\perp = \Bspace(D)^\perp.
+\end{align*}
+因此 $\Cspace(D)$ 正是 $\Bspace(D)$ 在 $\E(D)$ 中的正交补．
+\end{proof}
+
+\begin{corollary}{边空间的正交直和分解}{edge-space-decomp}
+对任意有向图 $D$，均有正交直和分解 $\E(D) = \Bspace(D) \oplus \Cspace(D)$．
+\end{corollary}
+
+\begin{corollary}{割空间与圈空间的维数}{space-dims}
+对 $n$ 阶 $m$ 边、有 $\omega$ 个连通分支的有向图 $D$：
+\begin{enumerate}
+  \item[(i)] $\dim\Bspace(D) = n - \omega$；
+  \item[(ii)] $\dim\Cspace(D) = m - n + \omega$．
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+由推论~\ref{cor:edge-space-decomp}，$\dim\Bspace(D) + \dim\Cspace(D) = \dim\E(D) = m$．结合先前已证的下界 $\dim\Bspace(D)\ge n-\omega$ 与 $\dim\Cspace(D)\ge m-n+\omega$，两式必须同时取等号．
+\end{proof}
+
+\begin{intuition}[线代视角下的图论四大基本子空间]
+把关联矩阵 $M\in\R^{n\times m}$ 视作线性映射 $M:\E(D)\to\V(D)$（散度算子），其转置 $M^T:\V(D)\to\E(D)$ 即为离散梯度算子 $p\mapsto \delta p$．定理~\ref{thm:cut-cycle-orthogonal} 实质上是线性代数基本定理 $\R^m = \operatorname{Im}(M^T)\oplus\ker(M)$ 的图论化身：割空间 $\Bspace(D)=\operatorname{Im}(M^T)$ 是“无旋场（梯度场）”，圈空间 $\Cspace(D)=\ker(M)$ 是“无源场（环流场）”，两者互为正交补！
+\end{intuition}
+
+对 $f\in\E(D)$，记 $D_f$ 为 $D$ 中使 $f(a)\neq 0$ 的边集所导出的子图，称 $D_f$ 为 $f$ 的\term{支撑图}{support}．
+
+\begin{lemma}{非零圈向量与割向量的支撑图}{support-cycle-bond}
+\begin{enumerate}
+  \item[(i)] 若 $0\neq f\in\Cspace(D)$，则支撑图 $D_f$ 含圈；
+  \item[(ii)] 若 $0\neq g\in\Bspace(D)$，则支撑图 $D_g$ 含键．
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+（i）由于 $0\neq f\in\Cspace(D)$，支撑图 $D_f$ 非空．对任意 $u\in V(D_f)$，至少有一条与 $u$ 关联的边使 $f$ 非零；由式~\eqref{eq:cycle-vec}（$f^+(u)=f^-(u)$）知不可能仅有一条这样的边，故 $d_{D_f}(u)\ge 2$，即 $\delta(D_f)\ge 2$．因此 $D_f$ 必含圈．
+
+（ii）因 $0\neq g\in\Bspace(D)$，存在非零 $p\in\V(D)$ 使得 $g=\delta p$．任取 $u\in V(D_g)$，令 $S=\{w\in V(D) : p(w)=p(u)\}$．因 $u$ 关联一条使 $g$ 非零的边，其另一端点 $v$ 满足 $p(v)\neq p(u)$，故 $S$ 与 $\bar{S}$ 均非空，且边割集 $E_D[S,\bar{S}]$ 非空．对任意 $a=(x,y)\in E_D[S,\bar{S}]$，因 $p(x)\neq p(y)$，故 $g(a)=p(x)-p(y)\neq 0$，即 $E_D[S,\bar{S}]\subseteq E(D_g)$．由于任何非空边割集都包含一个极小边割集（键），故 $D_g$ 含键．
+\end{proof}
+
+设 $B$ 是其行由 $\E(D)$ 中向量构成的矩阵，$R\subseteq E(D)$．记 $B|_R$ 为将 $B$ 的列限制在 $R$ 上所得的子矩阵；若 $R$ 是 $D$ 的子图，简记 $B|_{E(R)}$ 为 $B|_R$．以某子空间的一组基为行构成的矩阵称为该子空间的\term{基矩阵}{basis matrix}．
+
+\begin{theorem}{基矩阵列线性无关性的图论刻画}{basis-matrix-indep}
+设 $B$ 和 $C$ 分别是割空间 $\Bspace(D)$ 和圈空间 $\Cspace(D)$ 的基矩阵．对任意 $R\subseteq E(D)$：
+\begin{enumerate}
+  \item[(i)] $B|_R$ 的各列线性无关 $\iff D[R]$ 不含圈；
+  \item[(ii)] $C|_R$ 的各列线性无关 $\iff D[R]$ 不含键．
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+（i）记 $B_a = B|_{\set{a}}$ 为 $B$ 中对应于边 $a$ 的列向量．
+
+（$\Leftarrow$，反证法）：假设 $B|_R$ 的各列线性相关，则存在非零向量 $f\in\E(D)$，在 $R$ 外取值为 $0$（在 $R$ 上不全为 $0$），使得
+\[
+  \mathbf{0} = \sum_{a\in R} f(a) B_a = \sum_{a\in E(D)} f(a) B_a = B f^T.
+\]
+由此可知 $D_f\subseteq D[R]$，且 $f$ 与 $B$ 的每一行（从而与 $\Bspace(D)$ 中每个向量）正交，即 $f\in\Bspace(D)^\perp = \Cspace(D)$（推论~\ref{cor:edge-space-decomp}）．由引理~\ref{lem:support-cycle-bond}(i) 知 $D_f$ 含圈，从而 $D[R]$ 含圈，矛盾．故 $B|_R$ 各列线性无关．
+
+（$\Rightarrow$，反证法）：若 $D[R]$ 含圈 $C_0$，则其圈向量满足 $0\neq f_{C_0}\in\Cspace(D)=\Bspace(D)^\perp$，故 $B f_{C_0}^T=\mathbf{0}$．又 $f_{C_0}$ 在 $R$ 外取值为 $0$，于是
+\[
+  \mathbf{0} = \sum_{a\in E(D)} f_{C_0}(a) B_a = \sum_{a\in R} f_{C_0}(a) B_a = (B|_R)(f_{C_0}|_R)^T,
+\]
+其中 $f_{C_0}|_R\neq\mathbf{0}$，说明 $B|_R$ 的各列线性相关，矛盾．故 $D[R]$ 无圈．
+
+（ii）利用引理~\ref{lem:support-cycle-bond}(ii) 与 $\Cspace(D)^\perp=\Bspace(D)$ 进行完全对偶的论证：若 $C|_R$ 各列线性相关，则存在支撑含于 $R$ 的非零向量 $g\in\Cspace(D)^\perp=\Bspace(D)$，由引理~\ref{lem:support-cycle-bond}(ii) 知 $D_g\subseteq D[R]$ 含键；反之若 $D[R]$ 含键 $B_0$，则其非零割向量 $g_{B_0}\in\Bspace(D)=\Cspace(D)^\perp$ 满足 $(C|_R)(g_{B_0}|_R)^T=\mathbf{0}$，故 $C|_R$ 各列线性相关．
+\end{proof}
+
+\subsubsection*{基本圈基矩阵 \texorpdfstring{$C_F$}{C\_F} 与基本割基矩阵 \texorpdfstring{$B_F$}{B\_F}}
+
+设 $F$ 是 $D$ 的支撑林．将 $D$ 的边标号为 $a_1,a_2,\dots,a_m$，使得余林边在前、林边在后：
+\[
+  E(\overbar{F}) = \set{a_1,a_2,\dots,a_{m-n+\omega}}, \qquad
+  E(F) = \set{a_{m-n+\omega+1},\dots,a_m}.
+\]
+\begin{itemize}
+  \item 对每个 $a_i\in E(\overbar{F})$，由定理~\ref{thm:fundamental-cycle}，$F+a_i$ 含唯一基本圈 $C_i$．取 $C_i$ 的正向与 $a_i$ 一致，记其圈向量为 $f_i = f_{C_i}$（满足 $f_i(a_i)=1$）．以 $f_1,\dots,f_{m-n+\omega}$ 为行构成 $(m-n+\omega)\times m$ 矩阵 $C_F$，具有标准分块形式
+  \[
+    C_F = \bigl( I_{m-n+\omega} \;\; C_2 \bigr),
+  \]
+  其中 $I_{m-n+\omega}=C_F|_{\overbar{F}}$，$C_2 = C_F|_F$．因 $\rank(C_F)=m-n+\omega=\dim\Cspace(D)$，称 $C_F$ 为 $\Cspace(D)$ 对应于 $F$ 的\term{基矩阵}{basis matrix}（其行向量组构成\term{基本圈组}{fundamental cycle basis}）．
+  \item 对每个 $a_j\in E(F)$，由定理~\ref{thm:fundamental-bond}，$\overbar{F}+a_j$ 含唯一基本键 $B_j$．取其割向量 $g_j = g_{B_j}$ 使 $g_j(a_j)=1$（$j=m-n+\omega+1,\dots,m$）．以 $g_{m-n+\omega+1},\dots,g_m$ 为行构成 $(n-\omega)\times m$ 矩阵 $B_F$，具有标准分块形式
+  \[
+    B_F = \bigl( B_1 \;\; I_{n-\omega} \bigr),
+  \]
+  其中 $B_1 = B_F|_{\overbar{F}}$，$I_{n-\omega}=B_F|_F$．因 $\rank(B_F)=n-\omega=\dim\Bspace(D)$，称 $B_F$ 为 $\Bspace(D)$ 对应于 $F$ 的\term{基矩阵}{basis matrix}（其行向量组构成\term{基本割组}{fundamental cut basis}）．
+\end{itemize}
+值得注意的是，由正交性 $B_F C_F^T = O$ 立得 $B_1 + C_2^T = O$，即 $B_1 = -C_2^T$．同时，由分块结构立即可见：任意圈向量 $f\in\Cspace(D)$ 由其在余林 $\overbar{F}$ 上的取值唯一确定，即 $f = \sum_{i=1}^{m-n+\omega} f(a_i) f_i$；任意割向量 $g\in\Bspace(D)$ 由其在支撑林 $F$ 上的取值唯一确定，即 $g = \sum_{j=m-n+\omega+1}^{m} g(a_j) g_j$．
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.84]
+  % (a) Digraph D with edge labels and spanning tree T
+  \begin{scope}[xshift=0cm]
+    \node[gnodeblue] (u5) at (0,2.2) {$u_5$};
+    \node[gnodeblue] (u1) at (2.0,2.2) {$u_1$};
+    \node[gnodeblue] (u2) at (4.0,2.2) {$u_2$};
+    \node[gnodeblue] (u4) at (0,0) {$u_4$};
+    \node[gnodeblue] (u3) at (2.0,0) {$u_3$};
+    \node[gnodeblue] (u6) at (4.0,0) {$u_6$};
+
+    % Spanning tree T (thick blue)
+    \draw[gdir, ghighlightblue] (u5)--(u4) node[midway, left, font=\footnotesize\color{ThmColor}] {$a_5$};
+    \draw[gdir, ghighlightblue] (u5)--(u1) node[midway, above, font=\footnotesize\color{ThmColor}] {$a_6$};
+    \draw[gdir, ghighlightblue] (u1)--(u3) node[midway, left, font=\footnotesize\color{ThmColor}] {$a_7$};
+    \draw[gdir, ghighlightblue] (u1)--(u2) node[midway, above, font=\footnotesize\color{ThmColor}] {$a_8$};
+    \draw[gdir, ghighlightblue] (u3)--(u6) node[midway, above, font=\footnotesize\color{ThmColor}] {$a_9$};
+
+    % Cotree edges (thin slate)
+    \draw[gdir] (u3)--(u2) node[midway, above left=-2pt, font=\footnotesize] {$a_1$};
+    \draw[gdir] (u2)--(u6) node[midway, right, font=\footnotesize] {$a_2$};
+    \draw[gdir] (u4) to[bend right=28] node[midway, below, font=\footnotesize] {$a_3$} (u6);
+    \draw[gdir] (u4)--(u3) node[midway, above, font=\footnotesize] {$a_4$};
+
+    \node[font=\small\sffamily] at (2.0,-1.15) {(a) 有向图 $D$ 与支撑树 $T$（蓝粗边）};
+  \end{scope}
+
+  % (b) Cycle vector f
+  \begin{scope}[xshift=5.6cm]
+    \node[gnode] (u5) at (0,2.2) {};
+    \node[gnode] (u1) at (2.0,2.2) {};
+    \node[gnode] (u2) at (4.0,2.2) {};
+    \node[gnode] (u4) at (0,0) {};
+    \node[gnode] (u3) at (2.0,0) {};
+    \node[gnode] (u6) at (4.0,0) {};
+
+    \draw[gdir] (u5)--(u4) node[midway, left, font=\scriptsize] {$-2$};
+    \draw[gdir] (u5)--(u1) node[midway, above, font=\scriptsize] {$2$};
+    \draw[gdir] (u1)--(u3) node[midway, left, font=\scriptsize] {$\frac{3}{2}$};
+    \draw[gdir] (u1)--(u2) node[midway, above, font=\scriptsize] {$\frac{1}{2}$};
+    \draw[gdir] (u3)--(u6) node[midway, above, font=\scriptsize] {$\frac{3}{2}$};
+    \draw[gdir, MutedGray] (u3)--(u2) node[midway, above left=-2pt, font=\scriptsize] {$0$};
+    \draw[gdir] (u2)--(u6) node[midway, right, font=\scriptsize] {$\frac{1}{2}$};
+    \draw[gdir] (u4) to[bend right=28] node[midway, below, font=\scriptsize] {$-2$} (u6);
+    \draw[gdir, MutedGray] (u4)--(u3) node[midway, above, font=\scriptsize] {$0$};
+
+    \node[font=\small\sffamily] at (2.0,-1.15) {(b) 圈向量 $f\in\Cspace(D)$};
+  \end{scope}
+
+  % (c) Cut vector g = \delta p
+  \begin{scope}[xshift=11.2cm]
+    \node[gnodeteal] (u5) at (0,2.2) {\scriptsize $32$};
+    \node[gnodeteal] (u1) at (2.0,2.2) {\scriptsize $17$};
+    \node[gnodeteal] (u2) at (4.0,2.2) {\scriptsize $9$};
+    \node[gnodeteal] (u4) at (0,0) {\scriptsize $14$};
+    \node[gnodeteal] (u3) at (2.0,0) {\scriptsize $10$};
+    \node[gnodeteal] (u6) at (4.0,0) {\scriptsize $0$};
+
+    \draw[gdir] (u5)--(u4) node[midway, left, font=\scriptsize] {$18$};
+    \draw[gdir] (u5)--(u1) node[midway, above, font=\scriptsize] {$15$};
+    \draw[gdir] (u1)--(u3) node[midway, left, font=\scriptsize] {$7$};
+    \draw[gdir] (u1)--(u2) node[midway, above, font=\scriptsize] {$8$};
+    \draw[gdir] (u3)--(u6) node[midway, above, font=\scriptsize] {$10$};
+    \draw[gdir] (u3)--(u2) node[midway, above left=-2pt, font=\scriptsize] {$1$};
+    \draw[gdir] (u2)--(u6) node[midway, right, font=\scriptsize] {$9$};
+    \draw[gdir] (u4) to[bend right=28] node[midway, below, font=\scriptsize] {$14$} (u6);
+    \draw[gdir] (u4)--(u3) node[midway, above, font=\scriptsize] {$4$};
+
+    \node[font=\small\sffamily] at (2.0,-1.15) {(c) 顶点数 $p$ 与割向量 $g=\delta p$};
+  \end{scope}
+\end{tikzpicture}
+\caption{有向图 $D$ 的支撑树 $T$、圈向量 $f$ 及割向量 $g=\delta p$（顶点圆圈内为势函数值 $p(u_i)$）．}\label{fig:digraph-spaces}
+\end{figure}
+
+\begin{example}{基本圈基矩阵与基本割基矩阵的计算}{cycle-cut-basis}
+考察图~\ref{fig:digraph-spaces}(a) 中的 $6$ 阶 $9$ 边有向图 $D$ 及其支撑树 $T$（蓝粗边：$E(T)=\{a_5,a_6,a_7,a_8,a_9\}$），余树边集为 $E(\overbar{T})=\{a_1,a_2,a_3,a_4\}$．
+
+对应于支撑树 $T$ 的基本圈向量与基矩阵 $C_T=(I_4\;\; C_2)$ 为：
+\[
+  C_T = \bordermatrix{
+      & a_1 & a_2 & a_3 & a_4 & a_5 & a_6 & a_7 & a_8 & a_9 \cr
+  f_1 & 1 & 0 & 0 & 0 & 0 &  0 &  1 & -1 &  0 \cr
+  f_2 & 0 & 1 & 0 & 0 & 0 &  0 & -1 &  1 & -1 \cr
+  f_3 & 0 & 0 & 1 & 0 & 1 & -1 & -1 &  0 & -1 \cr
+  f_4 & 0 & 0 & 0 & 1 & 1 & -1 & -1 &  0 &  0
+  }.
+\]
+图~\ref{fig:digraph-spaces}(b) 中的圈向量 $f=(0,\frac{1}{2},-2,0,-2,2,\frac{3}{2},\frac{1}{2},\frac{3}{2})$ 恰好可表为
+\[
+  f = 0\cdot f_1 + \tfrac{1}{2}\cdot f_2 + (-2)\cdot f_3 + 0\cdot f_4 = \sum_{i=1}^4 f(a_i) f_i.
+\]
+同理，对应于 $T$ 的基本割向量与基矩阵 $B_T=(B_1\;\; I_5)$ 为（注意恰好有 $B_1=-C_2^T$）：
+\[
+  B_T = \bordermatrix{
+      & a_1 & a_2 & a_3 & a_4 & a_5 & a_6 & a_7 & a_8 & a_9 \cr
+  g_5 &  0 &  0 & -1 & -1 & 1 & 0 & 0 & 0 & 0 \cr
+  g_6 &  0 &  0 &  1 &  1 & 0 & 1 & 0 & 0 & 0 \cr
+  g_7 & -1 &  1 &  1 &  1 & 0 & 0 & 1 & 0 & 0 \cr
+  g_8 &  1 & -1 &  0 &  0 & 0 & 0 & 0 & 1 & 0 \cr
+  g_9 &  0 &  1 &  1 &  0 & 0 & 0 & 0 & 0 & 1
+  }.
+\]
+图~\ref{fig:digraph-spaces}(c) 中的割向量 $g=(1,9,14,4,18,15,7,8,10)$ 恰好可表为
+\[
+  g = 18 g_5 + 15 g_6 + 7 g_7 + 8 g_8 + 10 g_9 = \sum_{j=5}^9 g(a_j) g_j.
+\]
+\end{example}
+
+\begin{proposition}{删去一行的关联矩阵是割空间基矩阵}{reduced-incidence-basis}
+设 $M$ 是 $n$ 阶连通有向图 $D$ 的关联矩阵，$K$ 是从 $M$ 中删去任意一行所得的 $(n-1)\times m$ 矩阵，则 $K$ 是割空间 $\Bspace(D)$ 的基矩阵．
+\end{proposition}
+
+\begin{proof}
+因 $D$ 无环（或即使有环，环在 $M$ 中对应零列），$M$ 的每一列恰含一个 $1$ 与一个 $-1$，故 $M$ 的所有行向量之和为零向量，从而被删去的那一行可表示为 $K$ 的其余 $n-1$ 行之负和．因此 $K$ 与 $M$ 具有相同的行空间 $\mathcal{M}=\Bspace(D)$（定理~\ref{thm:cut-cycle-orthogonal}）．又 $D$ 连通，由推论~\ref{cor:space-dims}(i) 知 $\dim\Bspace(D)=n-1$，而 $K$ 恰有 $n-1$ 行，故 $K$ 的各行线性无关，即为 $\Bspace(D)$ 的基矩阵．
+\end{proof}
+
+% ----------------------------------------------------------------------------
+\subsection{Bondy 猜想与长圈生成圈空间（2026 版新增）}\label{subsec:bondy-conj}
+
+记 $\Cspace_k(G)$ 为图 $G$ 中所有长度恰好为 $k$ 的圈（对应的圈向量）所张成的 $\Cspace(G)$ 的子空间．若 $n$ 阶图 $G$ 满足 $\Cspace_n(G)=\Cspace(G)$，则称 $G$ 是\term{Hamilton 生成的}{Hamilton-generated}．
+
+一个自然而深刻的问题是：对给定正整数集合 $I$，图 $G$ 满足何种条件时有 $\sum_{k\in I}\Cspace_k(G)=\Cspace(G)$？起源于 Bondy 的著名猜想至今仍未完全解决：
+
+\begin{conjecture}{Bondy 猜想（1979）}{bondy-cycle-space}
+对任意整数 $d\in\Z$，在每个满足 $\abs{V(G)}\ge 2d$ 且 $\delta(G)\ge d$ 的 $3$-连通图 $G$ 中，均有
+\[
+  \sum_{k\ge 2d-1} \Cspace_k(G) = \Cspace(G).
+\]
+\end{conjecture}
+
+围绕猜想~\ref{conj:bondy-cycle-space} 的主要进展包括：
+\begin{itemize}
+  \item \textbf{Hartman（1983）}证明：对每个最小度为 $d$ 的 $2$-连通图 $G$（当 $d$ 为奇数时要求 $G\neq K_{d+1}$），有 $\sum_{k\ge d+1}\Cspace_k(G)=\Cspace(G)$．
+  \item \textbf{Locke（1985）}证明：若附加条件“$G$ 非 Hamilton 或 $\abs{V(G)}>4d-5$”，则 Bondy 猜想成立．
+\end{itemize}
+
+针对 Hamilton 圈单独生成整个圈空间的问题，侯新民教授与合作者在 2025 年取得了如下突破性结果：
+
+\begin{theorem}{长圈/Hamilton 圈生成圈空间（Hou--Yin, 2025+）}{hou-yin-2025}
+存在正整数 $n_0\in\N^+$，使得对任意奇数 $n>n_0$，若 $n$ 阶图 $G$ 满足最小度 $\delta(G)\ge \frac{n-1}{2}$ 且 $G$ 是 Hamilton 连通的（即任意两不同顶点之间都存在 Hamilton 路），则 $\Cspace_n(G)=\Cspace(G)$．
+\end{theorem}
+
+\begin{corollary}{Dirac 条件下奇数阶图的 Hamilton 生成性}{hou-yin-cor}
+若 $n$ 为充分大的奇数，且 $n$ 阶图 $G$ 满足 $\delta(G)>n/2$，则 $\Cspace_n(G)=\Cspace(G)$．
+\end{corollary}
+
+% ============================================================================
+\section{支撑树的数目}\label{sec:num-spanning-trees}
+% ============================================================================
+
+用 $\tau(D)$ 表示无环连通图 $D$ 中支撑树的数目．本节给出计算 $\tau(D)$ 的矩阵公式（矩阵-树定理），所介绍的代数证明源自 \textbf{W. T. Tutte（1965）}．
+
+\begin{remark}[历史人物注记：W. T. Tutte（2022 版背景）]
+William Thomas Tutte（1917--2002）是英裔加拿大数学家与密码学家．二战期间他在布莱切利园对纳粹德军最高统帅部使用的 Lorenz 密码做出了突破性破译；战后他在图论与拟阵论（matroid theory）领域奠定了诸多基石性理论，包括 Tutte 因子定理、Tutte 多项式及本节介绍的支撑树计数线性代数框架．
+\end{remark}
+
+设 $D$ 是无环连通有向图，$B$ 是割空间 $\Bspace(D)$ 的任意基矩阵．由定理~\ref{thm:basis-matrix-indep}(i)，对任意满足 $\abs{R}=n-1$ 的边子集 $R\subseteq E(D)$，$(n-1)$ 阶方阵 $B|_R$ 可逆当且仅当导出子图 $D[R]$ 无圈——结合 $\abs{R}=n-1$，这恰好等价于 $D[R]$ 是 $D$ 的支撑树．因此，$\tau(D)$ 等于 $B$ 中 $(n-1)$ 阶可逆子方阵的数目．
+
+\begin{definition}{幺模矩阵与全幺模矩阵}{unimodular}
+设 $M$ 是 $n\times m$ 阶矩阵．
+\begin{itemize}
+  \item 若 $M$ 的所有满阶（即 $\min\set{n,m}$ 阶）子方阵的行列式均取值 $0, 1$ 或 $-1$，则称 $M$ 为\term{幺模矩阵}{unimodular matrix}．
+  \item 若 $M$ 的所有阶数的子方阵的行列式均取值 $0, 1$ 或 $-1$，则称 $M$ 为\term{全幺模矩阵}{totally unimodular matrix}．显然，全幺模矩阵必为幺模矩阵．
+\end{itemize}
+\end{definition}
+
+\begin{proposition}{割空间基矩阵的唯一确定性}{cut-basis-unique}
+设 $B$ 是割空间 $\Bspace(D)$ 的任意基矩阵，$F$ 是 $D$ 的支撑林，$B_F$ 是 $\Bspace(D)$ 对应于 $F$ 的基矩阵，则 $B$ 由 $B|_F$ 唯一确定，且
+\[
+  B = (B|_F) B_F.
+\]
+\end{proposition}
+
+\begin{proof}
+因为 $B$ 与 $B_F$ 都是 $\Bspace(D)$ 的基矩阵，故存在唯一可逆方阵 $P$ 使 $B = P B_F$．将两边列限制到 $E(F)$ 上，并利用 $B_F|_F = I_{n-\omega}$，得
+\[
+  B|_F = (P B_F)|_F = P(B_F|_F) = P,
+\]
+从而 $B = (B|_F) B_F$．
+\end{proof}
+
+完全类似地，利用 $C_F|_{\overbar{F}}=I_{m-n+\omega}$ 可证得对偶结论：
+
+\begin{proposition}{圈空间基矩阵的唯一确定性}{cycle-basis-unique}
+设 $C$ 是圈空间 $\Cspace(D)$ 的任意基矩阵，$F$ 是 $D$ 的支撑林，$C_F$ 是 $\Cspace(D)$ 对应于 $F$ 的基矩阵，则 $C$ 由 $C|_{\overbar{F}}$ 唯一确定，且 $C = (C|_{\overbar{F}}) C_F$．
+\end{proposition}
+
+\begin{proposition}{$B_F$ 与 $C_F$ 的幺模性}{bf-cf-unimodular}
+设 $D$ 是无环有向图，$F$ 是 $D$ 的支撑林，则 $\Bspace(D)$ 和 $\Cspace(D)$ 对应于 $F$ 的基矩阵 $B_F$ 和 $C_F$ 都是幺模矩阵．
+\end{proposition}
+
+\begin{proof}
+任取 $B_F$ 的一个满阶（即 $(n-\omega)$ 阶）子方阵 $P$，记其对应的边子集为 $R$，导出子图 $F_1=D[R]$，于是 $P = B_F|_{F_1}$．若 $F_1$ 含圈，则由定理~\ref{thm:basis-matrix-indep}(i) 得 $\det P = 0$．
+
+现设 $F_1$ 无圈．因 $\abs{E(F_1)}=n-\omega$，由推论~\ref{cor:forest-edges} 知 $F_1$ 也是 $D$ 的支撑林（每个分支与 $D$ 一致，因为 $F_1\subseteq D$ 且 $\omega(F_1)=n-e(F_1)=\omega=\omega(D)$）．设 $B_1$ 是 $\Bspace(D)$ 对应于 $F_1$ 的基矩阵，由命题~\ref{prop:cut-basis-unique} 得
+\[
+  (B_F|_{F_1}) B_1 = B_F.
+\]
+两边将列限制在 $E(F)$ 上得 $(B_F|_{F_1})(B_1|_F) = B_F|_F = I_{n-\omega}$．取行列式即得
+\[
+  \det(B_F|_{F_1})\cdot \det(B_1|_F) = 1.
+\]
+由于 $B_F|_{F_1}$ 与 $B_1|_F$ 均为整数矩阵，它们的行列式皆为整数，故必有 $\det P = \det(B_F|_{F_1}) = \pm 1$．因此 $B_F$ 是幺模矩阵．
+
+对 $C_F$ 完全对偶：若满阶子方阵 $Q=C_F|_R$ 对应的子图 $D[R]$ 含键，则 $\det Q=0$；否则 $D-R$ 连通分支数不变且恰有 $n-\omega$ 条边，从而 $F_1=D-R$ 是支撑林，令 $C_1$ 为对应于 $F_1$ 的基矩阵，由命题~\ref{prop:cycle-basis-unique} 得 $(C_F|_{\overbar{F}_1})(C_1|_{\overbar{F}})=I_{m-n+\omega}$，取行列式立得 $\det Q = \pm 1$．
+\end{proof}
+
+\begin{proposition}{删去一行的关联矩阵的全幺模性}{k-unimodular}
+设 $M$ 是无环有向图 $D$ 的关联矩阵，$K$ 是从 $M$ 中删去任意一行后得到的子矩阵，则 $K$ 是全幺模矩阵（特别地，是幺模矩阵）．
+\end{proposition}
+
+\begin{proof}
+对子方阵的阶数 $k\ge 1$ 施归纳法，证明 $K$ 的任意 $k$ 阶子方阵的行列式均属于 $\set{0,1,-1}$．
+
+当 $k=1$ 时，$M$（从而 $K$）的每个元素均为 $0,1$ 或 $-1$，结论显然成立．假设对 $k\ge 1$ 结论成立，任取 $K$ 的一个 $(k+1)$ 阶子方阵 $Q=(q_{ij})_{(k+1)\times(k+1)}$．由关联矩阵的定义，$Q$ 的每一列至多有两个非零元素，且若有两非零元素则必为一 $1$ 一 $-1$：
+\begin{itemize}
+  \item 若 $Q$ 的每一列都恰有两个非零元素（即一个 $1$ 与一个 $-1$），则 $Q$ 的所有行向量之和为零向量，故 $\det Q = 0$．
+  \item 否则，$Q$ 至少有一列（设为第 $j$ 列）至多含有一个非零元素．若该列全为零，则 $\det Q = 0$；若恰有一个非零元素 $q_{ij}\in\set{1,-1}$，按第 $j$ 列展开行列式得
+  \[
+    \det Q = (-1)^{i+j} q_{ij} \det Q_{ij},
+  \]
+  其中 $Q_{ij}$ 是 $Q$ 的 $k$ 阶子方阵．由归纳假设 $\det Q_{ij}\in\set{0,1,-1}$，故 $\det Q\in\set{0,1,-1}$．
+\end{itemize}
+由数学归纳法，$K$ 是全幺模矩阵，因而是幺模矩阵．
+\end{proof}
+
+\begin{theorem}{支撑树计数公式（Tutte, 1965）}{tutte-tree-count}
+设 $D$ 是无环连通有向图，$B$ 和 $C$ 分别是割空间 $\Bspace(D)$ 和圈空间 $\Cspace(D)$ 的幺模基矩阵，则
+\[
+  \tau(D) = \det(B B^T) = \det(C C^T).
+\]
+\end{theorem}
+
+\begin{proof}
+应用两个矩阵乘积行列式的 Binet--Cauchy 公式，有
+\begin{equation}\label{eq:binet-cauchy}
+  \det(B B^T) = \sum_{\substack{R\subseteq E(D) \\ \abs{R}=n-1}} \bigl(\det(B|_R)\bigr)^2.
+\end{equation}
+一方面，由定理~\ref{thm:basis-matrix-indep}(i)，$B|_R$ 可逆（即 $\det(B|_R)\neq 0$）当且仅当 $D[R]$ 是 $D$ 的支撑树，故式~\eqref{eq:binet-cauchy} 右端非零项的个数恰好等于 $\tau(D)$．另一方面，由于 $B$ 是幺模矩阵，每个非零项满足 $\det(B|_R)=\pm 1$，其平方恒为 $1$．于是 $\tau(D) = \det(B B^T)$．
+
+对 $C$ 同理：由 Binet--Cauchy 公式，
+\[
+  \det(C C^T) = \sum_{\substack{R\subseteq E(D) \\ \abs{R}=m-n+1}} \bigl(\det(C|_R)\bigr)^2.
+\]
+由定理~\ref{thm:basis-matrix-indep}(ii)，$C|_R$ 可逆当且仅当 $D[R]$ 不含键，结合 $\abs{R}=m-n+1$ 这等价于补边集 $E(D)\setminus R$ 构成 $D$ 的支撑树（余树与支撑树一一对应）．又因 $C$ 是幺模矩阵，每个非零项平方为 $1$，故 $\tau(D)=\det(C C^T)$．
+\end{proof}
+
+\begin{corollary}{组合方阵行列式公式}{combined-det}
+设 $D$ 是无环连通有向图，$B$ 和 $C$ 分别是 $\Bspace(D)$ 和 $\Cspace(D)$ 的幺模基矩阵，则
+\[
+  \tau(D) = \pm \det\begin{pmatrix} B \\ C \end{pmatrix}.
+\]
+\end{corollary}
+
+\begin{proof}
+由定理~\ref{thm:tutte-tree-count} 及正交关系 $B C^T = O$、$C B^T = O$，有
+\begin{align*}
+  \tau(D)^2
+  &= \det(B B^T)\cdot \det(C C^T)
+   = \det\begin{pmatrix} B B^T & O \\ O & C C^T \end{pmatrix}
+   = \det\begin{pmatrix} B B^T & B C^T \\ C B^T & C C^T \end{pmatrix} \\
+  &= \det\left[\begin{pmatrix} B \\ C \end{pmatrix} \begin{pmatrix} B^T & C^T \end{pmatrix}\right]
+   = \left(\det\begin{pmatrix} B \\ C \end{pmatrix}\right)^2,
+\end{align*}
+开方即得 $\tau(D)=\pm\det\binom{B}{C}$．
+\end{proof}
+
+\begin{corollary}{三种显式计算公式}{three-tree-formulas}
+设 $D$ 是无环连通有向图，$T$ 是 $D$ 的支撑树，$B_T$ 和 $C_T$ 分别是 $\Bspace(D)$ 和 $\Cspace(D)$ 对应于 $T$ 的基矩阵，$K$ 是从 $D$ 的关联矩阵 $M$ 中删去任意一行后得到的矩阵，则
+\[
+  \tau(D) = \det(B_T B_T^T) = \det(C_T C_T^T) = \det(K K^T).
+\]
+\end{corollary}
+
+\begin{proof}
+由命题~\ref{prop:bf-cf-unimodular}，$B_T$ 与 $C_T$ 均为幺模基矩阵；由命题~\ref{prop:reduced-incidence-basis} 与命题~\ref{prop:k-unimodular}，$K$ 也是 $\Bspace(D)$ 的幺模基矩阵．直接应用定理~\ref{thm:tutte-tree-count} 即得结论．
+\end{proof}
+
+\begin{example}{三种公式计算 $\tau(D)$ 的实例}{calc-tau-66}
+继续考察例~\ref{ex:cycle-cut-basis} 中图~\ref{fig:digraph-spaces}(a) 所示的有向图 $D$．其关联矩阵为
+\[
+  M = \begin{pmatrix}
+     0 &  0 &  0 &  0 &  0 & -1 &  1 &  1 &  0 \\
+    -1 &  1 &  0 &  0 &  0 &  0 &  0 & -1 &  0 \\
+     1 &  0 &  0 & -1 &  0 &  0 & -1 &  0 &  1 \\
+     0 &  0 &  1 &  1 & -1 &  0 &  0 &  0 &  0 \\
+     0 &  0 &  0 &  0 &  1 &  1 &  0 &  0 &  0 \\
+     0 & -1 & -1 &  0 &  0 &  0 &  0 &  0 & -1
+  \end{pmatrix}.
+\]
+令 $K$ 为删去 $M$ 的最后一行所得子矩阵，则
+\[
+  \det(K K^T) = \det\begin{pmatrix}
+     3 & -1 & -1 &  0 & -1 \\
+    -1 &  3 & -1 &  0 &  0 \\
+    -1 & -1 &  4 & -1 &  0 \\
+     0 &  0 & -1 &  3 & -1 \\
+    -1 &  0 &  0 & -1 &  2
+  \end{pmatrix} = 66.
+\]
+另一方面，利用例~\ref{ex:cycle-cut-basis} 中的 $B_T$ 与 $C_T$，算得
+\[
+  B_T B_T^T = \begin{pmatrix}
+     3 & -2 & -2 &  0 & -1 \\
+    -2 &  3 &  2 &  0 &  1 \\
+    -2 &  2 &  5 & -2 &  2 \\
+     0 &  0 & -2 &  3 & -1 \\
+    -1 &  1 &  2 & -1 &  3
+  \end{pmatrix}, \qquad
+  C_T C_T^T = \begin{pmatrix}
+     3 & -2 & -1 & -1 \\
+    -2 &  4 &  2 &  1 \\
+    -1 &  2 &  5 &  3 \\
+    -1 &  1 &  3 &  4
+  \end{pmatrix},
+\]
+直接计算可得 $\det(B_T B_T^T) = 66 = \det(C_T C_T^T)$，与 $\det(K K^T)=66$ 完全吻合．当图较稀疏（$m-n+1$ 较小）时，采用 $\det(C_T C_T^T)$ 往往阶数更低．
+\end{example}
+
+\begin{corollary}{竞赛图的支撑树数目}{tournament-trees}
+设 $T_n$ 是 $n$（$n\ge 2$）阶竞赛图，则 $\tau(T_n) = n^{n-2}$．
+\end{corollary}
+
+\begin{proof}
+对任意 $n$ 阶竞赛图 $T_n$，其关联矩阵 $M$ 的任意两不同行恰在连接这两顶点的唯一弧处一为 $1$、一为 $-1$，故内积为 $-1$；每一行有 $n-1$ 个非零项，平方和为 $n-1$．由推论~\ref{cor:three-tree-formulas}，删去任意一行得 $K$ 后，
+\[
+  \tau(T_n) = \det(K K^T) = \det\begin{pmatrix}
+    n-1 & -1  & \cdots & -1 \\
+    -1  & n-1 & \cdots & -1 \\
+    \vdots & \vdots & \ddots & \vdots \\
+    -1  & -1  & \cdots & n-1
+  \end{pmatrix}_{(n-1)\times(n-1)}.
+\]
+将第 $2,\dots,n-1$ 列全部加到第 $1$ 列，第 $1$ 列全变为 $(n-1)-(n-2)=1$；再将第 $1$ 列分别加到第 $2,\dots,n-1$ 列，即化为上三角矩阵，对角元依次为 $1, n, n, \dots, n$（共 $n-2$ 个 $n$），故 $\tau(T_n)=n^{n-2}$．
+\end{proof}
+
+\begin{corollary}{矩阵-树定理（Kirchhoff, 1847）}{matrix-tree}
+设 $G$ 是顶点集为 $\set{x_1,x_2,\dots,x_n}$ 的无环连通无向图，则
+\[
+  \tau(G) = \det(K K^T),
+\]
+其中 $K$ 是从 $G$ 的任意一个定向图 $D$ 的关联矩阵 $M(D)$ 中删去任意一行所得的矩阵．
+\end{corollary}
+
+\begin{remark}[Laplacian 矩阵表述]
+对无向简单图 $G$ 的任意定向 $D$，矩阵 $L(G) = M(D) M(D)^T = \Delta(G) - A(G)$（其中 $\Delta(G)=\diag(d_G(x_1),\dots,d_G(x_n))$ 为度对角矩阵，$A(G)$ 为邻接矩阵）与定向的选取无关，称为 $G$ 的\term{Laplacian 矩阵}{Laplacian matrix}．矩阵-树定理等价于说：$\tau(G)$ 等于 $L(G)$ 的任意一个 $(n-1)$ 阶主子式（亦等于 $L(G)$ 的任意代数余子式）．
+\end{remark}
+
+\begin{corollary}{Cayley 公式（1889）}{cayley-formula}
+设 $K_n$ 是顶点集为 $\set{x_1,x_2,\dots,x_n}$ 的完全图（$n\ge 2$），则 $\tau(K_n) = n^{n-2}$．
+\end{corollary}
+
+\begin{remark}[Cayley 公式的 Prüfer 序列组合证明]
+除经由矩阵-树定理（推论~\ref{cor:tournament-trees} 与推论~\ref{cor:matrix-tree}）得到外，Cayley 公式还有著名的 \textbf{Prüfer（1918）双射证明}：对顶点标号为 $\set{1,2,\dots,n}$ 的任意树 $T$（$n\ge 2$），重复 $n-2$ 次如下操作：每步找出当前树中标号最小的叶点 $v$，记录其唯一邻点的标号，并将 $v$ 删去．所得长为 $n-2$、元素取自 $\set{1,\dots,n}$ 的序列称为 $T$ 的\term{Prüfer 序列}{Prüfer sequence}．反向重构时，序列中未出现的最小标号必为当前最小叶点，将其与序列首项连边并依次推进，最后连接剩余两点．这建立了标号树与 $\set{1,\dots,n}^{n-2}$ 之间的一一对应，直接给出 $\tau(K_n)=n^{n-2}$．
+\end{remark}
+
+除行列式计算外，支撑树数目还满足一条极为常用的组合递推公式（亦见附录~\ref{app:ch02} 习题 2.3.7）．
+
+\begin{definition}{边的收缩}{edge-contraction}
+设 $D$ 是有向图（或无向图），$a$ 是 $D$ 的一条非环边，两端点为 $u,v$．删去边 $a$，并将 $u,v$ 粘合为一个新顶点，保留其余所有边（且保持各边原有方向），所得图称为 $D$ \term{收缩边 $a$ 所得的图}{contraction of $D$ along $a$}，记为 $D\cdot a$．
+\end{definition}
+
+\begin{proposition}{删边-缩边递推公式}{deletion-contraction}
+设 $D$ 是非平凡无环连通图，$a\in E(D)$ 是任意一条边，则
+\[
+  \tau(D) = \tau(D\cdot a) + \tau(D - a).
+\]
+（注：若 $D\cdot a$ 中因重边收缩产生了环，删去这些环不影响 $\tau(D\cdot a)$；若 $D-a$ 不连通，则约定 $\tau(D-a)=0$．）
+\end{proposition}
+
+\begin{proof}
+将 $D$ 的所有支撑树组成的集合 $\mathcal{T}(D)$ 划分为两类：
+\begin{itemize}
+  \item 不含边 $a$ 的支撑树：它们恰好构成 $D-a$ 的全部支撑树，数目为 $\tau(D-a)$．
+  \item 包含边 $a$ 的支撑树：若 $T\in\mathcal{T}(D)$ 且 $a\in E(T)$，则将 $T$ 沿 $a$ 收缩所得子图 $T\cdot a$ 仍连通且含 $(n-1)-1=n-2$ 条边，故为 $D\cdot a$ 的支撑树；反之，$D\cdot a$ 的任意支撑树 $T'$（自然不含任何环边）在 $D$ 中恢复被粘合的边 $a$ 后恰对应 $D$ 中一棵含 $a$ 的支撑树．此一一对应说明含 $a$ 的支撑树数目恰好为 $\tau(D\cdot a)$．
+\end{itemize}
+两类数目相加即得 $\tau(D)=\tau(D\cdot a)+\tau(D-a)$．
+\end{proof}
+
+图~\ref{fig:deletion-contraction} 以图 $K_4-e$ 为例直观演示了删边-缩边递推公式的计算过程．
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  % G = K_4 - e
+  \begin{scope}[xshift=0cm]
+    \node[gnode] (v1) at (0,1.4) {};
+    \node[gnode] (v2) at (1.5,1.4) {};
+    \node[gnode] (v3) at (1.5,0) {};
+    \node[gnode] (v4) at (0,0) {};
+    \draw[gedge] (v1)--(v2)--(v3)--(v4)--(v1);
+    \draw[ghighlight] (v1)--(v3) node[midway, above right=-2pt, font=\footnotesize\color{ConjColor}] {$a$};
+    \node[font=\small\sffamily] at (0.75,-0.65) {$\tau(K_4-e)=8$};
+  \end{scope}
+
+  \node[font=\Large] at (2.4,0.7) {$=$};
+
+  % G . a
+  \begin{scope}[xshift=3.4cm]
+    \node[gnodefilled] (w) at (1.1,0.7) {};
+    \node[gnode] (u2) at (0,1.4) {};
+    \node[gnode] (u4) at (2.2,0.0) {};
+    \draw[gedge] (w) to[bend left=22] (u2);
+    \draw[gedge] (w) to[bend right=22] (u2);
+    \draw[gedge] (w) to[bend left=22] (u4);
+    \draw[gedge] (w) to[bend right=22] (u4);
+    \node[font=\small\sffamily] at (1.1,-0.65) {$\tau((K_4-e)\cdot a)=2\times 2=4$};
+  \end{scope}
+
+  \node[font=\Large] at (6.6,0.7) {$+$};
+
+  % G - a = C_4
+  \begin{scope}[xshift=7.6cm]
+    \node[gnode] (c1) at (0,1.4) {};
+    \node[gnode] (c2) at (1.5,1.4) {};
+    \node[gnode] (c3) at (1.5,0) {};
+    \node[gnode] (c4) at (0,0) {};
+    \draw[gedge] (c1)--(c2)--(c3)--(c4)--(c1);
+    \node[font=\small\sffamily] at (0.75,-0.65) {$\tau((K_4-e)-a)=\tau(C_4)=4$};
+  \end{scope}
+\end{tikzpicture}
+\caption{删边-缩边递推公式在 $K_4-e$ 上的应用：$\tau(K_4-e)=4+4=8$．}\label{fig:deletion-contraction}
+\end{figure}
+
+% ============================================================================
+\section{最小连接问题}\label{sec:mst}
+% ============================================================================
+
+设在某地区内要修建一个连接若干个城镇的公路系统，已知城镇 $x_i$ 与 $x_j$ 之间直通公路的造价为 $c_{ij}$（若无法直通则记 $c_{ij}=\infty$），要求设计一个总造价最低的连通方案．类似的实际问题还包括城市供气、供水、供电与通信网络的设计，统称为\term{最小连接问题}{minimum connection problem}．
+
+构造加权简单图 $(G,w)$：以城镇 $x_i$ 为顶点，令 $x_ix_j\in E(G)\iff c_{ij}<\infty$，且令 $w(x_ix_j)=c_{ij}$．于是最小连接问题转化为在 $(G,w)$ 中寻找权和最小的支撑树，这样的支撑树称为\term{最小树}{minimum tree}（或\term{最小支撑树}{minimum spanning tree, MST}）．显然最小连接问题有解当且仅当 $G$ 连通．
+
+虽然原则上可枚举所有 $\tau(G)$ 棵支撑树并比较权和，但由 Cayley 公式（推论~\ref{cor:cayley-formula}），$\tau(G)$ 可高达 $n^{n-2}$，当 $n$ 较大时穷举完全不可行．因此需要设计高效的构造算法．
+
+\subsection{支撑树算法}\label{subsec:spanning-tree-alg}
+
+先考察最简单的情形：每条边权均为 $w(e)=1$，此时 $G$ 的任意支撑树都是最小树，只需构造一棵支撑树即可．
+
+\begin{algorithmbox}{一般支撑树构造算法}{generic-st}
+\textbf{输入}：$n$ 阶连通简单图 $G$．\quad \textbf{输出}：$G$ 的一棵支撑树 $T_{n-1}$．
+\begin{enumerate}
+  \item 任取 $x_0\in V(G)$，令 $V_0=\set{x_0}$，$T_0=x_0$，$k=0$．
+  \item 若 $V_k$ 与 $T_k$ 已选好，则任取边 $e_{k+1}\in [V_k, \overbar{V}_k]$，记 $e_{k+1}=ux_{k+1}$（其中 $u\in V_k$，$x_{k+1}\in \overbar{V}_k$）．令
+  \[
+    V_{k+1} = V_k\cup\set{x_{k+1}}, \qquad T_{k+1} = T_k + e_{k+1}.
+  \]
+  \item 若 $k+1 < n-1$，用 $k+1$ 替代 $k$ 并转步骤 2；若 $k+1 = n-1$，停止并输出 $T_{n-1}$．
+\end{enumerate}
+\end{algorithmbox}
+
+该算法的正确性一目了然：每一步都得到顶点集为 $V_k$ 的子树 $T_k$；由于 $G$ 连通，只要 $V_k\subsetneq V(G)$ 则割集 $[V_k,\overbar{V}_k]$ 非空，故算法必在 $n-1$ 步后终止于 $V_{n-1}=V(G)$ 并给出 $G$ 的支撑树 $T_{n-1}$．
+
+\begin{remark}[图搜索算法]
+按不同策略从割集 $[V_k,\overbar{V}_k]$ 中选取新边，便衍生出图论与计算机科学中另外两种著名的图搜索算法：\term{广度优先搜索}{breadth-first search, BFS}（优先扩展最早入队的顶点，生成最短跳数树）与\term{深度优先搜索}{depth-first search, DFS}（优先扩展最近访问的顶点，生成无交叉边的 DFS 树）．
+\end{remark}
+
+\subsection{Prim 算法与 Kruskal 算法}\label{subsec:prim-kruskal}
+
+Prim（1957）将算法~\ref{alg:generic-st} 推广至一般边权的情形，核心思想是每步贪心地从割集 $[V_{k-1},\overbar{V}_{k-1}]$ 中选取权最小的边．
+
+\begin{algorithmbox}{Prim 算法}{prim}
+\textbf{输入}：$n$ 阶加权连通简单图 $(G,w)$．\quad \textbf{输出}：$(G,w)$ 的一棵最小树 $T_{n-1}$．
+\begin{enumerate}
+  \item 任取 $x_0\in V(G)$，置标号 $\ell(x_0)=0$，$\ell(x)=\infty$（$x\neq x_0$），并令 $V_0=\set{x_0}$，$T_0=x_0$，$k=1$．
+  \item 对每个 $x\in N_G(x_{k-1})\cap \overbar{V}_{k-1}$，若 $w(x_{k-1}x) < \ell(x)$，则更新 $\ell(x):= w(x_{k-1}x)$．
+  选取 $x_k\in \overbar{V}_{k-1}$ 使得
+  \[
+    \ell(x_k) = \min\set{\ell(x) : x\in \overbar{V}_{k-1}},
+  \]
+  并取 $e_k = u x_k$（$u\in V_{k-1}$）满足 $w(e_k)=\ell(x_k)$．令
+  \[
+    V_k = V_{k-1}\cup\set{x_k}, \qquad T_k = T_{k-1} + e_k.
+  \]
+  \item 若 $k < n-1$，令 $k:=k+1$ 并转步骤 2；若 $k = n-1$，停止并输出 $T_{n-1}$．
+\end{enumerate}
+\end{algorithmbox}
+
+\begin{example}{Prim 算法的执行过程}{prim-example}
+对图~\ref{fig:prim-example} 所示的 $7$ 阶 $12$ 边加权图 $(G,w)$，从 $x_0$ 出发运行 Prim 算法，各次迭代的顶点标号更新与选边记录见表~\ref{tab:prim-trace}．最终得到的最小树 $T_6$ 以蓝粗边标出于图~\ref{fig:prim-example} 中，总权值为 $w(T_6)=\sum_{i=0}^6 \ell(x_i) = 0+1+2+3+4+5+6=21$．
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \node[gnodeblue] (x0) at (0,1.4) {$x_0$};
+  \node[gnodeblue] (x1) at (2.4,2.8) {$x_1$};
+  \node[gnodeblue] (x2) at (2.4,0.0) {$x_2$};
+  \node[gnodeblue] (x3) at (3.8,1.4) {$x_3$};
+  \node[gnodeblue] (x4) at (5.8,1.4) {$x_4$};
+  \node[gnodeblue] (x5) at (6.6,2.8) {$x_5$};
+  \node[gnodeblue] (x6) at (6.6,0.0) {$x_6$};
+
+  % Labels \ell(x_i) in green/amber near vertices
+  \node[font=\scriptsize\sffamily\color{ExColor}, left=2pt] at (x0.west) {$\ell=0$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, above=1pt] at (x1.north) {$\ell=1$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, below=1pt] at (x2.south) {$\ell=2$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, left=2pt] at (x3.west) {$\ell=3$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, right=2pt] at (x4.east) {$\ell=4$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, above=1pt] at (x5.north) {$\ell=5$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, below=1pt] at (x6.south) {$\ell=6$};
+
+  % Non-tree edges
+  \draw[gedge, MutedGray] (x0) to[bend left=22] node[gweight] {$15$} (x5);
+  \draw[gedge, MutedGray] (x0) to[bend right=22] node[gweight] {$16$} (x6);
+  \draw[gedge, MutedGray] (x1)--(x2) node[gweight, pos=0.5] {$10$};
+  \draw[gedge, MutedGray] (x1)--(x5) node[gweight] {$7$};
+  \draw[gedge, MutedGray] (x2)--(x3) node[gweight] {$9$};
+  \draw[gedge, MutedGray] (x4)--(x6) node[gweight] {$8$};
+
+  % MST edges (thick blue)
+  \draw[ghighlightblue] (x0)--(x1) node[gweight, text=ThmColor] {$1$};
+  \draw[ghighlightblue] (x0)--(x2) node[gweight, text=ThmColor] {$2$};
+  \draw[ghighlightblue] (x1)--(x3) node[gweight, text=ThmColor] {$3$};
+  \draw[ghighlightblue] (x3)--(x4) node[gweight, text=ThmColor] {$4$};
+  \draw[ghighlightblue] (x4)--(x5) node[gweight, text=ThmColor] {$5$};
+  \draw[ghighlightblue] (x2)--(x6) node[gweight, text=ThmColor] {$6$};
+\end{tikzpicture}
+\caption{Prim 算法在 $7$ 阶加权图 $(G,w)$ 上的应用，蓝粗边构成总权为 $21$ 的最小支撑树 $T_6$．}\label{fig:prim-example}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{c c c c c c c c l}
+\toprule
+迭代 $k$ & 新加入顶点 $x_{k-1}$ & $\ell(x_1)$ & $\ell(x_2)$ & $\ell(x_3)$ & $\ell(x_4)$ & $\ell(x_5)$ & $\ell(x_6)$ & 选定新边 $e_k$ \\
+\midrule
+初始化 & --- & $\infty$ & $\infty$ & $\infty$ & $\infty$ & $\infty$ & $\infty$ & $V_0=\{x_0\}$ \\
+1 & $x_0$ & $\mathbf{1}$ & $2$ & $\infty$ & $\infty$ & $15$ & $16$ & $e_1=x_0x_1$（权 $1$） \\
+2 & $x_1$ & --- & $\mathbf{2}$ & $3$ & $\infty$ & $7$ & $16$ & $e_2=x_0x_2$（权 $2$） \\
+3 & $x_2$ & --- & --- & $\mathbf{3}$ & $\infty$ & $7$ & $6$ & $e_3=x_1x_3$（权 $3$） \\
+4 & $x_3$ & --- & --- & --- & $\mathbf{4}$ & $7$ & $6$ & $e_4=x_3x_4$（权 $4$） \\
+5 & $x_4$ & --- & --- & --- & --- & $\mathbf{5}$ & $6$ & $e_5=x_4x_5$（权 $5$） \\
+6 & $x_5$ & --- & --- & --- & --- & --- & $\mathbf{6}$ & $e_6=x_2x_6$（权 $6$） \\
+\bottomrule
+\end{tabular}
+\caption{例~\ref{ex:prim-example} 中 Prim 算法的逐轮标号更新表（粗体为当轮最小标号）．}\label{tab:prim-trace}
+\end{table}
+
+\begin{theorem}{Prim 算法的正确性}{prim-correct}
+由 Prim 算法求出的 $T_{n-1}$ 是加权连通图 $(G,w)$ 的最小树．
+\end{theorem}
+
+\begin{proof}
+对 $k\ge 0$ 施归纳法证明：$T_k$ 是 $G$ 的某棵最小树的子图．当 $k=0$ 时，$T_0=x_0$ 显然是任何最小树的子图．假设对 $k-1$ 结论成立，考察 $T_k = T_{k-1}+e_k$．
+
+首先验证 $T_k$ 是树：由归纳假设 $T_{k-1}$ 是树且 $V(T_{k-1})=V_{k-1}$；又 $e_k=u x_k\in [V_{k-1},\overbar{V}_{k-1}]$，故 $T_k$ 连通，且 $x_k$ 在 $T_k$ 中度为 $1$，从而 $T_k$ 无圈，即为树．
+
+其次，由归纳假设存在 $G$ 的最小树 $T^*$ 使得 $T_{k-1}\subseteq T^*$．若 $e_k\in E(T^*)$，则 $T_k\subseteq T^*$ 直接成立．若 $e_k\notin E(T^*)$，由基本圈定理（定理~\ref{thm:fundamental-cycle}），$T^*+e_k$ 含有唯一圈 $C$．由于 $e_k$ 横跨割集 $[V_{k-1},\overbar{V}_{k-1}]$，圈 $C$ 上必存在另一条边 $e_k'\in E(C)\cap [V_{k-1},\overbar{V}_{k-1}]$（$e_k'\neq e_k$），且显然 $e_k'\in E(T^*)\setminus E(T_{k-1})$．令
+\[
+  T' = (T^* + e_k) - e_k'.
+\]
+于是 $T_k\subseteq T'$．因为删去圈 $C$ 上的一条边 $e_k'$ 不破坏连通性且 $e(T')=n-1$，由定理~\ref{thm:tree-edges} 知 $T'$ 也是 $G$ 的支撑树，且其权和满足
+\[
+  w(T') = w(T^*) + w(e_k) - w(e_k').
+\]
+由 Prim 算法的贪心选边规则，$e_k$ 是割集 $[V_{k-1},\overbar{V}_{k-1}]$ 中权最小的边，因而 $w(e_k)\le w(e_k')$，推出 $w(T')\le w(T^*)$．由 $T^*$ 的最小性知 $T'$ 亦为 $G$ 的最小树，且含 $T_k$ 为子图．由数学归纳法，当 $k=n-1$ 时，$T_{n-1}$ 即为 $G$ 的最小树．
+\end{proof}
+
+除 Prim 算法外，另一经典的最小支撑树算法为 \textbf{Kruskal 算法}（亦见附录~\ref{app:ch02} 习题 2.4.3），它通过按边权从小到大贪心加边来构造最小树．
+
+\begin{algorithmbox}{Kruskal 算法}{kruskal}
+\textbf{输入}：$n$ 阶加权连通简单图 $(G,w)$．\quad \textbf{输出}：$(G,w)$ 的一棵最小树 $T$．
+\begin{enumerate}
+  \item 选取 $e_1\in E(G)$ 使得 $w(e_1)$ 尽可能小，令 $i=1$．
+  \item 若 $e_1,\dots,e_i$ 已选定，从 $E(G)\setminus\set{e_1,\dots,e_i}$ 中选取边 $e_{i+1}$，使得导出子图 $G[\set{e_1,\dots,e_i,e_{i+1}}]$ 不含圈且 $w(e_{i+1})$ 尽可能小．
+  \item 若 $i+1 < n-1$，令 $i:=i+1$ 并转步骤 2；若 $i+1=n-1$，停止并输出 $T=G[\set{e_1,\dots,e_{n-1}}]$．
+\end{enumerate}
+\end{algorithmbox}
+
+\begin{remark}[Kruskal 算法的正确性与复杂度]
+Kruskal 算法的正确性同样可用类似的“换边归纳法”证明（设 $T^*$ 与算法所选前 $k$ 条边重合最多，若 $e_{k+1}\notin E(T^*)$，则 $T^*+e_{k+1}$ 的唯一圈上必有某边 $e'\notin\set{e_1,\dots,e_k}$ 且加入 $\set{e_1,\dots,e_k}$ 后不成圈，从而 $w(e_{k+1})\le w(e')$，用 $e_{k+1}$ 替换 $e'$ 即得矛盾；详见附录~\ref{app:ch02}）．若先将 $m$ 条边按权排序（耗时 $O(m\log m)$）并用并查集维护连通分量，Kruskal 算法的时间复杂度为 $O(m\log m)$，在稀疏图上尤为高效．
+\end{remark}
+
+\subsection{算法复杂度估计}\label{subsec:complexity}
+
+如何评判一个图论算法的优劣？\textbf{Edmonds（1965）}提出了奠基性的多项式时间准则：
+
+\begin{definition}{多项式算法与渐近复杂度记号}{complexity}
+\begin{enumerate}
+  \item 若一个图论算法在任意 $n$ 阶 $m$ 边图上所需的基本运算次数均以 $n$ 和 $m$ 的某个多项式（例如 $3n^2 m$）为上界，则称该算法为\term{多项式算法}{polynomial algorithm}，亦称为\term{有效算法}{efficient algorithm}或\term{好算法}{good algorithm}；该上界称为算法的\term{计算复杂度}{computational complexity}（简称\term{复杂度}{complexity}）．
+  \item 若算法的复杂度为指数级（如 $2^n$）或阶乘级（如 $n!$），则当 $n$ 较大时该算法是无效的．
+  \item 常用渐近复杂度记号（各不等式对某个或某对正常数及所有充分大的 $n$ 成立）：
+  \begin{align*}
+    f = O(g) &: \; f(n) \le c\, g(n), \\
+    f = \Omega(g) &: \; f(n) \ge c\, g(n), \\
+    f = \Theta(g) &: \; c_1 g(n) \le f(n) \le c_2 g(n).
+  \end{align*}
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}{Prim 算法的复杂度}{prim-complexity}
+Prim 算法是多项式有效算法，其基础实现的时间复杂度为 $O(n^2)$．
+\end{proposition}
+
+\begin{proof}
+算法共需执行 $n-1$ 次迭代．在第 $k$ 次迭代中：更新 $\ell(x)$ 至多执行 $n-k$ 次比较与赋值，选取使 $\ell(x)$ 最小的 $x_k\in\overbar{V}_{k-1}$ 至多需 $n-k$ 次比较，确定 $e_k=ux_k\in[V_{k-1},\overbar{V}_{k-1}]$ 至多需 $k$ 次比较，再加上更新 $V_k,T_k$ 的 $2$ 次操作．每轮操作数不超过 $2n$，故总计算次数不超过 $(n-1)(2n) = O(n^2)$．（若采用二叉堆或 Fibonacci 堆实现，复杂度可进一步降至 $O(m\log n)$ 或 $O(m+n\log n)$．）
+\end{proof}
+
+% ============================================================================
+\section{最短路问题}\label{sec:shortest-path}
+% ============================================================================
+
+设有一个铁路系统连接若干城市，给定起点城市 $x_0$，求从 $x_0$ 到其余每个城市的最短路线，称为\term{最短路问题}{shortest path problem}．更一般地，设 $(D,w)$ 是具有正边权函数 $w\in\E(D)$ 的简单有向图（无向图可视为每条边替换为双向同权弧），$x_0\in V(D)$ 为固定顶点，求从 $x_0$ 到 $D$ 中每个顶点的最短有向路．
+
+显然，该最短路问题有解的充分必要条件是 $D$ 中存在\emph{根在 $x_0$ 的支撑外向树}．以下均假定此条件满足．
+
+\begin{remark}[最小支撑树 $\neq$ 最短路树]
+最短路问题的解一般\textbf{不是}最小支撑树，即使在无向图中 Prim 算法也无法解决最短路问题．例如，在图~\ref{fig:prim-example} 的最小支撑树 $T_6$ 中，沿 $T_6$ 从 $x_0$ 到 $x_5$ 的唯一路径为 $x_0\text{-}x_1\text{-}x_3\text{-}x_4\text{-}x_5$，长度为 $1+3+4+5=13$；但原图中路径 $x_0\text{-}x_1\text{-}x_5$ 的长度仅为 $1+7=8 < 13$．因此必须构造专门的最短路算法．
+\end{remark}
+
+\subsection{Moore--Dijkstra 算法及其正确性}\label{subsec:dijkstra}
+
+下面的经典算法由 Moore（1957）、Dijkstra（1959）、Dantzig（1960）以及 Whiting \& Hillier（1960）各自独立发现．它基于“最短路的子路仍是最短路”的最优子结构性质，对 Prim 算法的步骤 2 做了关键修改（将标号意义由“到当前树的最近单边权”改为“从 $x_0$ 出发的当前最短路径长度估计”）．
+
+\begin{algorithmbox}{Moore--Dijkstra 算法}{dijkstra}
+\textbf{输入}：正权简单有向图 $(D,w)$ 及存在支撑外向树的根顶点 $x_0\in V(D)$．\\
+\textbf{输出}：根在 $x_0$ 的最短路支撑外向树 $T_{n-1}$ 及各顶点最短距离 $\ell(x)=d_D(x_0,x)$．
+\begin{enumerate}
+  \item 初始化：置 $\ell(x_0)=0$，$\ell(x)=\infty$（$x\neq x_0$），令 $S_0=\set{x_0}$，$T_0=x_0$，$k=0$．
+  \item 对每个 $x\in N_D^+(x_k)\cap \overbar{S}_k$，执行松弛更新：
+  \[
+    \ell(x) := \min\set{\ell(x),\; \ell(x_k) + w(x_k, x)}.
+  \]
+  选取 $x_{k+1}\in N_D^+(S_k)\cap \overbar{S}_k$ 使得
+  \[
+    \ell(x_{k+1}) = \min_{x\in \overbar{S}_k} \ell(x),
+  \]
+  并选取达到该最小值的 $x_j\in S_k$（$j\le k$），即满足 $(x_j,x_{k+1})\in E(D)$ 且 $\ell(x_{k+1})=\ell(x_j)+w(x_j,x_{k+1})$．令
+  \[
+    S_{k+1} = S_k\cup\set{x_{k+1}}, \qquad T_{k+1} = T_k + (x_j, x_{k+1}).
+  \]
+  \item 若 $k+1 = n-1$，停止并输出 $T_{n-1}$；若 $k+1 < n-1$，令 $k:=k+1$ 并转步骤 2．
+\end{enumerate}
+\end{algorithmbox}
+
+\begin{example}{Moore--Dijkstra 算法与支撑外向树}{dijkstra-example}
+考察图~\ref{fig:dijkstra-example} 中的 $6$ 阶正权有向图 $(D,w)$．从 $x_0$ 出发执行 Moore--Dijkstra 算法：
+\begin{itemize}
+  \item 初始化：$S_0=\set{x_0}$，$\ell(x_0)=0$．更新后得 $\ell(x_1)=1$，选中 $x_1$ 及弧 $(x_0,x_1)$．
+  \item $k=1$：由 $x_1$ 更新得 $\ell(x_2)=1+2=3$，选中 $x_2$ 及弧 $(x_1,x_2)$．
+  \item $k=2$：由 $x_2$ 更新得 $\ell(x_3)=3+2=5$、$\ell(x_5)=3+5=8$，选中 $x_3$ 及弧 $(x_2,x_3)$．
+  \item $k=3$：由 $x_3$ 更新得 $\ell(x_4)=5+1=6$、$\ell(x_5)=\min\set{8, 5+4}=8$，选中 $x_4$ 及弧 $(x_3,x_4)$．
+  \item $k=4$：无更小更新，最后选中 $x_5$ 及弧 $(x_2,x_5)$（$\ell(x_5)=8$）．
+\end{itemize}
+算法生成的根在 $x_0$ 的支撑外向树 $T_5$ 如图~\ref{fig:dijkstra-example} 蓝粗弧所示，各点最终标号恰为到 $x_0$ 的有向距离 $(0,1,3,5,6,8)$．
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.02]
+  \node[gnodeblue] (x0) at (0,1.2) {$x_0$};
+  \node[gnodeblue] (x1) at (2.1,2.3) {$x_1$};
+  \node[gnodeblue] (x2) at (4.5,2.3) {$x_2$};
+  \node[gnodeblue] (x3) at (4.5,0.1) {$x_3$};
+  \node[gnodeblue] (x4) at (2.1,0.1) {$x_4$};
+  \node[gnodeblue] (x5) at (7.0,1.2) {$x_5$};
+
+  \node[font=\scriptsize\sffamily\color{ExColor}, left=2pt] at (x0.west) {$\ell=0$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, above=2pt] at (x1.north) {$\ell=1$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, above=2pt] at (x2.north) {$\ell=3$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, below=2pt] at (x3.south) {$\ell=5$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, below=2pt] at (x4.south) {$\ell=6$};
+  \node[font=\scriptsize\sffamily\color{ExColor}, right=2pt] at (x5.east) {$\ell=8$};
+
+  % Shortest-path out-tree arcs (thick blue)
+  \draw[gdir, ghighlightblue] (x0)--(x1) node[gweight, text=ThmColor] {$1$};
+  \draw[gdir, ghighlightblue] (x1)--(x2) node[gweight, text=ThmColor] {$2$};
+  \draw[gdir, ghighlightblue] (x2)--(x3) node[gweight, text=ThmColor] {$2$};
+  \draw[gdir, ghighlightblue] (x3)--(x4) node[gweight, text=ThmColor] {$1$};
+  \draw[gdir, ghighlightblue] (x2)--(x5) node[gweight, text=ThmColor] {$5$};
+
+  % Other arcs
+  \draw[gdir, MutedGray] (x4)--(x2) node[gweight, pos=0.45] {$3$};
+  \draw[gdir, MutedGray] (x3) to[bend left=18] node[gweight, pos=0.45] {$8$} (x0);
+  \draw[gdir, MutedGray] (x3) to[bend left=14] node[gweight] {$4$} (x5);
+  \draw[gdir, MutedGray] (x5) to[bend left=16] node[gweight] {$9$} (x3);
+\end{tikzpicture}
+\caption{Moore--Dijkstra 算法构造根在 $x_0$ 的最短路支撑外向树 $T_5$（蓝粗弧）．}\label{fig:dijkstra-example}
+\end{figure}
+
+算法结束时所得子图 $T=T_{n-1}$ 有 $n$ 个顶点、$n-1$ 条弧，连通且无圈，且 $d_T^-(x_0)=0$、$d_T^-(x_i)=1$（$i\neq 0$），故 $T$ 是根在 $x_0$ 的支撑外向树．下述定理证明其正确性．
+
+\begin{theorem}{Moore--Dijkstra 算法的正确性}{dijkstra-correct}
+设 $T$ 是由 Moore--Dijkstra 算法在正权（或非负权）有向图 $(D,w)$ 中求出的根在 $x_0$ 的支撑外向树，则对每个 $x\in V(D)$，$T$ 中的 $(x_0,x)$-有向路是 $D$ 中最短的 $(x_0,x)$-有向路，且 $\ell(x)=d_D(x_0,x)$．
+\end{theorem}
+
+\begin{proof}
+只需证对每个 $x\in V(D)$ 均有 $d_D(x_0,x)=\ell(x)$．
+
+一方面，由 $T$ 的构造过程（对每条加入的弧 $(x_j,x_{k+1})$ 均有 $\ell(x_{k+1})=\ell(x_j)+w(x_j,x_{k+1})$），$T$ 中存在长度恰好为 $\ell(x)$ 的 $(x_0,x)$-路 $P$，故 $d_D(x_0,x)\le \ell(x)$．
+
+另一方面，用反证法证明每次迭代所选顶点 $x$ 都满足 $\ell(x)=d_D(x_0,x)$．假设不然，设 $x$ 是在第 $k$ 次迭代中被选入 $S_{k+1}$（即从 $\overbar{S}_k$ 中选出）且\emph{首次}满足 $\ell(x)>d_D(x_0,x)$ 的顶点．显然 $x\neq x_0$．取 $D$ 中一条最短 $(x_0,x)$-路 $Q=(v_0,v_1,\dots,v_r)$（$v_0=x_0, v_r=x$），设 $v_i$ 是沿 $Q$ 离开 $S_k$ 的第一个顶点，即 $v_i\in \overbar{S}_k$ 而 $v_0,\dots,v_{i-1}\in S_k$（$i\ge 1$）．
+
+由 $x$ 的首次性，所有早已选入 $S_k$ 的顶点（特别是 $v_{i-1}$）均满足 $\ell(v_{i-1})=d_D(x_0,v_{i-1})$．又在 $v_{i-1}$ 入选 $S_k$ 时的松弛步骤已将 $\ell(v_i)$ 更新至不超过 $\ell(v_{i-1})+w(v_{i-1},v_i)$，结合“最短路的子路仍为最短路”，得
+\[
+  \ell(v_i) \le \ell(v_{i-1}) + w(v_{i-1},v_i) = d_D(x_0,v_{i-1}) + w(v_{i-1},v_i) = d_D(x_0,v_i).
+\]
+又因边权非负，沿最短路 $Q$ 有 $d_D(x_0,v_i)\le d_D(x_0,x)$，从而
+\[
+  \ell(x) > d_D(x_0,x) \ge d_D(x_0,v_i) \ge \ell(v_i).
+\]
+这与算法在第 $k$ 轮从 $\overbar{S}_k$ 中选取标号最小的顶点 $x$ 相矛盾！故对一切 $x\in V(D)$ 均有 $\ell(x)=d_D(x_0,x)$．
+\end{proof}
+
+\subsection{距离矩阵、图的直径与负权情形}\label{subsec:diameter-negative}
+
+与 Prim 算法类似，Moore--Dijkstra 算法的基础实现复杂度为 $O(n^2)$，是多项式有效算法．若以每个顶点 $x_i$ 依次为源点重复执行 $n$ 次 Moore--Dijkstra 算法，即可构造出 $D$ 的 $n\times n$ \term{距离矩阵}{distance matrix} $\bigl(d_D(x_i,x_j)\bigr)$，并在比较全部 $n^2$ 个元素后求出图的直径 $\diam(D)=\max_{i,j} d_D(x_i,x_j)$，总复杂度为 $O(n\cdot n^2 + n^2)=O(n^3)$．
+
+例如，对图~\ref{fig:dijkstra-example} 所示有向图运行 $6$ 次 Moore--Dijkstra 算法，所得距离矩阵为
+\[
+  \begin{pmatrix}
+     0 &  1 &  3 &  5 &  6 &  8 \\
+    12 &  0 &  2 &  4 &  5 &  7 \\
+    10 & 11 &  0 &  2 &  3 &  5 \\
+     8 &  9 &  4 &  0 &  1 &  4 \\
+    13 & 14 &  3 &  5 &  0 &  8 \\
+    17 & 18 & 13 &  9 & 10 &  0
+  \end{pmatrix},
+\]
+由此立得直径 $\diam(D) = \max_{0\le i,j\le 5} d_D(x_i,x_j) = d_D(x_5,x_1) = 18$．
+
+\begin{remark}[原讲义距离矩阵的一处笔误勘正]
+原中英文讲义第 2.5 节的距离矩阵中，$(x_1,x_4)$ 处印作 $7$；然而由三角不等式 $d_D(x_1,x_4)\le d_D(x_1,x_3)+d_D(x_3,x_4)=4+1=5$（路径 $x_1\to x_2\to x_3\to x_4$ 权和为 $5$），该元素实应为 $5$，而全图直径 $\diam(D)=18$ 不受影响．上式已予修正．
+\end{remark}
+
+\begin{remark}[负权边、Bellman--Ford/Floyd--Warshall 算法与最长路问题（2026 版重要修订）]
+2026 年英文版讲义对负权情形给出了严格而准确的澄清（修正了 2022 版中“无负圈时 Dijkstra 仍可执行”的疏漏）：
+\begin{enumerate}
+  \item \textbf{Moore--Dijkstra 算法要求边权非负}：一旦出现负权边，即便图中不存在负圈，Moore--Dijkstra 算法也可能出错（因为在证明中用到了 $d_D(x_0,v_i)\le d_D(x_0,x)$）．例如在 $3$ 阶有向图上取弧 $(x_0,x_1)$ 权 $2$、$(x_0,x_2)$ 权 $3$、$(x_2,x_1)$ 权 $-2$，Dijkstra 会先永久固定 $\ell(x_1)=2$，而真实最短路 $x_0\to x_2\to x_1$ 的长度为 $1$．
+  \item \textbf{存在负权边时的有效算法}：只要从 $x_0$ 可达的部分不含\term{负圈}{negative cycle}（总权为负的有向圈），单源最短路可用 \textbf{Bellman--Ford 算法}求解——初始化 $\ell(x_0)=0$、其余为 $\infty$，对全体 $m$ 条边重复松弛 $n-1$ 轮，复杂度为 $O(nm)$（若第 $n$ 轮仍能松弛，则检测出可达负圈）．对于全源最短路，亦可使用动态规划的 \textbf{Floyd--Warshall 算法}（令 $d^{(k)}(i,j)=\min\set{d^{(k-1)}(i,j),\, d^{(k-1)}(i,k)+d^{(k-1)}(k,j)}$），复杂度为 $O(n^3)$，同样支持无负圈的负权图．
+  \item \textbf{存在负圈与最长路问题}：若允许途径重复边（walk），则一旦存在可达负圈，最短距离无下界（为 $-\infty$）；若限定必须是简单路（simple path），则含负圈时的最短路问题是 \textbf{NP-困难的（NP-hard）}．将所有边权取反即可把最长路问题化为最短路问题：允许重复边时可达正圈导致最长距离为 $+\infty$；限定简单路时，\textbf{最长路问题（即便无正圈，如正权图或无权图）是 NP-困难的}（因为它包含判定 Hamilton 路作为特例）．
+\end{enumerate}
+\end{remark}
+
+% ============================================================================
+\section{电网络方程}\label{sec:network-equations}
+% ============================================================================
+
+\begin{remark}[自学提示]
+中英文讲义均将本节标明为自学内容（对应徐俊明《图论及其应用》第 2.6 节）．为保证知识体系完整，下面以第~\ref{sec:graph-spaces} 节建立的割空间 $\Bspace(D)$ 与圈空间 $\Cspace(D)$ 理论，简明推导线性电网络的基本方程及其解的唯一性．
+\end{remark}
+
+考虑一个由若干支路（电阻与电源）互联而成的连通线性电网络，用无环连通有向图 $D=(V,E)$ 表示其拓扑结构（$V$ 为节点集，$E=\set{a_1,\dots,a_m}$ 为支路集，并为每条支路任选一个参考方向）．设支路电流向量与支路电压降向量分别为
+\[
+  \bm{i} = (i_1, i_2, \dots, i_m)\in \E(D), \qquad
+  \bm{v} = (v_1, v_2, \dots, v_m)\in \E(D).
+\]
+
+\begin{definition}{Kirchhoff 定律与 Ohm 定律的图空间表述}{kirchhoff-laws}
+设 $D$ 是连通电网络的拓扑有向图，$T$ 是其任意支撑树，$B_T$ 与 $C_T$ 分别为对应于 $T$ 的割空间与圈空间基矩阵，$M$ 为关联矩阵：
+\begin{enumerate}
+  \item \textbf{Kirchhoff 电流定律（KCL）}：在每个节点处流出电流之和等于流入电流之和，即 $i^+(u)=i^-(u)$（$\forall u\in V(D)$）．等价地，
+  \[
+    \bm{i} \in \Cspace(D) \iff M \bm{i}^T = \bm{0} \iff B_T \bm{i}^T = \bm{0}.
+  \]
+  \item \textbf{Kirchhoff 电压定律（KVL）}：沿任意圈的支路电压降代数和为零，等价于每个节点存在电势 $p(u)$ 使 $v(x,y)=p(x)-p(y)$．等价地，
+  \[
+    \bm{v} \in \Bspace(D) \iff C_T \bm{v}^T = \bm{0}.
+  \]
+  \item \textbf{Ohm 定律（支路伏安特性）}：设第 $k$ 条支路含有电阻 $r_k>0$ 与独立电动势 $e_k\in\R$，记 $R=\diag(r_1,\dots,r_m)$，$\bm{e}=(e_1,\dots,e_m)\in\E(D)$，则
+  \[
+    \bm{v}^T = R \bm{i}^T - \bm{e}^T \qquad (\text{即 } v_k + e_k = r_k i_k,\; k=1,\dots,m).
+  \]
+\end{enumerate}
+\end{definition}
+
+由于 $\dim\Bspace(D)=n-1$、$\dim\Cspace(D)=m-n+1$，KCL 给出 $n-1$ 个独立线性方程，KVL 给出 $m-n+1$ 个独立线性方程，连同 Ohm 定律的 $m$ 个方程，恰好构成关于 $2m$ 个未知量 $(\bm{i},\bm{v})$ 的 $2m$ 个线性方程，称为\term{电网络方程}{network equations}．利用第~\ref{sec:graph-spaces} 节的正交分解可立即证明其解的存在唯一性：
+
+\begin{theorem}{线性电阻电网络解的存在唯一性}{network-unique}
+对任意连通电网络 $D$、正定电阻矩阵 $R=\diag(r_1,\dots,r_m)$（$r_k>0$）及任意电动势向量 $\bm{e}\in\E(D)$，电网络方程组
+\[
+  B_T \bm{i}^T = \bm{0}, \qquad C_T \bm{v}^T = \bm{0}, \qquad \bm{v}^T = R\bm{i}^T - \bm{e}^T
+\]
+存在唯一解 $(\bm{i},\bm{v})\in \Cspace(D)\times \Bspace(D)$．
+\end{theorem}
+
+\begin{proof}
+因 $\bm{i}\in\Cspace(D)$，存在唯一坐标向量 $\bm{x}\in\R^{m-n+1}$（恰好是余树支路电流 $\bm{i}|_{\overbar{T}}$）使得 $\bm{i}^T = C_T^T \bm{x}$．将其代入 Ohm 定律与 KVL 方程 $C_T \bm{v}^T=\bm{0}$，化为关于网孔电流 $\bm{x}$ 的线性方程组：
+\begin{equation}\label{eq:mesh-current}
+  (C_T R C_T^T)\, \bm{x} = C_T \bm{e}^T.
+\end{equation}
+对任意非零向量 $\bm{x}\in\R^{m-n+1}$，因 $C_T$ 行满秩，故 $\bm{y}=C_T^T\bm{x}\neq \bm{0}$；又 $R$ 为正定对角阵，故
+\[
+  \bm{x}^T (C_T R C_T^T) \bm{x} = \bm{y}^T R \bm{y} = \sum_{k=1}^m r_k y_k^2 > 0.
+\]
+因此对称矩阵 $C_T R C_T^T$ 正定，从而必可逆！故式~\eqref{eq:mesh-current} 有唯一解 $\bm{x}=(C_T R C_T^T)^{-1} C_T \bm{e}^T$，进而唯一确定支路电流 $\bm{i}^T=C_T^T\bm{x}\in\Cspace(D)$ 与支路电压 $\bm{v}^T=R\bm{i}^T-\bm{e}^T\in\Bspace(D)$．
+\end{proof}
+
+\begin{intuition}[能量视角与 Tellegen 定理]
+由正交性 $\Cspace(D)\perp\Bspace(D)$，任意满足 KCL 的电流 $\bm{i}$ 与满足 KVL 的电压 $\bm{v}$ 自动满足 $\inner{\bm{i}}{\bm{v}} = \sum_{k=1}^m i_k v_k = 0$，这便是电路理论中著名的 \textbf{Tellegen 功率守恒定理}！特别地，当所有电阻 $r_k=1$ 时，网孔矩阵 $C_T R C_T^T = C_T C_T^T$ 的行列式恰好等于 $\tau(D)$（推论~\ref{cor:three-tree-formulas}），这正是 Kirchhoff 在 1847 年研究电网络方程时发现矩阵-树定理的历史起源！
+\end{intuition}
+
+% ============================================================================
+\section{Berge--Fulkerson 猜想与 Berge 猜想}\label{sec:berge-fulkerson}
+% ============================================================================
+
+本节收录 2026 年英文版讲义第 7 节（对应 2022 版目录中的 Fulkerson conjecture）关于立方图完美匹配覆盖的两个著名未解猜想．
+
+\begin{definition}{匹配与完美匹配}{matching-perfect}
+设 $G=(V,E)$ 是图．若边子集 $M\subseteq E(G)$ 中任意两条边都不相邻（即无公共端点），则称 $M$ 为 $G$ 的一个\term{匹配}{matching}．显然，在 $G$ 的任意正常边着色中，同一种颜色的全部边构成一个匹配．若匹配 $M$ 恰好包含 $\abs{V(G)}/2$ 条边（即覆盖 $G$ 的所有顶点），则称 $M$ 为 $G$ 的\term{完美匹配}{perfect matching}．
+\end{definition}
+
+一个 $3$-正则图通常称为\term{立方图}{cubic graph}．由 Petersen 定理（第 5 章将详述），每个无桥立方图都至少存在一个完美匹配．围绕“用多少个完美匹配可以覆盖（或双重覆盖）无桥立方图的全部边”，Fulkerson（1971）与 Berge（1979）分别提出了以下著名猜想：
+
+\begin{conjecture}{Berge--Fulkerson 猜想（1971）}{berge-fulkerson}
+每个无桥立方图（bridgeless cubic graph）都存在 $6$ 个完美匹配，使得图中的每一条边恰好被覆盖两次．
+\end{conjecture}
+
+\begin{conjecture}{Berge 猜想（1979）}{berge-5pm}
+每个无桥立方图都存在 $5$ 个完美匹配，使得图中的每一条边至少属于其中之一．
+\end{conjecture}
+
+\begin{remark}[两猜想的蕴含关系与特殊图类]
+\begin{enumerate}
+  \item \textbf{Berge--Fulkerson 猜想 $\Longrightarrow$ Berge 猜想}：若 $M_1,M_2,\dots,M_6$ 是将 $G$ 的每条边恰好覆盖两次的 $6$ 个完美匹配，则删去其中任意一个（如 $M_6$）后，余下的 $5$ 个完美匹配 $M_1,\dots,M_5$ 必覆盖 $G$ 的每条边（原属于 $M_6$ 的边被覆盖 $1$ 次，不属于 $M_6$ 的边仍被覆盖 $2$ 次）．
+  \item \textbf{$3$-边可着色立方图}：若立方图 $G$ 是 $3$-边可着色的，则其 $3$ 个色类恰好构成 $3$ 个边不交的完美匹配 $M_1,M_2,M_3$．将这 $3$ 个完美匹配各取两次即验证 Berge--Fulkerson 猜想（取 $M_1,M_2,M_3$ 及任意两个重复即验证 Berge 猜想）．
+  \item \textbf{Hamilton 立方图}：含\term{Hamilton 圈}{Hamilton cycle}（经过 $G$ 所有顶点的圈）的立方图必有偶数个顶点，从而 Hamilton 圈可分解为两个边不交的完美匹配 $M_1,M_2$，余下的弦恰构成第 $3$ 个完美匹配 $M_3$，故 Hamilton 立方图必是 $3$-边可着色的，从而两个猜想自然成立．
+  \item \textbf{次 Hamilton 立方图}：若图 $G$ 本身非 Hamilton，但删去任意一个顶点后所得图均是 Hamilton 图，则称 $G$ 为\term{次 Hamilton 图}{hypohamiltonian graph}（例如 Petersen 图即最小的次 Hamilton 立方图，且容易直接验证它满足上述两猜想：其全部 $6$ 个完美匹配恰双重覆盖每条边）．然而，两猜想对一般次 Hamilton 立方图是否成立，仍是开放的探索性课题（2026 版讲义将其列为思考题）．
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[本章课后习题]
+本章对应的全部课后习题、思考题与完整审校解答（含 2.1.3、2.1.10、2.1.16、2.2.2、2.3.7、2.4.3、2.5.5 等讲义重点习题）均收录于附录~\ref{app:ch02}，供读者对照练习与深入检验．
+\end{remark}
