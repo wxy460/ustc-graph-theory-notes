@@ -79,6 +79,6 @@ latexmk -xelatex -interaction=nonstopmode main.tex
 
 ## 在线阅读与下载
 
-- **在线博客导读**：[https://axeria.cn/blogs/graph-theory-notes/](https://axeria.cn/blogs/graph-theory-notes/)
+- **在线博客导读**：[https://axeria.cn/blogs/posts/graph-theory-notes/](https://axeria.cn/blogs/posts/graph-theory-notes/)
 - **完整 PDF 网盘下载**：[https://axeria.cn/files/course/?dir=%E5%9B%BE%E8%AE%BA](https://axeria.cn/files/course/?dir=%E5%9B%BE%E8%AE%BA)
 - **整理与审校**：[Axeria](https://axeria.cn)
